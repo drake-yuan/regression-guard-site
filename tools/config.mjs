@@ -28,8 +28,8 @@ export const PAGES = [
     hreflang: 'en',
     alt: 'zh/index.html',
     altLang: 'zh-CN',
-    title: 'Regression Guard — verify what your AI agent changed, and what it broke',
-    desc: 'Regression Guard turns approved business behavior into reusable checks, runs them against the change an AI coding agent just made, and returns PASS, FAIL or UNKNOWN with version-bound evidence. Deterministic, local, pre-release.',
+    title: 'Regression Guard — evidence-backed protection for the business behavior AI changes',
+    desc: 'Regression Guard helps developers using AI coding agents discover and protect critical business behavior. Explore a real app in a host-agent session, review evidence-backed rule candidates you confirm, then reuse approved checks on every change with PASS, FAIL or UNKNOWN. Product concept; WorkBuddy is the first host.',
     jsonld: 'software',
   },
   {
@@ -39,8 +39,8 @@ export const PAGES = [
     hreflang: 'zh-CN',
     alt: 'index.html',
     altLang: 'en',
-    title: 'Regression Guard — 证明 AI 改对了，也证明它没改坏',
-    desc: 'Regression Guard 把团队已批准的业务行为变成可复用的检查，在 AI 编码代理改完代码后执行，并给出绑定代码版本与证据的 PASS / FAIL / UNKNOWN 结论。确定性判定、本地执行、发布前版本。',
+    title: '确信（Regression Guard）— 让 AI 放心写，让每次代码修改都更有把握',
+    desc: '确信（Regression Guard）帮助使用 AI Coding Agent 的开发者发现并保护关键业务行为：Host Agent 探索真实应用，你确认有证据的规则候选，之后每次变更复用已批准的检查，给出 PASS / FAIL / UNKNOWN。产品概念；首发 Host 为 WorkBuddy。',
     jsonld: 'software',
   },
   {
@@ -50,8 +50,8 @@ export const PAGES = [
     hreflang: 'en',
     alt: 'zh/access.html',
     altLang: 'zh-CN',
-    title: 'Request early access — Regression Guard',
-    desc: 'Regression Guard is onboarding in small batches. What is available in the engine today, what is still being validated, what we ask for and what we never collect.',
+    title: 'Early Design Partners — Regression Guard',
+    desc: 'Regression Guard is inviting a small group of design partners. What the engine can do today, what is still being validated with real users, what we ask for and what we never collect.',
     jsonld: 'webpage',
   },
   {
@@ -61,8 +61,8 @@ export const PAGES = [
     hreflang: 'zh-CN',
     alt: 'access.html',
     altLang: 'en',
-    title: '申请内测 — Regression Guard',
-    desc: 'Regression Guard 正在小批量放号。这一页写清：引擎当前可用什么、哪些能力仍在验证、申请要提供什么、我们绝不收集什么。',
+    title: '早期设计合作伙伴 — 确信（Regression Guard）',
+    desc: '确信（Regression Guard）正在小范围邀请早期设计合作伙伴。这一页写清：引擎当前能做什么、哪些能力仍待真实用户验收、申请要提供什么、我们绝不收集什么。',
     jsonld: 'webpage',
   },
   {
@@ -73,7 +73,7 @@ export const PAGES = [
     alt: 'zh/privacy.html',
     altLang: 'zh-CN',
     title: 'Privacy — Regression Guard',
-    desc: 'What this website collects (nothing automatically), what the early access request contains, and why your model key and source code never reach us.',
+    desc: 'What this website collects (nothing automatically), what an early pilot request contains, and why your model key and source code never reach us.',
     jsonld: 'webpage',
   },
   {
@@ -83,8 +83,8 @@ export const PAGES = [
     hreflang: 'zh-CN',
     alt: 'privacy.html',
     altLang: 'en',
-    title: '隐私说明 — Regression Guard',
-    desc: '这个网站收集什么（不会自动收集任何东西）、内测申请里包含什么、为什么模型 Key 与源码不会经过我们。',
+    title: '隐私说明 — 确信（Regression Guard）',
+    desc: '这个网站收集什么（不会自动收集任何东西）、早期试点申请里包含什么、为什么模型 Key 与源码不会经过我们。',
     jsonld: 'webpage',
   },
   {

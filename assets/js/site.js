@@ -18,84 +18,84 @@
 var RG_DEMO = {
   "en": {
     "understand": {
-      "eyebrow": "Change intelligence",
-      "title": "Understand what the agent intended.",
-      "description": "Regression Guard reads the change context and separates the new behavior that should work from existing behavior that must remain unaffected.",
-      "outputTitle": "CHANGE ANALYSIS",
-      "foot": "Illustrative data · proposed expectations are not automatically approved",
+      "eyebrow": "Bounded exploration",
+      "title": "Explore only what you authorized.",
+      "description": "In a host-agent session you pick a real app you can access and state a business goal. The agent observes within that boundary and keeps the raw evidence attached to what it saw.",
+      "outputTitle": "SESSION SCOPE",
+      "foot": "Illustrative data · the agent does not approve its own findings",
       "points": [
-        "Read the developer request and the agent's change summary.",
-        "Inspect changed files and the relevant project context.",
-        "Separate target expectations from protection expectations."
+        "You provide the goal and the access authorization.",
+        "The agent observes a real flow and records evidence.",
+        "Findings are separated into facts, inference and unknowns."
       ],
-      "output": "<span class=\"c-mut\">Change:</span>\n<span class=\"c-blue\">feat: add coupon claim flow</span>\n\n<span class=\"c-mut\">Target expectation</span>\n<span class=\"c-green\">+</span> Eligible customer can claim a coupon.\n<span class=\"c-green\">+</span> Claimed coupon appears in the account.\n\n<span class=\"c-mut\">Protection expectation</span>\n<span class=\"c-amber\">!</span> Inventory must remain unchanged.\n<span class=\"c-amber\">!</span> Existing checkout still works.\n\n<span class=\"c-mut\">Approval state:</span>\n<span class=\"c-amber\">Needs review for new expectations</span>"
+      "output": "<span class=\"c-mut\">Goal:</span>\n<span class=\"c-blue\">Understand the inventory adjustment flow</span>\n\n<span class=\"c-mut\">Authorized surface</span>\n<span class=\"c-green\">+</span> One app you can access\n<span class=\"c-green\">+</span> Read and observe within scope\n\n<span class=\"c-mut\">Observed</span>\n<span class=\"c-blue\">before 10 · action 6 · after 4</span>\n\n<span class=\"c-mut\">Not observed</span>\n<span class=\"c-amber\">?</span> Other adjustment paths\n\n<span class=\"c-mut\">Status:</span>\n<span class=\"c-amber\">Candidate only, not an approved rule</span>"
     },
     "reuse": {
-      "eyebrow": "Check asset reuse",
-      "title": "Reuse what the project already knows.",
-      "description": "Approved checks are selected before new ones are generated. A change should not force the team to rediscover the same critical behavior.",
-      "outputTitle": "SELECTED CHECK SET",
-      "foot": "Illustrative data · selection must be validated against the actual project",
+      "eyebrow": "Review package",
+      "title": "See the evidence before the decision.",
+      "description": "The result of exploration is a reviewable package, not a claim that tests were generated. It states the business object, behavior and before/action/after, with evidence and uncertainty made explicit.",
+      "outputTitle": "REVIEW PACKAGE",
+      "foot": "Illustrative data · a single observation is never frozen as a rule",
       "points": [
-        "Find checks linked to the affected expectations.",
-        "Prioritise approved assets over newly generated checks.",
-        "Propose new checks only where coverage is insufficient."
+        "Name the business object and the behavior under review.",
+        "Attach the observation to its original evidence.",
+        "Mark what is fact, what is inference and what is unknown."
       ],
-      "output": "<span class=\"c-mut\">Selected existing assets</span>\n\n<span class=\"c-green\">+</span> coupon.claim.success\n<span class=\"c-green\">+</span> account.coupon.list\n<span class=\"c-green\">+</span> inventory.unchanged\n\n<span class=\"c-mut\">Additional coverage</span>\n<span class=\"c-amber\">+</span> coupon.claim.ineligible\n\n<span class=\"c-mut\">Asset provenance:</span>\n<span class=\"c-blue\">approved expectation + check version</span>\n\n<span class=\"c-mut\">Selection status:</span>\n<span class=\"c-green\">Ready for verification</span>"
+      "output": "<span class=\"c-mut\">Business object:</span>\n<span class=\"c-blue\">Inventory record</span>\n\n<span class=\"c-mut\">Behavior</span>\n<span class=\"c-green\">+</span> Adjust stock after a confirmed change\n\n<span class=\"c-mut\">Before / Action / After</span>\n<span class=\"c-blue\">10 / 6 / 4</span>\n\n<span class=\"c-mut\">Fact</span>\n<span class=\"c-green\">+</span> This observation happened\n\n<span class=\"c-mut\">Inference</span>\n<span class=\"c-amber\">~</span> after = before − adjustment\n\n<span class=\"c-mut\">Unknown</span>\n<span class=\"c-amber\">?</span> Is 6 the only valid value?"
     },
     "evidence": {
-      "eyebrow": "Trusted verdict",
-      "title": "Make every verdict explainable.",
-      "description": "The result is not whether a browser script finished. It is whether the required approved expectations were supported by sufficient evidence.",
-      "outputTitle": "VERIFICATION RESULT",
-      "foot": "Illustrative data · example result, not an actual execution",
+      "eyebrow": "Confirm and reuse",
+      "title": "One human decision, then reuse.",
+      "description": "You approve, edit, reject or ask for more evidence. Only then does a rule become a reusable check asset, whose next run produces PASS, FAIL or UNKNOWN from newly collected evidence.",
+      "outputTitle": "APPROVAL → CHECK ASSET",
+      "foot": "Illustrative data · no API key or model call is involved in a verdict",
       "points": [
-        "Bind results to the exact code and check versions.",
-        "Show the expected value beside the observed value.",
-        "Return UNKNOWN whenever the evidence is insufficient."
+        "You decide APPROVE / EDIT / REJECT / NEED MORE EVIDENCE.",
+        "An approved rule is compiled into a versioned check asset.",
+        "Later runs return UNKNOWN when evidence is insufficient."
       ],
-      "output": "<span class=\"c-mut\">Run:</span>\n<span class=\"c-blue\">run_2026_001</span>\n\n<span class=\"c-mut\">Target expectation</span>\n<span class=\"c-green\">PASS</span> Coupon successfully claimed.\n\n<span class=\"c-mut\">Protection expectation</span>\n<span class=\"c-red\">FAIL</span> Inventory changed unexpectedly.\n\n<span class=\"c-mut\">Expected:</span> 12\n<span class=\"c-mut\">Observed:</span> <span class=\"c-red\">11</span>\n\n<span class=\"c-mut\">Final verdict:</span>\n<span class=\"c-red\">FAIL</span>\n\n<span class=\"c-mut\">Evidence:</span>\n<span class=\"c-blue\">assertion + observed value + run version</span>"
+      "output": "<span class=\"c-mut\">Your decision:</span>\n<span class=\"c-green\">APPROVE</span> with narrowed scope\n\n<span class=\"c-mut\">Check asset</span>\n<span class=\"c-blue\">inventory.adjust.scope</span>\n<span class=\"c-mut\">Version:</span> 2 · human-confirmed\n\n<span class=\"c-mut\">Next change</span>\n<span class=\"c-green\">PASS</span> target behavior held\n<span class=\"c-red\">FAIL</span> protection expectation violated\n<span class=\"c-amber\">UNKNOWN</span> evidence incomplete\n\n<span class=\"c-mut\">Never:</span>\n<span class=\"c-amber\">insufficient evidence → PASS</span>"
     }
   },
   "zh": {
     "understand": {
-      "eyebrow": "变更理解",
-      "title": "先搞清楚 Agent 到底想改什么。",
-      "description": "读取变更上下文，把「这次应该做到什么」和「那些不许被弄坏的既有行为」分开。",
-      "outputTitle": "变更分析",
-      "foot": "示例数据 · 系统提出的预期不会自动变成「已批准」",
+      "eyebrow": "有界探索",
+      "title": "只探索你授权的范围。",
+      "description": "在 Host Agent 会话里，你选一个有权访问的真实应用并说出业务目标。Agent 在该边界内观察，并把原始证据挂在它看到的内容上。",
+      "outputTitle": "会话范围",
+      "foot": "示例数据 · Agent 不批准自己提出的发现",
       "points": [
-        "读取开发者诉求与 Agent 的变更摘要。",
-        "检查改动文件与相关项目上下文。",
-        "把目标预期和保护预期分开列出。"
+        "你提供目标与访问授权。",
+        "Agent 观察真实流程并记录证据。",
+        "发现被拆成事实、推断与未知。"
       ],
-      "output": "<span class=\"c-mut\">变更：</span>\n<span class=\"c-blue\">feat: 新增优惠券领取流程</span>\n\n<span class=\"c-mut\">目标预期</span>\n<span class=\"c-green\">+</span> 顾客能领取符合条件的优惠券。\n<span class=\"c-green\">+</span> 领取后券出现在账户中。\n\n<span class=\"c-mut\">保护预期</span>\n<span class=\"c-amber\">!</span> 库存必须保持不变。\n<span class=\"c-amber\">!</span> 既有结算流程仍然可用。\n\n<span class=\"c-mut\">批准状态：</span>\n<span class=\"c-amber\">新增预期需要人工确认</span>"
+      "output": "<span class=\"c-mut\">目标：</span>\n<span class=\"c-blue\">理解库存调整流程</span>\n\n<span class=\"c-mut\">授权范围</span>\n<span class=\"c-green\">+</span> 一个你有权访问的应用\n<span class=\"c-green\">+</span> 在范围内只读与观察\n\n<span class=\"c-mut\">观测到</span>\n<span class=\"c-blue\">调整前 10 · 调整量 6 · 调整后 4</span>\n\n<span class=\"c-mut\">未观测</span>\n<span class=\"c-amber\">?</span> 是否还有其他调整路径\n\n<span class=\"c-mut\">状态：</span>\n<span class=\"c-amber\">仅为候选，不是已批准规则</span>"
     },
     "reuse": {
-      "eyebrow": "检查资产复用",
-      "title": "优先用项目已经知道的东西。",
-      "description": "先挑已批准的检查，缺的才补。一次改动不该逼团队把同一套关键行为重新摸一遍。",
-      "outputTitle": "选中的检查集",
-      "foot": "示例数据 · 实际选择必须按项目真实情况校验",
+      "eyebrow": "审查包",
+      "title": "先看证据，再做决定。",
+      "description": "探索的结果是一份可审查的包，而不是一句「测试已生成」。它写清业务对象、行为与调整前 / 操作 / 调整后，并把证据和不确定性摆在明面上。",
+      "outputTitle": "审查包",
+      "foot": "示例数据 · 单次观测不会被写死成规则",
       "points": [
-        "找出与受影响预期关联的检查。",
-        "已批准资产优先，新生成的检查靠后。",
-        "只有覆盖确实不足时，才提新检查。"
+        "点明正在审查的业务对象与行为。",
+        "把观测挂到原始证据上。",
+        "标清哪些是事实、推断与未知。"
       ],
-      "output": "<span class=\"c-mut\">选中的已有资产</span>\n\n<span class=\"c-green\">+</span> coupon.claim.success\n<span class=\"c-green\">+</span> account.coupon.list\n<span class=\"c-green\">+</span> inventory.unchanged\n\n<span class=\"c-mut\">补充覆盖</span>\n<span class=\"c-amber\">+</span> coupon.claim.ineligible\n\n<span class=\"c-mut\">资产来源：</span>\n<span class=\"c-blue\">已批准预期 + 检查版本</span>\n\n<span class=\"c-mut\">选择状态：</span>\n<span class=\"c-green\">可以开始验证</span>"
+      "output": "<span class=\"c-mut\">业务对象：</span>\n<span class=\"c-blue\">库存记录</span>\n\n<span class=\"c-mut\">行为</span>\n<span class=\"c-green\">+</span> 确认变更后调整库存\n\n<span class=\"c-mut\">调整前 / 操作 / 调整后</span>\n<span class=\"c-blue\">10 / 6 / 4</span>\n\n<span class=\"c-mut\">事实</span>\n<span class=\"c-green\">+</span> 这次观测确实发生过\n\n<span class=\"c-mut\">推断</span>\n<span class=\"c-amber\">~</span> 调整后 = 调整前 − 调整量\n\n<span class=\"c-mut\">未知</span>\n<span class=\"c-amber\">?</span> 6 是唯一合法值吗？"
     },
     "evidence": {
-      "eyebrow": "可信判定",
-      "title": "让每条结论都能解释。",
-      "description": "结论不取决于脚本跑没跑完，而取决于「已批准的预期」是否被充足的证据支撑。",
-      "outputTitle": "验证结果",
-      "foot": "示例数据 · 举例结果，不是真实执行",
+      "eyebrow": "确认与复用",
+      "title": "一次人的决定，之后持续复用。",
+      "description": "由你批准、修改、否决或要求更多证据。只有之后，规则才成为可复用的检查资产；下一次运行用新采集的证据给出 PASS / FAIL / UNKNOWN。",
+      "outputTitle": "批准 → 检查资产",
+      "foot": "示例数据 · 判定不涉及模型调用，也无需 API Key",
       "points": [
-        "把结果绑定到确切的代码版本与检查版本。",
-        "期望值必须和实际观测值并排显示。",
-        "证据不足时返回 UNKNOWN，不返回 PASS。"
+        "由你决定批准 / 修改 / 否决 / 需要更多证据。",
+        "获批规则被编译为带版本的检查资产。",
+        "证据不足时后续运行返回 UNKNOWN。"
       ],
-      "output": "<span class=\"c-mut\">运行：</span>\n<span class=\"c-blue\">run_2026_001</span>\n\n<span class=\"c-mut\">目标预期</span>\n<span class=\"c-green\">PASS</span> 优惠券领取成功。\n\n<span class=\"c-mut\">保护预期</span>\n<span class=\"c-red\">FAIL</span> 库存发生了非预期变化。\n\n<span class=\"c-mut\">期望：</span> 12\n<span class=\"c-mut\">实际：</span> <span class=\"c-red\">11</span>\n\n<span class=\"c-mut\">最终结论：</span>\n<span class=\"c-red\">FAIL</span>\n\n<span class=\"c-mut\">证据：</span>\n<span class=\"c-blue\">断言 + 观测值 + 运行版本</span>"
+      "output": "<span class=\"c-mut\">你的决定：</span>\n<span class=\"c-green\">批准</span> 并缩小适用范围\n\n<span class=\"c-mut\">检查资产</span>\n<span class=\"c-blue\">inventory.adjust.scope</span>\n<span class=\"c-mut\">版本：</span> 2 · 人工确认\n\n<span class=\"c-mut\">下一次变更</span>\n<span class=\"c-green\">PASS</span> 目标行为仍然成立\n<span class=\"c-red\">FAIL</span> 保护预期被违反\n<span class=\"c-amber\">UNKNOWN</span> 证据不完整\n\n<span class=\"c-mut\">绝不：</span>\n<span class=\"c-amber\">证据不足 → PASS</span>"
     }
   }
 };

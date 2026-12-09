@@ -145,6 +145,41 @@
 .mk-shot img{display:block;width:100%;height:auto}
 .mk-figcap{max-width:1040px;margin:12px auto 0;text-align:center;font:var(--fs-xs)/1.7 var(--mk-mono);color:var(--mk-subtle)}
 
+/* ---------- Hero review-package concept ----------
+   Illustrative card showing a candidate, not a delivered approval console.
+   Every value is sample data; uncertainty is shown alongside facts. */
+.mk-review{padding:0 24px 20px;text-align:left}
+.mk-review-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--mk-line);font:var(--fs-xs)/1.6 var(--mk-mono);letter-spacing:.05em;color:var(--mk-subtle)}
+.mk-review-h b{font:700 var(--fs-sm)/1.5 var(--mk-font);color:#DCE7F6;letter-spacing:0}
+.mk-review-tag{margin-left:auto;padding:5px 8px;border-radius:5px;border:1px solid rgba(243,199,132,.3);background:rgba(244,196,119,.07);color:var(--mk-amber);white-space:nowrap}
+.mk-baa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.mk-baa>div{padding:14px;border:1px solid var(--mk-line);border-radius:8px;background:rgba(255,255,255,.022)}
+.mk-baa span{display:block;font:var(--fs-xs)/1 var(--mk-mono);letter-spacing:.08em;color:var(--mk-subtle)}
+.mk-baa b{display:block;margin-top:8px;font-size:var(--fs-sm);color:#DDE8F7;font-weight:650}
+.mk-evidence-row{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--mk-bluebg);font-size:var(--fs-xs);line-height:1.8;color:#B7C8DE}
+.mk-evidence-row .icon{color:var(--mk-blue);margin-top:3px}
+.mk-tri{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mk-tri span{padding:6px 10px;border-radius:6px;border:1px solid var(--mk-line);font:var(--fs-xs)/1.5 var(--mk-mono)}
+.mk-tri .fact{color:var(--mk-green);border-color:rgba(95,216,164,.25);background:var(--mk-greenbg)}
+.mk-tri .inf{color:var(--mk-cyan);border-color:rgba(111,224,210,.25);background:var(--mk-cyanbg)}
+.mk-tri .unk{color:var(--mk-amber);border-color:rgba(243,199,132,.25);background:var(--mk-amberbg)}
+.mk-decisions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mk-decisions span{flex:1;min-width:120px;padding:10px 8px;border:1px solid var(--mk-line2);border-radius:7px;text-align:center;font:700 var(--fs-xs)/1.2 var(--mk-mono);letter-spacing:.05em;color:#C7D6EA}
+
+/* ---------- Review package inside the host-agent session (concept) ---------- */
+.mk-repack{padding:22px 24px;background:#0A1320}
+.mk-repack-h b{display:block;margin-top:12px;font-size:var(--fs-md);line-height:1.6;color:#E4EDFA}
+.mk-repack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;margin-top:18px;border:1px solid var(--mk-line);border-radius:9px;overflow:hidden;background:var(--mk-line)}
+.mk-repack-grid>div{padding:15px 16px;background:#0C1727}
+.mk-repack-grid span{display:block;font:var(--fs-xs)/1 var(--mk-mono);letter-spacing:.08em;color:var(--mk-subtle)}
+.mk-repack-grid p{margin:9px 0 0;font-size:var(--fs-sm);line-height:1.6;color:#CBD9EA}
+.mk-repack-note{margin:16px 0 0;font-size:var(--fs-xs);line-height:1.85;color:#8EA2BB}
+
+/* ---------- Continuous protection loop strip ---------- */
+.mk-loop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:52px;padding:18px 20px;border:1px solid var(--mk-line2);border-radius:12px;background:rgba(255,255,255,.018)}
+.mk-loop span{font:var(--fs-xs)/1.5 var(--mk-mono);letter-spacing:.03em;color:#C4D2E4}
+.mk-loop .icon{width:15px;height:15px;color:var(--mk-cyan)}
+
 /* ---------- Generic sections ---------- */
 .mk-sec{padding:96px 0;border-top:1px solid var(--mk-line)}
 .mk-sec.tint{background:linear-gradient(180deg,rgba(11,18,32,.9),rgba(7,12,22,0))}
@@ -176,7 +211,7 @@
 .mk-demo{border:1px solid var(--mk-line2);border-radius:14px;overflow:hidden;background:#0A1320;box-shadow:0 26px 70px rgba(0,0,0,.3)}
 .mk-tabs{display:flex;gap:10px;padding:16px 18px;border-bottom:1px solid var(--mk-line);background:#0C1727}
 .mk-tab{flex:1;min-width:0;min-height:62px;padding:12px 15px;border:1px solid transparent;border-radius:8px;background:transparent;color:#93A5BD;text-align:left;font-size:var(--fs-sm);font-weight:650;transition:background .18s,color .18s,border-color .18s}
-.mk-tab span{display:block;margin-bottom:7px;font:var(--fs-xs)/1 var(--mk-mono);letter-spacing:.08em;color:#647791}
+.mk-tab span{display:block;margin-bottom:7px;font:var(--fs-xs)/1 var(--mk-mono);letter-spacing:.08em;color:#8397B1}
 .mk-tab:hover{background:rgba(255,255,255,.04);color:#D7E3F3}
 .mk-tab[aria-selected="true"]{background:var(--mk-bluebg);border-color:rgba(138,180,255,.26);color:#EAF2FF}
 .mk-tab[aria-selected="true"] span{color:var(--mk-blue)}
@@ -190,14 +225,14 @@
 .mk-demo-out{padding:24px;background:rgba(255,255,255,.012);min-width:0}
 .mk-out-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;font:var(--fs-xs)/1 var(--mk-mono);letter-spacing:.06em;color:#8FA2BC}
 .mk-codeblock{margin:0;padding:16px;border:1px solid var(--mk-line);border-radius:8px;background:#070F1B;color:#B7C7DB;font:var(--fs-xs)/1.95 var(--mk-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:236px}
-.mk-codeblock .c-mut{color:#647A95}
+.mk-codeblock .c-mut{color:#8297B0}
 .mk-codeblock .c-blue{color:var(--mk-blue)}
 .mk-codeblock .c-green{color:var(--mk-green)}
 .mk-codeblock .c-red{color:var(--mk-red)}
 .mk-codeblock .c-amber{color:var(--mk-amber)}
 .mk-out-f{display:flex;gap:8px;margin-top:13px;font:var(--fs-xs)/1.6 var(--mk-mono);color:#7C8FA8}
 .mk-out-f:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mk-amber);flex:0 0 auto;margin-top:7px}
-.mk-demo-foot{padding:13px 16px;border-top:1px solid var(--mk-line);text-align:center;font:var(--fs-xs)/1.6 var(--mk-mono);letter-spacing:.06em;color:#66788F}
+.mk-demo-foot{padding:13px 16px;border-top:1px solid var(--mk-line);text-align:center;font:var(--fs-xs)/1.6 var(--mk-mono);letter-spacing:.06em;color:#8A9BB2}
 .mk-proof{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:18px;border:1px solid var(--mk-line);border-radius:10px;overflow:hidden;background:var(--mk-line)}
 .mk-proof>div{padding:18px 20px;background:#0B1424}
 .mk-proof b{display:block;font-size:var(--fs-sm);color:#DFEAF8}
@@ -309,7 +344,7 @@
 .mk-fcols h4{margin:0 0 12px;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:#899CB4;font-weight:700}
 .mk-fcols a{display:block;margin:9px 0;font-size:var(--fs-xs);color:#75869E;transition:color .18s}
 .mk-fcols a:hover{color:#CBD9EA}
-.mk-foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--mk-line);font:var(--fs-xs)/1.7 var(--mk-mono);color:#5F7189}
+.mk-foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--mk-line);font:var(--fs-xs)/1.7 var(--mk-mono);color:#8496AE}
 
 /* ==========================================================================
    access.html: account + model/key form (dark, same theme as the marketing site)
@@ -427,6 +462,9 @@
   .mk-demo-out{padding:20px}
   .mk-flow{grid-template-columns:repeat(2,1fr);gap:28px 18px}
   .mk-flow:before{display:none}
+  .mk-review{padding:0 18px 18px}
+  .mk-repack-grid{grid-template-columns:1fr 1fr}
+  .mk-loop{gap:8px}
   .mk-assets,.mk-faq{grid-template-columns:1fr}
   .mk-assets p,.mk-faq-intro p{max-width:none}
   .mk-auth{grid-template-columns:1fr}
@@ -454,6 +492,10 @@
   .mk-tabs{overflow-x:auto}
   .mk-tab{min-width:150px;flex:0 0 auto}
   .mk-flow{grid-template-columns:1fr}
+  .mk-baa{grid-template-columns:1fr}
+  .mk-repack-grid{grid-template-columns:1fr}
+  .mk-review-h,.mk-repack-h b{font-size:var(--fs-sm)}
+  .mk-loop .icon{transform:rotate(90deg)}
   .mk-final{padding:42px 20px}
   .mk-authmain{padding:32px 18px 48px}
 }

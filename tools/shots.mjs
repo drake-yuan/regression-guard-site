@@ -119,6 +119,29 @@ async function flowImageSpacing(page, label, out) {
   if (gap < 32) out.push(`${label}: flow-to-image gap is only ${gap}px (expected >= 32px)`);
 }
 
+async function v2ProductStory(page, label, out) {
+  // The V2 rewrite must render the four-act storyboard, three core benefits
+  // and the early-pilot CTA, while no purchasable price tier may appear.
+  const state = await page.evaluate(() => ({
+    acts: document.querySelectorAll('.mk-flow-step').length,
+    benefits: (document.querySelector('#benefits .mk-grid') || {}).children?.length || 0,
+    pilotCta: !!document.querySelector('#pilots a.mk-btn[href="access.html"]'),
+    priceTiers: (document.body.innerText.match(/\$\s?(?:0|19|59)\b/g) || []).length,
+    storyGap: (() => {
+      const last = [...document.querySelectorAll('.mk-flow-step small')].pop();
+      const shot = document.querySelector('.mk-shotbar');
+      return last && shot ? Math.round(shot.getBoundingClientRect().top - last.getBoundingClientRect().bottom) : null;
+    })(),
+  }));
+  if (state.acts !== 4) out.push(`${label}: expected 4 storyboard acts, found ${state.acts}`);
+  if (state.benefits !== 3) out.push(`${label}: expected 3 core benefits, found ${state.benefits}`);
+  if (!state.pilotCta) out.push(`${label}: early-pilot CTA is missing from #pilots`);
+  if (state.priceTiers) out.push(`${label}: ${state.priceTiers} price tier(s) visible on the homepage`);
+  if (state.storyGap !== null && state.storyGap < 32) {
+    out.push(`${label}: storyboard-to-concept gap is only ${state.storyGap}px (expected >= 32px)`);
+  }
+}
+
 async function languageRouting(page, label, out, lang) {
   // Regression: ZH navigation anchors and CTAs once resolved against the
   // repository root, so clicking the security nav item opened the EN homepage.
@@ -150,9 +173,9 @@ async function languageRouting(page, label, out, lang) {
   // Match by section, not by href: a stale build may point this CTA at the
   // EN page, which is exactly what this check must report rather than miss.
   // (The first href="access.html" in the DOM is the hidden mobile-menu CTA.)
-  const ctaLink = page.locator('#pricing a.mk-btn').first();
+  const ctaLink = page.locator('#pilots a.mk-btn[href="access.html"]').first();
   if (await ctaLink.count() !== 1) {
-    out.push(`${label}: no link to the local access page found`);
+    out.push(`${label}: no early-pilot CTA found in the #pilots section`);
     return;
   }
   await Promise.all([
@@ -289,13 +312,20 @@ try {
       if (width === 1440 && (tag === 'en' || tag === 'zh')) {
         await homeInteractions(page, `${tag}@${width}`, interactionFailures);
         await languageRouting(page, `${tag}@${width}`, interactionFailures, tag);
+        // languageRouting ends on the access page; go back before DOM asserts.
+        await page.goto(BASE + (tag === 'zh' ? '/zh/' : '/'), { waitUntil: 'load' });
         await flowImageSpacing(page, `${tag}@${width}`, interactionFailures);
+        await v2ProductStory(page, `${tag}@${width}`, interactionFailures);
       }
       if (width === 390 && tag === 'en') {
         await menuInteractions(page, `${tag}@${width}`, interactionFailures);
       }
 
       if (width === 1440 || width === 390) {
+        // Interaction checks navigate away (security link, access CTA). Return
+        // to the page under test so the saved screenshot matches its label.
+        await page.goto(BASE + path, { waitUntil: 'load' });
+        await settle(page);
         await page.screenshot({ path: join(SHOTS, `${tag}-${width}.png`), fullPage: width === 1440 });
       }
       report.push({

@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
- * Optional WCAG audit. The site has zero runtime dependencies and no build step,
- * so axe-core is deliberately NOT a required devDependency. Install it only when
- * you want this deeper scan:
+ * WCAG 2.1 AA audit, wired into `npm run qa` since V2. The site still has zero
+ * runtime dependencies; axe-core is a devDependency only.
  *
- *   npm i -D @axe-core/playwright
  *   npm run serve                 # in another terminal
  *   npm run a11y
  *
- * Without the package this script exits 0 and reports a skip, so CI never breaks
- * on an optional tool. Structural a11y (skip link, focus ring, tab ARIA,
- * aria-expanded, keyboard keys) is always asserted by tools/shots.mjs.
+ * If devDependencies are not installed, the script reports a skip and exits 0
+ * so a runtime-only checkout is never blocked. Structural a11y (skip link,
+ * focus ring, tab ARIA, aria-expanded, keyboard keys) is always asserted by
+ * tools/shots.mjs regardless of this package.
  */
 import { pathToFileURL } from 'node:url';
 
@@ -42,8 +41,11 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const browser = await chromium.launch();
 let blocking = 0;
 try {
+  // axe-core requires an explicit browser context; browser.newPage() creates
+  // an implicit one that its injection cannot attach to.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   for (const path of PAGES) {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
     await page.goto(BASE + path, { waitUntil: 'load' });
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
@@ -55,6 +57,7 @@ try {
     }
     await page.close();
   }
+  await context.close();
 } finally {
   await browser.close();
 }

@@ -54,12 +54,20 @@ const RETIRED = [
   '30 分钟接入',
   '模型和检查条数',
 ];
-// Positive proof that the current build is the one being served.
+// Positive proof that the current V2 build is the one being served.
+// These strings are unique to the four-act product-story rewrite; a stale
+// Pages build still serving the old pricing-first page will fail them.
 const REQUIRED = [
   ['/access.html', 'Being validated'],
   ['/zh/access.html', '正在验证'],
-  ['/', 'Proposed scope'],
-  ['/zh/', '规划中的定价'],
+  ['/access.html', 'Early Design Partners'],
+  ['/zh/access.html', '早期设计合作伙伴'],
+  ['/', 'Four acts from a real app'],
+  ['/zh/', '四幕故事'],
+  ['/', 'Three core benefits'],
+  ['/zh/', '三项核心收益'],
+  ['/', 'Early Design Partners'],
+  ['/zh/', '早期设计合作伙伴'],
 ];
 
 const browser = await chromium.launch();
@@ -226,9 +234,9 @@ try {
     await page.goto(BASE + '/zh/', { waitUntil: 'domcontentloaded' });
     // Match by section, not by href: a stale build may point this CTA at the
     // EN page, which is exactly what this check must report rather than crash on.
-    const ctaBtn = page.locator('#pricing a.mk-btn').first();
+    const ctaBtn = page.locator('#pilots a.mk-btn[href="access.html"]').first();
     if (await ctaBtn.count() === 0) {
-      note(`zh@${width}: no pricing CTA found`);
+      note(`zh@${width}: no early-pilot CTA found in #pilots`);
       await page.close();
       continue;
     }

@@ -1,93 +1,95 @@
 <div class="mk-auth">
 <aside class="mk-authside">
 <div class="mk-aside-copy">
-<h2>小批量放号，<br>因为接入本身就是一次对话。</h2>
-<p>产品还没正式发布，每一份内测申请都由人来读。接入阶段的目标是守住一条你已经信任的行为；目前没有实测的接入时长数据，所以我们不写具体时间。</p>
+<h2>早期设计合作伙伴，<br>小批量接入。</h2>
+<p>这是发布前的产品概念。每一份申请都由人来读。试点目标是守住一条你已经信任的业务行为；目前没有实测的接入时长数据，所以我们不写具体时间。</p>
 <ul class="mk-trust">
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>不需要信用卡，也不会自动续费</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>源码与运行证据留在你自己的机器上</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>随时可以退出，没有数据被锁住</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>没有信用卡、没有套餐、不会自动续费</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>首发 Host Agent 为 WorkBuddy，真实用户验收仍待完成</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>是共同验证，不是销售演示：我们一起看负担是否真的下降</li>
 </ul>
 </div>
-<div class="mk-rail" aria-label="接入流程">
-<div class="mk-railitem on"><span class="mk-raildot">1</span><div><b>发一份简短申请</b><small>项目类型、用的 Coding Agent、最想守住的行为</small></div></div>
-<div class="mk-railitem"><span class="mk-raildot">2</span><div><b>挑一条你信任的检查</b><small>指向一个项目；不承诺接入耗时</small></div></div>
-<div class="mk-railitem"><span class="mk-raildot">3</span><div><b>第一次验证</b><small>一次 Agent 改动 → PASS / FAIL / UNKNOWN 与证据</small></div></div>
+<div class="mk-rail" aria-label="试点流程">
+<div class="mk-railitem on"><span class="mk-raildot">1</span><div><b>发一份简短申请</b><small>项目类型、用的 Coding Agent、一条最想守住的业务流程</small></div></div>
+<div class="mk-railitem"><span class="mk-raildot">2</span><div><b>带来一条真实流程</b><small>一个你有权访问的应用和一个目标；不承诺接入耗时</small></div></div>
+<div class="mk-railitem"><span class="mk-raildot">3</span><div><b>一起审查并确认</b><small>看到带证据的候选，由你自己做决定</small></div></div>
 </div>
 <div class="mk-secure">
 <svg class="icon" aria-hidden="true"><use href="#mi-lock"/></svg>
-<span>这一页不会向你索取 API Key。当前引擎一次常规回归调用模型 0 次，因此无需配置 Key；若将来提供自带 Key 的能力，Key 也只留在你本机。</span>
+<span>这一页不要求 API Key。常规验证调用模型 0 次，所以没有 Key 要配置。请永远不要在公开 issue 里粘贴源码、凭据、Token 或客户数据。</span>
 </div>
 </aside>
 
 <div class="mk-authmain">
 <div class="mk-form wide">
-<a class="mk-backlink" href="{{home}}"><svg class="icon" aria-hidden="true"><use href="#mi-back"/></svg>返回产品介绍</a>
-<span class="mk-eyebrow">内测申请</span>
-<h1>申请内测</h1>
-<p class="mk-sub">申请按顺序处理，小批量放号。目前还没有自助注册流程——比起发给你一个坏掉的链接，我们更愿意直说。</p>
+<a class="mk-backlink" href="{{home}}"><svg class="icon" aria-hidden="true"><use href="#mi-back"/></svg>返回首页</a>
+<span class="mk-eyebrow">Early Design Partners</span>
+<h1>申请早期试点</h1>
+<p class="mk-sub">申请按顺序、小批量处理。目前没有自动化注册流程——与其发给你一个坏掉的链接，我们宁愿直说。</p>
 
 <div class="mk-invite">
-<div class="mk-invite-h"><svg class="icon" aria-hidden="true"><use href="#mi-github"/></svg><b>在 GitHub 上提交申请</b></div>
+<div class="mk-invite-h"><svg class="icon" aria-hidden="true"><use href="#mi-github"/></svg><b>在 GitHub 上发送申请</b></div>
 <ul>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>你用的是哪个 Coding Agent（Codex / Claude Code / Cursor / 自研）</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>项目大致类型，以及你最想守住的那条行为</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>打算只在本地跑，还是以后也想接 CI</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>你用的 Coding Agent（WorkBuddy、Codex、Claude Code、Cursor，或自研）</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>项目类型，以及一条你最想守住的业务流程</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>是否能提供一个有权访问的应用，用于有界探索</li>
 </ul>
 <div class="mk-invite-actions">
-<a class="mk-btn primary" href="{{earlyAccessUrl}}" target="_blank" rel="noopener">打开申请表单<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>
-<a class="mk-btn ghost" href="privacy.html">我们存什么</a>
+<a class="mk-btn primary" href="{{earlyAccessUrl}}" target="_blank" rel="noopener">打开申请表<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>
+<a class="mk-btn ghost" href="privacy.html">我们不收集什么</a>
 </div>
-<p class="mk-hint">表单会以公开 issue 的形式打开，方便你自己回头查记录。请不要在里面贴源码、密钥或客户数据。</p>
-</div>
-
-<div class="mk-subblock">
-<h2>这轮内测在验证什么</h2>
-<p class="mk-hint">验证引擎现在已经能跑，外围的自动化还在建。下面把状态拆开写，让你清楚自己要试的到底是什么；列出的一切都不作为交付承诺。</p>
+<p class="mk-hint">表单会以公开 GitHub issue 打开，方便你日后检索。请不要在里面粘贴源码、凭据、Token 或客户数据。</p>
 </div>
 
 <div class="mk-subblock">
-<h2>引擎里已经可用</h2>
+<h2>试点要验证什么</h2>
+<p class="mk-hint">验证引擎今天就能跑；周边产品仍在和真实用户一起搭建。下面写清你实际会用到什么。任何一条都不是交付承诺。</p>
+</div>
+
+<div class="mk-subblock">
+<h2>引擎当前可用</h2>
 <ul class="mk-list">
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>本地真实 Chromium 会话里执行确定性检查</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>PASS / FAIL / UNKNOWN 三态，UNKNOWN 绝不会被算作通过</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>绑定代码版本的证据，以及单文件 HTML 报告</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>人工批准闸门：没有已批准预期，就不执行</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>单项目、单次运行单场景，工作台只绑本地回环地址</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>在真实 Chromium 会话里本地执行确定性检查</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>PASS / FAIL / UNKNOWN，其中 UNKNOWN 绝不会被报成通过</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>证据与单文件 HTML 报告，绑定代码版本</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>人工批准闸门：未批准的预期不会被执行</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>一次运行一个项目、一个场景，在仅本地回环的工作台上</li>
 </ul>
 </div>
 
 <div class="mk-subblock">
-<h2>正在验证，尚未交付</h2>
+<h2>正在验证 — 尚未交付</h2>
 <ul class="mk-list pending">
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>由 Coding Agent 改动后 Hook 自动触发一次验证</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>供 CI 调用的全量回归 CLI 命令，以及可跑的 CI 示例</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>定时回归，以及能区分触发源的运行记录</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>自带模型 Key 前提下的检查步骤辅助起草</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>WorkBuddy Host 会话内的有界探索与带证据的候选生成</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>真实用户在 Host 会话内审查并批准候选</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>同一条获批规则在三种场景下得到真实 PASS、真实 FAIL 与 UNKNOWN</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Coding Agent Hook、全量回归 CLI 与可用的 CI 示例</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>自带 Key 选项下的模型辅助起草</li>
 </ul>
 </div>
 
 <div class="mk-subblock">
-<h2>规划中，不承诺时间</h2>
+<h2>规划中 — 不承诺时间</h2>
 <ul class="mk-list pending">
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>共享预期库与团队审批留痕</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>托管 Runner、多环境矩阵、SSO</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>内置调度与自动失败修复</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>更多 Agent Host，且每一个都经过端到端验证后才列出</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>共享预期库、审批留痕与审计导出</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>托管 Runner、多环境矩阵与 SSO</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>完整 Git Diff 业务影响分析与自动选测</li>
 </ul>
 </div>
 
 <div class="mk-subblock">
-<h2>我们绝不索取什么</h2>
+<h2>我们绝不要求</h2>
 <ul class="mk-list muted">
 <li><svg class="icon" aria-hidden="true"><use href="#mi-x"/></svg>你的源码或仓库 Token</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-x"/></svg>你的模型 API Key——这一页不会要，邮件里也不会要</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-x"/></svg>生产环境凭据、客户数据，以及任何你不愿意公开的内容</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-x"/></svg>你的模型 API Key，无论在本站还是邮件里</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-x"/></svg>生产凭据、客户记录，或任何你不愿公开的内容</li>
 </ul>
 </div>
 
 <div class="mk-subblock">
-<h2>为什么走 GitHub</h2>
-<p class="mk-hint">静态站没法诚实地承诺「安全地替你保存邮箱」，而一个会静默失败的收集表单比没有表单更糟。公开 issue 不需要后端，留得下可回溯的记录，追问也能在同一个地方继续。如果你的组织用不了 GitHub，在任何一条 issue 下回复，我们换别的渠道。</p>
+<h2>为什么申请走 GitHub</h2>
+<p class="mk-hint">静态网站无法诚实地承诺安全保存你的邮箱，而一个悄悄失败的表单比没有表单更糟。公开 issue 不需要后端，留下一份你能指给别人的记录，也方便我们在同一处追问。如果你的组织不能用 GitHub，在任意 issue 里回复，我们再另找渠道。</p>
 </div>
 </div>
 </div>

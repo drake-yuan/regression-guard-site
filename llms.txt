@@ -2,33 +2,44 @@
 
 > Verify the change. Protect what matters.
 
-Regression Guard is a verification layer for AI-driven software development. It turns approved
-business behavior into reusable checks, runs them against the change a coding agent just made,
-and returns PASS / FAIL / UNKNOWN with evidence bound to a code version.
+Regression Guard (display name: 确信（Regression Guard）) helps developers using AI coding agents
+discover and protect critical business behavior. The target experience is four acts: bounded
+exploration of a real app in a host-agent session, an evidence-backed rule candidate, a human
+decision (APPROVE / EDIT / REJECT / NEED MORE EVIDENCE), and reuse of the approved rule as a
+CheckAsset that returns PASS / FAIL / UNKNOWN on every later change.
+
+## Product definition
+- One-sentence: turn key business behavior into human-confirmed, repeatable, evidence-backed
+  regression protection, reducing the work of re-deriving tests after every code change.
+- WorkBuddy is the first host agent. Engineering is delivered; real-user acceptance is pending.
+- OPC / Solo Founder and AI-Native Micro Team are two candidate groups; the beachhead is not locked.
+- Web + API is the current validation slice, not a long-term market boundary.
 
 ## What it is not
-- Not an AI test generator: it reuses approved checks first and proposes new ones only where coverage is missing.
-- Not a Playwright replacement: Playwright executes; Regression Guard decides what to run and what the result proves.
+- Not an AI test generator: a generated test alone does not protect key business behavior.
+- Not a Playwright prerequisite: existing checks may be reused where applicable, but the main
+  path is exploration, a reviewable candidate and a human-confirmed rule.
 - Not a "no regressions ever" guarantee: UNKNOWN exists precisely because evidence can be insufficient.
+- Not a delivered independent web approval console: review happens inside the host-agent session.
 
 ## Pages
 - https://drake-yuan.github.io/regression-guard-site/ — product overview (English)
 - https://drake-yuan.github.io/regression-guard-site/zh/ — product overview (Chinese)
-- https://drake-yuan.github.io/regression-guard-site/access.html — early access request and what the build includes
+- https://drake-yuan.github.io/regression-guard-site/access.html — early design partner request and capability maturity
 - https://drake-yuan.github.io/regression-guard-site/privacy.html — what this site collects (nothing automatically)
 
-## Pricing (indicative, pre-launch)
-- Free: 1 project, 1 agent, unlimited change-triggered runs, 3 manual full runs per month
-- Pro: $19 / month, 5 projects, unlimited full runs, CI-scheduled runs, 90-day evidence
-- Team: $59 / month, unlimited projects, approval trail, evidence export, private runner
-- Model usage is bring-your-own-key. Prices are for the product; model cost is billed by your provider.
+## Commercial status
+No pricing plan is published and nothing on this site is purchasable. The pilot is a small,
+low-friction co-validation with real products. No customer logos, quotes, cases or pilot
+results are presented.
 
 ## Honesty rules used on this site
-- Every project name, check id, duration and verdict shown in the UI demo is labeled illustrative.
-- No customer logos, no invented benchmark numbers, no claims about integrations that are not
-  end-to-end verified yet.
-- Verdicts never pass through a model: they are computed from deterministic assertions against
-  approved expectations.
+- Every observation, check id and verdict shown in the storyboard is labeled illustrative;
+  a single observation (10 → 6 → 4) is never frozen as a business rule.
+- No customer logos, no invented benchmark numbers, no ROI or time-saving figures before pilot data.
+- Full Git-diff business-impact analysis and automatic test selection are validating, not shipped.
+- Verdicts never pass through a model: the current engine makes zero model calls and applies
+  deterministic assertions against human-approved expectations.
 
 ## Source
 - https://github.com/drake-yuan/regression-guard-site

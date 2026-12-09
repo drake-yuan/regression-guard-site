@@ -156,6 +156,58 @@ expect(read('zh/index.html').includes('判定不经过模型'), 'zh/index.html: 
 expect(read('index.html').includes('ILLUSTRATIVE'), 'index.html: demo data must be labeled ILLUSTRATIVE');
 expect(read('zh/index.html').includes('示例数据，非真实运行结果'), 'zh/index.html: demo data must be labeled as illustrative');
 
+/* ---------------- V2 product-story guards ----------------
+ * The V2 rewrite aligns the site with the Step 7 product brief. These assertions
+ * keep the new information architecture, the four-act storyboard, the maturity
+ * boundary and the removed commercial over-promises from drifting apart. */
+const enHome = read('index.html');
+const zhHome = read('zh/index.html');
+
+// Brand display must be consistent across both languages and every page.
+for (const page of allPages) {
+  const html = read(page);
+  expect(html.includes('确信（Regression Guard）'), `${page}: brand display "确信（Regression Guard）" is missing`);
+}
+
+// Version-gated identity: brand display, the ten-part IA and the four acts.
+const REQUIRED_COPY = [
+  [enHome, 'en', ['product concept', 'Four acts', 'First-time business discovery',
+    'Continuous regression protection', 'Three core benefits', 'Early Design Partners',
+    'APPROVE', 'EDIT', 'REJECT', 'NEED MORE EVIDENCE', 'CheckAsset', 'Beachhead not yet locked']],
+  [zhHome, 'zh', ['产品概念', '四幕故事', '首次业务发现', '持续回归保护', '三项核心收益',
+    '早期设计合作伙伴', '批准', '修改', '否决', '需要更多证据', '首发市场尚未定案']],
+];
+for (const [html, lang, needles] of REQUIRED_COPY) {
+  for (const needle of needles) {
+    expect(html.includes(needle), `${lang} home: missing required V2 copy "${needle}"`);
+  }
+}
+
+// All ten IA anchors must exist so navigation and footer links stay valid.
+for (const id of ['top', 'problem', 'how', 'demo', 'loop', 'assets', 'benefits', 'verdict', 'security', 'audience', 'pilots', 'faq']) {
+  expect(enHome.includes(`id="${id}"`), `index.html: V2 section anchor #${id} is missing`);
+  expect(zhHome.includes(`id="${id}"`), `zh/index.html: V2 section anchor #${id} is missing`);
+}
+
+// Four acts in both languages.
+expect((enHome.match(/class="mk-flow-step"/g) || []).length === 4, 'index.html: expected exactly four storyboard acts');
+expect((zhHome.match(/class="mk-flow-step"/g) || []).length === 4, 'zh/index.html: expected exactly four storyboard acts');
+
+// Commercial honesty: no purchasable price tiers or prices may return to the homepage.
+for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
+  expect(!/\$\s?(0|19|59)\b/.test(html), `${lang} home: a price tier reappeared on the homepage`);
+  expect(!/\b(Pro|Team)\b[\s\S]{0,120}\/ month/.test(html), `${lang} home: a monthly plan reappeared on the homepage`);
+  expect(!/href="#pricing"/.test(html), `${lang} home: the old #pricing section anchor reappeared`);
+}
+
+// Capability maturity: plan-only items must stay out of the shipped column.
+const accessEn = read('access.html');
+const accessZh = read('zh/access.html');
+expect(accessEn.includes('Being validated — not shipped'), 'access.html: maturity split "Being validated" is missing');
+expect(accessZh.includes('正在验证 — 尚未交付'), 'zh/access.html: maturity split is missing');
+expect(accessEn.includes('Planned — no date promised'), 'access.html: planned column is missing');
+expect(accessZh.includes('规划中 — 不承诺时间'), 'zh/access.html: planned column is missing');
+
 /* ---------------- global artifacts ---------------- */
 for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt', '.nojekyll', 'LICENSE', 'README.md']) {
   expect(has(f), `missing artifact ${f}`);

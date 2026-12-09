@@ -1,6 +1,6 @@
 {
   "name": "regression-guard-site",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Official bilingual site for Regression Guard. Static HTML, zero runtime dependencies.",
   "scripts": {
@@ -11,9 +11,10 @@
     "snap": "node tools/snap.mjs",
     "a11y": "node tools/a11y.mjs",
     "live": "node tools/live.mjs",
-    "qa": "npm run check && npm run shots"
+    "qa": "npm run check && npm run shots && npm run a11y"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "playwright": "^1.64.0"
   }
 }
