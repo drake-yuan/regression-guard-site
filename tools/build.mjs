@@ -189,44 +189,66 @@ write(
 
 > ${SITE.tagline}
 
-${SITE.name} (display name: 确信（Regression Guard）) helps developers using AI coding agents
-discover and protect critical business behavior. The target experience is four acts: bounded
-exploration of a real app in a host-agent session, an evidence-backed rule candidate, a human
-decision (APPROVE / EDIT / REJECT / NEED MORE EVIDENCE), and reuse of the approved rule as a
-CheckAsset that returns PASS / FAIL / UNKNOWN on every later change.
+${SITE.name} (Chinese display name: 稳改（Regression Guard）) answers two questions after a coding
+agent changes code: did the intended business outcome actually happen, and was business behavior
+that already worked unintentionally affected? It is local-first: no account, no telemetry, and a
+verification run makes no model calls.
 
-## Product definition
-- One-sentence: turn key business behavior into human-confirmed, repeatable, evidence-backed
-  regression protection, reducing the work of re-deriving tests after every code change.
-- WorkBuddy is the first host agent. Engineering is delivered; real-user acceptance is pending.
-- OPC / Solo Founder and AI-Native Micro Team are two candidate groups; the beachhead is not locked.
-- Web + API is the current validation slice, not a long-term market boundary.
+## The loop
+- Stage A, first-time business discovery (four steps): bounded exploration of an app the user is
+  authorized to use, an evidence-backed rule candidate that separates fact, inference and unknown,
+  a human decision (APPROVE / EDIT / REJECT / NEED MORE EVIDENCE), and the approved rule becoming a
+  reusable CheckAsset.
+- Stage B, ongoing change verification (five steps): capture the change, understand target and
+  protected behavior, analyze impact and select approved checks, execute and collect evidence, and
+  produce PASS / FAIL / UNKNOWN.
+
+## Status, stated precisely
+- Available now: deterministic local checks; PASS / FAIL / UNKNOWN where UNKNOWN is never a pass;
+  evidence and a single-file HTML report bound to a code version; a human approval gate; a Local
+  Workspace (React, loopback only) with workbench, projects, change verification, assets, runs,
+  evidence, diagnostics and feedback; CLI and MCP interfaces over the same application services.
+- Built, acceptance pending: the Windows installer (install / upgrade / rollback / uninstall in a
+  clean machine); WorkBuddy MCP handshake and candidate approval inside a real host session;
+  discovery quality on third-party products; diff → impact → automatic check selection beyond the
+  current slice; fully localized diagnostics detail.
+- Planned, no date: additional agent hosts, shared expectation libraries, hosted runners,
+  model-assisted drafting behind bring-your-own-key. None of these is shipped.
+- BLOCKED is a run status (the gate refused to execute), not a fourth verdict.
+- Verdicts never pass through a model.
 
 ## What it is not
 - Not an AI test generator: a generated test alone does not protect key business behavior.
-- Not a Playwright prerequisite: existing checks may be reused where applicable, but the main
-  path is exploration, a reviewable candidate and a human-confirmed rule.
+- Not a Playwright prerequisite or a Playwright replacement: existing checks are reused where
+  applicable, and browser automation is one execution layer underneath.
 - Not a "no regressions ever" guarantee: UNKNOWN exists precisely because evidence can be insufficient.
-- Not a delivered independent web approval console: review happens inside the host-agent session.
+- Not a system that supports every agent or every website. WorkBuddy is the only host with an
+  implemented integration path, and real-user acceptance is still pending.
+- Not a web approval console: the shipped Local Workspace is read-only where approval is concerned,
+  because candidate approval belongs to the host-agent session that started the exploration.
+
+## Local data handling
+Runs, evidence, snapshots and reports are written to a local data directory the user chooses; the
+workspace and MCP server listen on loopback only with host and origin checks; there is no upload
+path in a verification run. Feedback written in the workspace stays local until the user explicitly
+exports it, and the workspace shows a pre-send checklist instead of submitting anything.
 
 ## Pages
 - ${abs('index.html')} — product overview (English)
 - ${abs('zh/index.html')} — product overview (Chinese)
-- ${abs('access.html')} — early design partner request and capability maturity
-- ${abs('privacy.html')} — what this site collects (nothing automatically)
+- ${abs('access.html')} — early access request, capability state and what is still being accepted
+- ${abs('privacy.html')} — what this site collects (nothing automatically) and how the local product handles data
 
 ## Commercial status
 No pricing plan is published and nothing on this site is purchasable. The pilot is a small,
-low-friction co-validation with real products. No customer logos, quotes, cases or pilot
-results are presented.
+low-friction co-validation with real products. No customer logos, quotes, cases or pilot results
+are presented, and no accuracy, ROI or time-saving figure is quoted.
 
 ## Honesty rules used on this site
-- Every observation, check id and verdict shown in the storyboard is labeled illustrative;
-  a single observation (10 → 6 → 4) is never frozen as a business rule.
-- No customer logos, no invented benchmark numbers, no ROI or time-saving figures before pilot data.
-- Full Git-diff business-impact analysis and automatic test selection are validating, not shipped.
-- Verdicts never pass through a model: the current engine makes zero model calls and applies
-  deterministic assertions against human-approved expectations.
+- Workspace visuals are the accepted v7.0 interface design storyboard with sample data, shared by
+  both languages; they are never presented as runtime screenshots or customer runs.
+- The storyboard and walkthrough outputs are labeled illustrative, never as customer runs.
+- A finished run is never described as a pass; a refused run is never described as a failure.
 
 ## Source
 - ${SITE.repo}

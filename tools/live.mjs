@@ -39,7 +39,9 @@ const PAGES = [
 const ASSETS = [
   '/sitemap.xml', '/robots.txt', '/llms.txt', '/site.webmanifest',
   '/assets/css/site.css', '/assets/js/site.js', '/assets/img/og.png',
-  '/assets/img/workspace.png', '/assets/img/favicon.svg',
+  '/assets/img/workspace-overview.png', '/assets/img/workspace-overview-en.png',
+  '/assets/img/workspace-records.png', '/assets/img/workspace-records-en.png', '/assets/img/favicon.ico',
+  '/assets/img/brand-mark.png',
 ];
 
 // Claims removed from the site. If any of these reappear on the live origin,

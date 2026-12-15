@@ -105,36 +105,68 @@ async function blockButtonContainment(page, label, out) {
 }
 
 async function flowImageSpacing(page, label, out) {
-  // Regression: the five-step flow strip (.mk-flow) once sat flush against the
-  // embedded product screenshot below it (~10px), reading as cramped. The flow
-  // must keep a comfortable vertical gap to the screenshot's top bar.
-  const gap = await page.evaluate(() => {
-    const smalls = [...document.querySelectorAll('.mk-flow-step small')];
-    const last = smalls[smalls.length - 1];
-    const bar = document.querySelector('.mk-shotbar');
-    if (!last || !bar) return null;
-    return Math.round(bar.getBoundingClientRect().top - last.getBoundingClientRect().bottom);
+  // Regression: a flow strip once sat flush against the concept panel below it
+  // (~10px), reading as cramped. With the two-stage story there are two flows,
+  // each followed by its own visual: stage A -> review package, stage B -> the
+  // workspace prototype. Check the gap WITHIN each stage, never across stages.
+  const gaps = await page.evaluate(() => {
+    const result = [];
+    for (const [section, visual] of [['#how', '.mk-shotbar'], ['#verify', '.mk-workspace-img']]) {
+      const root = document.querySelector(section);
+      if (!root) continue;
+      const last = [...root.querySelectorAll('.mk-flow-step small')].pop();
+      const img = root.querySelector(visual);
+      if (!last || !img) continue;
+      result.push([section, Math.round(img.getBoundingClientRect().top - last.getBoundingClientRect().bottom)]);
+    }
+    return result;
   });
-  if (gap === null) return;
-  if (gap < 32) out.push(`${label}: flow-to-image gap is only ${gap}px (expected >= 32px)`);
+  for (const [section, gap] of gaps) {
+    if (gap < 32) out.push(`${label}: ${section} flow-to-visual gap is only ${gap}px (expected >= 32px)`);
+  }
 }
 
 async function v2ProductStory(page, label, out) {
-  // The V2 rewrite must render the four-act storyboard, three core benefits
-  // and the early-pilot CTA, while no purchasable price tier may appear.
+  // The two-stage story must render four discovery steps and five verification
+  // steps, three capabilities and three product-stage columns, the lifecycle
+  // bridge, real workspace screenshots, and the early-access CTA; no purchasable
+  // price tier may appear.
+  // The workspace shots are lazy-loaded, so scroll them in and wait for the
+  // real network load before judging "did the screenshots appear".
+  await page.evaluate(() => {
+    document.querySelectorAll('#workspace img').forEach((img) => img.scrollIntoView({ block: 'center' }));
+  });
+  await page.waitForFunction(() => [...document.querySelectorAll('#workspace img')]
+    .every((img) => img.complete && img.naturalWidth > 0), { timeout: 8000 }).catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, 0));
+
   const state = await page.evaluate(() => ({
-    acts: document.querySelectorAll('.mk-flow-step').length,
-    benefits: (document.querySelector('#benefits .mk-grid') || {}).children?.length || 0,
+    discovery: document.querySelectorAll('#how .mk-flow-step').length,
+    verification: document.querySelectorAll('#verify .mk-flow-step').length,
+    lifecycle: !!document.querySelector('#lifecycle .mk-lifecycle'),
+    capabilities: (document.querySelector('#capability .mk-grid') || {}).children?.length || 0,
+    stageColumns: document.querySelectorAll('#stage .mk-grid .mk-card').length,
+    workspaceShots: document.querySelectorAll('#workspace img.mk-workspace-img').length,
+    shotsLoaded: [...document.querySelectorAll('#workspace img.mk-workspace-img')]
+      .filter((img) => img.complete && img.naturalWidth > 0).length,
     pilotCta: !!document.querySelector('#pilots a.mk-btn[href="access.html"]'),
     priceTiers: (document.body.innerText.match(/\$\s?(?:0|19|59)\b/g) || []).length,
     storyGap: (() => {
-      const last = [...document.querySelectorAll('.mk-flow-step small')].pop();
-      const shot = document.querySelector('.mk-shotbar');
+      const root = document.querySelector('#how');
+      const last = root && [...root.querySelectorAll('.mk-flow-step small')].pop();
+      const shot = root && root.querySelector('.mk-shotbar');
       return last && shot ? Math.round(shot.getBoundingClientRect().top - last.getBoundingClientRect().bottom) : null;
     })(),
   }));
-  if (state.acts !== 4) out.push(`${label}: expected 4 storyboard acts, found ${state.acts}`);
-  if (state.benefits !== 3) out.push(`${label}: expected 3 core benefits, found ${state.benefits}`);
+  if (state.discovery !== 4) out.push(`${label}: expected 4 discovery steps in #how, found ${state.discovery}`);
+  if (state.verification !== 5) out.push(`${label}: expected 5 verification steps in #verify, found ${state.verification}`);
+  if (!state.lifecycle) out.push(`${label}: two-stage lifecycle bridge is missing`);
+  if (state.capabilities !== 3) out.push(`${label}: expected 3 capability cards, found ${state.capabilities}`);
+  if (state.stageColumns !== 3) out.push(`${label}: expected 3 product-stage columns, found ${state.stageColumns}`);
+  if (state.workspaceShots !== 2) out.push(`${label}: expected 2 workspace visuals, found ${state.workspaceShots}`);
+  if (state.shotsLoaded !== state.workspaceShots) {
+    out.push(`${label}: ${state.workspaceShots - state.shotsLoaded} workspace visual(s) did not load`);
+  }
   if (!state.pilotCta) out.push(`${label}: early-pilot CTA is missing from #pilots`);
   if (state.priceTiers) out.push(`${label}: ${state.priceTiers} price tier(s) visible on the homepage`);
   if (state.storyGap !== null && state.storyGap < 32) {

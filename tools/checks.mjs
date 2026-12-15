@@ -142,6 +142,23 @@ const BANNED_CLAIMS = [
   '内测版包含什么',
   'the interface estimates it from your actual token usage',
   '界面上按你的实际 token 用量估算',
+  // Local Workspace / product-stage round: statements the current code cannot back.
+  'works with every coding agent',
+  'supports every coding agent',
+  '支持所有 Coding Agent',
+  '支持所有 Agent',
+  'works with any website',
+  '适用于任何网站',
+  'guarantees no regression',
+  'guaranteed no regressions',
+  '保证零回归',
+  'never breaks existing behavior',
+  'Windows installer is verified',
+  '安装包已验收',
+  'fully validated with real users',
+  '已完成真实用户验收',
+  'workspace prototype',
+  '工作区原型',
 ];
 const allPages = PAGES.map((p) => p.out);
 for (const page of allPages) {
@@ -154,7 +171,9 @@ for (const page of allPages) {
 expect(/verdicts never pass through a model/i.test(read('index.html')), 'index.html: BYOK copy must state that verdicts never pass through a model');
 expect(read('zh/index.html').includes('判定不经过模型'), 'zh/index.html: BYOK copy must state that verdicts never pass through a model');
 expect(read('index.html').includes('ILLUSTRATIVE'), 'index.html: demo data must be labeled ILLUSTRATIVE');
-expect(read('zh/index.html').includes('示例数据，非真实运行结果'), 'zh/index.html: demo data must be labeled as illustrative');
+expect(read('zh/index.html').includes('设计稿示意'), 'zh/index.html: workspace visuals must be labeled as design storyboards');
+expect(/ILLUSTRATIVE EXAMPLE/.test(read('index.html')), 'index.html: the walkthrough output must be labeled ILLUSTRATIVE EXAMPLE');
+expect(/示例输出/.test(read('zh/index.html')), 'zh/index.html: the walkthrough output must be labeled as sample output');
 
 /* ---------------- V2 product-story guards ----------------
  * The V2 rewrite aligns the site with the Step 7 product brief. These assertions
@@ -163,19 +182,65 @@ expect(read('zh/index.html').includes('示例数据，非真实运行结果'), '
 const enHome = read('index.html');
 const zhHome = read('zh/index.html');
 
-// Brand display must be consistent across both languages and every page.
+// Brand display: English brand everywhere; Chinese pages use the new brand
+// (Chinese display = WenGai / Regression Guard); the retired old brand must be
+// gone from every page in both languages. Brand strings are kept in data only,
+// never in comments, because comments are held to the English-language policy.
+const ZH_BRAND = '\u7a33\u6539\uff08Regression Guard\uff09';
+const OLD_BRAND = '\u786e\u4fe1';
+const zhOutputs = PAGES.filter((p) => p.lang === 'zh').map((p) => p.out);
 for (const page of allPages) {
   const html = read(page);
-  expect(html.includes('确信（Regression Guard）'), `${page}: brand display "确信（Regression Guard）" is missing`);
+  expect(html.includes('Regression Guard'), `${page}: English brand "Regression Guard" is missing`);
+  expect(!html.includes(OLD_BRAND), `${page}: retired Chinese brand must not appear in any page`);
+}
+for (const page of zhOutputs) {
+  expect(read(page).includes(ZH_BRAND),
+    `${page}: Chinese brand display must be the new brand + Regression Guard`);
 }
 
-// Version-gated identity: brand display, the ten-part IA and the four acts.
+// The Local Workspace ships, so the home page must show ITS screenshots, and
+// must say both things at once: the interface is real, the records are sample
+// data. A prototype image standing in for the shipped UI is a regression.
+const WORKSPACE_SHOTS = ['workspace-overview', 'workspace-records'];
+const SHOT_SUFFIX = { en: '-en', zh: '' };
+for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
+  for (const shot of WORKSPACE_SHOTS) {
+    const file = `assets/img/${shot}${SHOT_SUFFIX[lang]}.png`;
+    expect(html.includes(file), `${lang} home: workspace visual ${file} is missing`);
+    // Each language shows the workspace in its own UI language.
+    expect(!html.includes(`assets/img/${shot}${SHOT_SUFFIX[lang === 'en' ? 'zh' : 'en']}.png`),
+      `${lang} home: workspace-${shot} uses the other language's UI visual`);
+  }
+  // Both languages share ONE visual asset set, and it is never sold as a
+  // runtime screenshot.
+  expect((html.match(/workspace-img[^>]*loading="lazy"/g) || []).length >= 1,
+    `${lang} home: workspace visuals below the fold should be lazy-loaded`);
+  expect(/DESIGN STORYBOARD|设计稿示意|design storyboard/i.test(html),
+    `${lang} home: workspace visuals must be labeled as design storyboards`);
+  expect(/ILLUSTRATIVE|示例数据/.test(html), `${lang} home: workspace visuals must be labeled sample data`);
+  expect(!/REAL INTERFACE|REAL UI|真实界面/i.test(html),
+    `${lang} home: visuals must not be presented as runtime screenshots`);
+  expect(!/workspace\.png/.test(html), `${lang} home: the retired prototype image workspace.png reappeared`);
+  expect(/rg console/.test(html), `${lang} home: the workspace section must name the command that opens it`);
+}
+
+// Version-gated identity: brand, the two-stage lifecycle and the maturity boundary.
 const REQUIRED_COPY = [
-  [enHome, 'en', ['product concept', 'Four acts', 'First-time business discovery',
-    'Continuous regression protection', 'Three core benefits', 'Early Design Partners',
-    'APPROVE', 'EDIT', 'REJECT', 'NEED MORE EVIDENCE', 'CheckAsset', 'Beachhead not yet locked']],
-  [zhHome, 'zh', ['产品概念', '四幕故事', '首次业务发现', '持续回归保护', '三项核心收益',
-    '早期设计合作伙伴', '批准', '修改', '否决', '需要更多证据', '首发市场尚未定案']],
+  [enHome, 'en', ['product concept', 'Four steps', 'Stage A', 'First-time business discovery',
+    'Stage B', 'Ongoing change verification', 'Five steps', 'Two stages',
+    'APPROVE', 'EDIT', 'REJECT', 'NEED MORE EVIDENCE', 'CheckAsset', 'Beachhead not yet locked',
+    'Capture the change', 'Understand target and protected behavior',
+    'Analyze impact and select checks', 'Execute and collect evidence',
+    'Produce a trusted verdict', 'PASS / FAIL / UNKNOWN',
+    'Available now', 'In validation', 'Planned', 'BLOCKED', 'Local Workspace',
+    'designed to sit inside coding-agent workflows']],
+  [zhHome, 'zh', ['产品概念', '首次业务发现', '稳改（Regression Guard）', '阶段 A', '阶段 B',
+    '五步验证', '每次变更验证', '四步', '持续回归保护', '三项核心能力',
+    '设计合作伙伴', '批准', '修改', '否决', '需要更多证据', '首发市场尚未定案',
+    '捕获变更上下文', '理解目标与保护预期', '分析影响并选定检查', '执行并采集证据',
+    '给出可信判定', 'PASS / FAIL / UNKNOWN', '形成可复用资产',
+    '当前已有', '正在验证', '规划中', '本地工作区']],
 ];
 for (const [html, lang, needles] of REQUIRED_COPY) {
   for (const needle of needles) {
@@ -184,14 +249,19 @@ for (const [html, lang, needles] of REQUIRED_COPY) {
 }
 
 // All ten IA anchors must exist so navigation and footer links stay valid.
-for (const id of ['top', 'problem', 'how', 'demo', 'loop', 'assets', 'benefits', 'verdict', 'security', 'audience', 'pilots', 'faq']) {
+for (const id of ['top', 'problem', 'capability', 'how', 'verify', 'lifecycle', 'workspace', 'demo', 'loop', 'assets', 'verdict', 'stage', 'security', 'audience', 'pilots', 'faq']) {
   expect(enHome.includes(`id="${id}"`), `index.html: V2 section anchor #${id} is missing`);
   expect(zhHome.includes(`id="${id}"`), `zh/index.html: V2 section anchor #${id} is missing`);
 }
 
 // Four acts in both languages.
-expect((enHome.match(/class="mk-flow-step"/g) || []).length === 4, 'index.html: expected exactly four storyboard acts');
-expect((zhHome.match(/class="mk-flow-step"/g) || []).length === 4, 'zh/index.html: expected exactly four storyboard acts');
+// Two flows per home: four steps in stage A, five steps in stage B (nine total).
+for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
+  const steps = html.match(/class="mk-flow-step"/g) || [];
+  expect(steps.length === 9, `${lang} home: expected 4 discovery + 5 verification steps, got ${steps.length}`);
+  expect((html.match(/class="mk-flow four"/g) || []).length === 1, `${lang} home: stage A must use the four-column layout`);
+  expect((html.match(/class="mk-flow"/g) || []).length === 1, `${lang} home: stage B must use the five-step flow`);
+}
 
 // Commercial honesty: no purchasable price tiers or prices may return to the homepage.
 for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
@@ -200,11 +270,23 @@ for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
   expect(!/href="#pricing"/.test(html), `${lang} home: the old #pricing section anchor reappeared`);
 }
 
+// Product stage on the home page: shipped / in validation / planned are three
+// separate columns, and the shipped column may not contain acceptance claims.
+for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
+  const shipped = html.indexOf(lang === 'en' ? 'Available now' : '当前已有');
+  const validating = html.indexOf(lang === 'en' ? 'In validation' : '正在验证');
+  const planned = html.indexOf(lang === 'en' ? '>Planned<' : '>规划中<');
+  expect(shipped > -1 && validating > shipped && planned > validating,
+    `${lang} home: product stage columns must appear once, in order shipped → in validation → planned`);
+}
+
 // Capability maturity: plan-only items must stay out of the shipped column.
 const accessEn = read('access.html');
 const accessZh = read('zh/access.html');
-expect(accessEn.includes('Being validated — not shipped'), 'access.html: maturity split "Being validated" is missing');
-expect(accessZh.includes('正在验证 — 尚未交付'), 'zh/access.html: maturity split is missing');
+expect(accessEn.includes('Built, acceptance pending'), 'access.html: maturity split "Built, acceptance pending" is missing');
+expect(accessEn.includes('Available now'), 'access.html: shipped column is missing');
+expect(accessZh.includes('已实现，待验收'), 'zh/access.html: maturity split is missing');
+expect(accessZh.includes('当前已有'), 'zh/access.html: shipped column is missing');
 expect(accessEn.includes('Planned — no date promised'), 'access.html: planned column is missing');
 expect(accessZh.includes('规划中 — 不承诺时间'), 'zh/access.html: planned column is missing');
 
@@ -222,8 +304,40 @@ if (has('sitemap.xml')) {
 if (has('robots.txt')) {
   expect(read('robots.txt').includes('Sitemap:'), 'robots.txt: missing Sitemap directive');
 }
-for (const img of ['assets/img/workspace.png', 'assets/img/og.png', 'assets/img/apple-touch-icon.png', 'assets/img/favicon.svg']) {
+for (const img of ['assets/img/og.png', 'assets/img/apple-touch-icon.png',
+  'assets/img/brand-mark.png', 'assets/img/favicon.ico',
+  'assets/img/workspace-overview.png', 'assets/img/workspace-overview-en.png',
+  'assets/img/workspace-records.png', 'assets/img/workspace-records-en.png']) {
   expect(has(img) && statSync(join(ROOT, img)).size > 0, `missing or empty brand asset ${img}`);
+}
+
+// Single source of truth: the header/footer logo must reference the SAME file
+// as the favicon, so the tab icon and the on-page R can never drift apart.
+for (const p of PAGES.map((x) => x.out)) {
+  const html = read(p);
+  const logoTag = html.match(/<img class="logo"[^>]*>/);
+  expect(logoTag && /brand-mark\.png/.test(logoTag[0]),
+    `${p}: brand logo must be an <img> referencing assets/img/brand-mark.png`);
+  expect(html.includes('assets/img/favicon.ico'),
+    `${p}: favicon must reference assets/img/favicon.ico (the workspace favicon)`);
+  expect(!/favicon\.svg/.test(html),
+    `${p}: retired favicon.svg tile found; the brand mark is the single logo source`);
+  expect(!/<span class="logo"/.test(html),
+    `${p}: stale text-based CSS logo found; it must use the shared brand mark`);
+}
+// Brand consistency: favicon.ico and brand-mark.png ship as one pair from the
+// v7.0 design package, and the manifest must point at the same pair.
+const manifest = read('site.webmanifest');
+expect(manifest.includes('assets/img/favicon.ico') && manifest.includes('assets/img/apple-touch-icon.png'),
+  'site.webmanifest: icons must reference favicon.ico and apple-touch-icon.png');
+expect(!manifest.includes('favicon.svg'), 'site.webmanifest: retired favicon.svg tile found');
+// The per-page footer no longer carries a standalone disclaimer sentence; the
+// honesty labels live on the visuals themselves.
+for (const page of allPages) {
+  expect(!html_footer_note(page), `${page}: the retired footer disclaimer reappeared`);
+}
+function html_footer_note(rel) {
+  return /ft_note/.test(read(rel));
 }
 
 /* ---------------- design-system + language guards ---------------- */
