@@ -56,20 +56,21 @@ const RETIRED = [
   '30 分钟接入',
   '模型和检查条数',
 ];
-// Positive proof that the current V2 build is the one being served.
-// These strings are unique to the four-act product-story rewrite; a stale
-// Pages build still serving the old pricing-first page will fail them.
+// Positive proof that the current build is the one being served: strings that
+// only exist in this revision, so a stale Pages deployment fails them. Update
+// this list whenever the home page story changes — it is the staleness alarm.
 const REQUIRED = [
-  ['/access.html', 'Being validated'],
-  ['/zh/access.html', '正在验证'],
-  ['/access.html', 'Early Design Partners'],
-  ['/zh/access.html', '早期设计合作伙伴'],
-  ['/', 'Four acts from a real app'],
-  ['/zh/', '四幕故事'],
-  ['/', 'Three core benefits'],
-  ['/zh/', '三项核心收益'],
-  ['/', 'Early Design Partners'],
-  ['/zh/', '早期设计合作伙伴'],
+  // Hero: the two questions a change raises.
+  ['/', 'Did it work — and what did it break?'],
+  ['/zh/', '功能真的做对了吗？顺手改坏了什么？'],
+  // Workbench storyboard, and the label that keeps it honest.
+  ['/', 'One workspace for'],
+  ['/zh/', '一个工作区'],
+  ['/', 'DESIGN STORYBOARD'],
+  ['/zh/', '设计稿示意'],
+  // Capability state split, so the page never implies more than was accepted.
+  ['/access.html', 'Built, acceptance pending'],
+  ['/zh/access.html', '已实现，待验收'],
 ];
 
 const browser = await chromium.launch();
