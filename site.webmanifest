@@ -9,8 +9,8 @@
   "theme_color": "#070C16",
   "icons": [
     {
-      "src": "assets/img/favicon.svg",
-      "type": "image/svg+xml",
+      "src": "assets/img/favicon.ico",
+      "type": "image/x-icon",
       "sizes": "any",
       "purpose": "any"
     },

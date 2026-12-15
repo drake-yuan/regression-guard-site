@@ -10,7 +10,7 @@
  *   npm i -D playwright && npx playwright install chromium
  *   node tools/assets.mjs
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -41,17 +41,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'assets', 'img');
 mkdirSync(OUT, { recursive: true });
 
-const MARK = `
-<svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true">
-  <defs><linearGradient id="g" x1="8" y1="6" x2="24" y2="26" gradientUnits="userSpaceOnUse">
-    <stop stop-color="#9BC1FF"/><stop offset="1" stop-color="#5FD8C9"/></linearGradient></defs>
-  <rect width="32" height="32" rx="8" fill="#0B1220"/>
-  <g fill="none" stroke="url(#g)" stroke-linecap="round">
-    <path d="M11.6 8.4v15.2" stroke-width="3.1"/>
-    <path d="M11.6 9.9h5.1a3.6 3.6 0 0 1 0 7.2h-5.1" stroke-width="3.1"/>
-    <path d="m16.4 17.2 4.6 6.4" stroke-width="3.1"/>
-  </g>
-</svg>`;
+// Single source of truth: the same brand-mark PNG the Local Workspace ships
+// (v7.0 design package), also used by the in-page logo and the favicon, so
+// every brand surface renders the identical mark.
+const MARK_B64 = readFileSync(join(OUT, 'brand-mark.png')).toString('base64');
+const MARK = `<img src="data:image/png;base64,${MARK_B64}" alt="" style="width:100%;height:100%;display:block">`;
 
 const FONT =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
@@ -71,7 +65,7 @@ const og = `<!doctype html><html><head><meta charset="utf-8"><style>
   .in{position:relative;padding:60px 64px;height:100%;display:flex;align-items:center;gap:40px}
   .copy{width:664px;flex:0 0 auto}
   .brand{display:flex;align-items:center;gap:13px;font-size:24px;font-weight:800;letter-spacing:-.4px}
-  .brand .m{width:40px;height:40px;border-radius:10px;overflow:hidden;box-shadow:0 0 24px rgba(105,173,255,.28)}
+  .brand .m{width:44px;height:44px;flex:0 0 auto}
   .brand .thin{color:#8AB4FF;font-weight:700}
   h1{margin-top:36px;font-size:46px;line-height:1.14;letter-spacing:-1.7px;font-weight:800}
   h1 .b{color:#8AB4FF}
@@ -104,7 +98,7 @@ const og = `<!doctype html><html><head><meta charset="utf-8"><style>
 <div class="in">
   <div class="copy">
     <div class="brand"><span class="m">${MARK}</span><span>Regression<span class="thin"> Guard</span></span></div>
-    <h1>Your agent changed the code.<br><span class="b">Did it break anything?</span></h1>
+    <h1>Your agent changed the code.<br><span class="b">Did it work \u2014 and what did it break?</span></h1>
     <p>Verifies what a change should do — and what must keep working. Locally, with evidence bound to a code version.</p>
     <div class="row"><span class="chip pass">PASS</span><span class="chip fail">FAIL</span><span class="chip unk">UNKNOWN</span></div>
   </div>
