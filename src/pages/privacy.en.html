@@ -1,6 +1,6 @@
 <div class="mk-wrap"><article class="mk-doc">
 <h1>Privacy</h1>
-<p class="mk-doc-meta">LAST UPDATED · 12 NOVEMBER 2026 · APPLIES TO THIS WEBSITE</p>
+<p class="mk-doc-meta">LAST UPDATED · 15 DECEMBER 2026 · THIS WEBSITE AND THE LOCAL PRODUCT</p>
 
 <p>This page describes what happens when you visit <strong>this website</strong>. It is deliberately short, because the site does very little: it is a static set of HTML, CSS and JavaScript files with no backend, no accounts and no analytics.</p>
 
@@ -24,6 +24,21 @@
 <li>GitHub stores it under its own terms; deleting your account or the issue removes it from public view.</li>
 <li>We ask only for project type, coding agent and the behavior you want protected. Please do not paste source code, credentials, customer data or anything you would not publish.</li>
 </ul>
+
+<h2>What this site does not claim about the product</h2>
+<p>This site is a static page and cannot describe your machine. The paragraphs below describe the local product as implemented in its public repository; they are not a guarantee that every deployment, host or future release behaves identically.</p>
+
+<h2>The local product: what stays on your machine</h2>
+<p>Regression Guard runs on your machine. The verification engine, the MCP server and the Local Workspace are separate processes that read the same local data directory; the workspace and the MCP server listen on loopback only, with host and origin checks. As implemented:</p>
+<ul>
+<li>A verification run makes no model calls, so there is no key to configure and no prompt or source file leaves the machine as part of a run.</li>
+<li>Runs, evidence, snapshots and reports are written to a local data directory you choose. Reports are single HTML files you can open offline.</li>
+<li>There is no account, no telemetry, no usage reporting and no automatic upload. Nothing is sent anywhere unless you export or copy it yourself.</li>
+<li>Feedback you write in the workspace stays local until you explicitly export it or post it yourself; the workspace shows a pre-send checklist and will not submit for you.</li>
+</ul>
+
+<h2>What is not yet guaranteed</h2>
+<p>Do not read the list above as "no data can ever leave a machine". Future team or hosted features do not exist yet, and if one ships it will be opt-in per project and described here first. Model-assisted drafting (planned, bring-your-own-key) would send prompts to a provider you choose, under that provider's terms — it is not part of the current run path.</p>
 
 <h2>Model keys and source code</h2>
 <p>This website never asks for an API key or source code. The current engine makes zero model calls, so there is no key to hand over; if a bring-your-own-key option is added later, it stays on your machine. If a future version offers to upload evidence so a teammate can review it, that will be an explicit, per-project opt-in — not a default.</p>
