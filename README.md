@@ -21,22 +21,28 @@ deployed content — there is no source/published pair that can drift out of syn
 
 ## Product status
 
-Every capability statement on these pages must map to runnable code in
-`04-Products/Regression-Guard/` (the product workspace) before it is written as fact.
-Check this table before editing any product copy.
+Every capability statement on these pages must map to runnable code in the product workspace
+before it is written as fact. Check this table before editing any product copy.
 
 | State | Meaning | Examples |
 | --- | --- | --- |
-| Shipped | Runnable code exists | Deterministic checks in a local Chromium session; PASS / FAIL / UNKNOWN where UNKNOWN is never a pass; version-bound evidence and a single-file HTML report; human approval gate; loopback-only workbench |
-| In validation | First-release work, not delivered | Coding-agent hooks; full-regression CLI; a working CI example; scheduled runs; run records that distinguish the trigger source |
-| Planned | No date promised | Shared expectation libraries; hosted runners; SSO; built-in scheduling; automatic failure repair |
-| Commercial draft | Not purchasable | The `$0 / $19 / $59` tiers and every entitlement listed under them |
+| Shipped | Runnable code exists and is exercised locally | Deterministic checks in a local Chromium session; PASS / FAIL / UNKNOWN where UNKNOWN is never a pass; version-bound evidence and a single-file HTML report; human approval gate; Local Workspace (React SPA + loopback host) with deep links, zh/en and dark/light; CLI and MCP over the same application services |
+| In validation | Implemented, acceptance not finished | Windows installer / upgrade / rollback / uninstall in a clean machine; WorkBuddy MCP handshake and candidate approval inside a real host session; discovery quality on third-party products; diff → impact → automatic check selection beyond the current slice; fully localized diagnostics detail |
+| Planned | No date promised | Additional agent hosts; shared expectation libraries; hosted runners; SSO; model-assisted drafting (bring-your-own-key, never in the verdict path) |
+| Not published | Nothing to sell | No pricing tiers, no purchasable plan, no Offer in JSON-LD |
 
-**BYOK status.** The current engine makes zero model calls during a normal regression run
-and has no API key to configure. Model-assisted drafting is planned, not shipped. When a
-bring-your-own-key option ships, usage will be billed by the provider directly; the site
-never quotes a per-run cost without measured data, and **verdicts never pass through a
-model**.
+**BYOK status.** A verification run makes zero model calls and has no API key to configure.
+Model-assisted drafting is planned, not shipped. Verdicts never pass through a model.
+
+**BLOCKED** is a run status (the gate refused to execute), not a fourth verdict — a refusal is
+never reported as FAIL.
+
+**Product visuals.** `assets/img/workspace-{overview,records}.png` (Chinese UI) and
+`...-en.png` (English UI) are the accepted v7.0 interface design storyboard (sample data, in-page
+banner included); each language shows the workspace in its own language. They are deliberately not runtime screenshots; when real workspace captures replace
+them, update the static gate (`tools/checks.mjs`) and the claim wording in the same change.
+`brand-mark.png` / `favicon.ico` are the single brand-mark pair, taken verbatim from the v7.0
+design package so the site, the tab icon and the Local Workspace share one logo.
 
 ## Local development
 
@@ -81,7 +87,7 @@ stale. `BASE=` overrides the origin, so the same script can check a local previe
 | `tools/assets.mjs` | Generates `og.png` and the touch icon |
 | `assets/css/site.css` | Single source of truth for styles (dark brand surface + light product surface) |
 | `assets/js/site.js` | Dependency-free: sticky nav, mobile menu, tabs, FAQ, active-section highlight |
-| `assets/img/` | Product screenshot, social image, icons — brand assets, not MIT |
+| `assets/img/` | Workspace design storyboards, social image, brand mark pair — brand assets, not MIT |
 | `index.html` `zh/` `access.html` `privacy.html` `404.html` | **Generated** — do not edit |
 
 `src/` and `tools/` are excluded in `robots.txt`, but remain directly fetchable. This is a public
@@ -154,7 +160,7 @@ Screenshots land in `shots/` (gitignored).
 `assets/css/site.css`, `assets/js/site.js`, and the HTML/CSS structure of the generated pages.
 
 **Brand assets are not MIT** and may not be reused to market another product without permission:
-the product name and wordmark, `assets/img/workspace.png` (product screenshot), `assets/img/og.png`,
+the product name and wordmark, `assets/img/workspace-*.png` (Local Workspace design storyboards), `assets/img/og.png`,
 `assets/img/apple-touch-icon.png`, `assets/img/favicon.svg`, and all site/product copy in
 `src/pages/*.html`, `src/ui.json` and the generated pages.
 

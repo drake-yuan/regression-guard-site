@@ -18,84 +18,84 @@
 var RG_DEMO = {
   "en": {
     "understand": {
-      "eyebrow": "Bounded exploration",
-      "title": "Explore only what you authorized.",
-      "description": "In a host-agent session you pick a real app you can access and state a business goal. The agent observes within that boundary and keeps the raw evidence attached to what it saw.",
-      "outputTitle": "SESSION SCOPE",
-      "foot": "Illustrative data · the agent does not approve its own findings",
+      "eyebrow": "Change context",
+      "title": "Read the change before running anything.",
+      "description": "The request, the agent's summary and the diff are captured together with the project context, so verification is anchored to the change that actually happened.",
+      "outputTitle": "CHANGE CONTEXT",
+      "foot": "Illustrative output · not a customer run",
       "points": [
-        "You provide the goal and the access authorization.",
-        "The agent observes a real flow and records evidence.",
-        "Findings are separated into facts, inference and unknowns."
+        "You state the goal; the agent's summary and the diff come with it.",
+        "The code version and project context are recorded, not guessed.",
+        "What nobody has checked yet is written down as a gap."
       ],
-      "output": "<span class=\"c-mut\">Goal:</span>\n<span class=\"c-blue\">Understand the inventory adjustment flow</span>\n\n<span class=\"c-mut\">Authorized surface</span>\n<span class=\"c-green\">+</span> One app you can access\n<span class=\"c-green\">+</span> Read and observe within scope\n\n<span class=\"c-mut\">Observed</span>\n<span class=\"c-blue\">before 10 · action 6 · after 4</span>\n\n<span class=\"c-mut\">Not observed</span>\n<span class=\"c-amber\">?</span> Other adjustment paths\n\n<span class=\"c-mut\">Status:</span>\n<span class=\"c-amber\">Candidate only, not an approved rule</span>"
+      "output": "<span class=\"c-mut\">Goal:</span>\n<span class=\"c-blue\">Let eligible users claim a coupon</span>\n\n<span class=\"c-mut\">Agent summary</span>\n<span class=\"c-green\">+</span> Added coupon claim endpoint\n\n<span class=\"c-mut\">Diff</span>\n<span class=\"c-blue\">3 files · src/services/coupon.ts</span>\n\n<span class=\"c-mut\">Code version</span>\n<span class=\"c-blue\">head a1b2c3d (recorded with the run)</span>\n\n<span class=\"c-mut\">Declared gap</span>\n<span class=\"c-amber\">?</span> Inventory side effects not yet checked"
     },
     "reuse": {
-      "eyebrow": "Review package",
-      "title": "See the evidence before the decision.",
-      "description": "The result of exploration is a reviewable package, not a claim that tests were generated. It states the business object, behavior and before/action/after, with evidence and uncertainty made explicit.",
-      "outputTitle": "REVIEW PACKAGE",
-      "foot": "Illustrative data · a single observation is never frozen as a rule",
+      "eyebrow": "Impact & reuse",
+      "title": "Match the change to checks you already approved.",
+      "description": "Approved check assets that this change could affect are selected for the run. Where no approved check exists, the gap is named instead of implying protection.",
+      "outputTitle": "IMPACT TO SELECTED CHECKS",
+      "foot": "Illustrative data · unverified scope is stated, not hidden",
       "points": [
-        "Name the business object and the behavior under review.",
-        "Attach the observation to its original evidence.",
-        "Mark what is fact, what is inference and what is unknown."
+        "Approved assets carry a version and a human decision.",
+        "Only checks the change can affect are selected.",
+        "A missing check is a gap, not a silent pass."
       ],
-      "output": "<span class=\"c-mut\">Business object:</span>\n<span class=\"c-blue\">Inventory record</span>\n\n<span class=\"c-mut\">Behavior</span>\n<span class=\"c-green\">+</span> Adjust stock after a confirmed change\n\n<span class=\"c-mut\">Before / Action / After</span>\n<span class=\"c-blue\">10 / 6 / 4</span>\n\n<span class=\"c-mut\">Fact</span>\n<span class=\"c-green\">+</span> This observation happened\n\n<span class=\"c-mut\">Inference</span>\n<span class=\"c-amber\">~</span> after = before − adjustment\n\n<span class=\"c-mut\">Unknown</span>\n<span class=\"c-amber\">?</span> Is 6 the only valid value?"
+      "output": "<span class=\"c-mut\">Selected</span>\n<span class=\"c-green\">+</span> inventory.stock-unchanged <span class=\"c-mut\">v2 · approved</span>\n<span class=\"c-green\">+</span> checkout.flow-baseline <span class=\"c-mut\">v1 · approved</span>\n\n<span class=\"c-mut\">Candidate</span>\n<span class=\"c-amber\">~</span> coupon.claim <span class=\"c-mut\">new · needs your decision</span>\n\n<span class=\"c-mut\">Gap</span>\n<span class=\"c-red\">!</span> Refund flow has no approved check\n\n<span class=\"c-mut\">Not claimed:</span>\n<span class=\"c-amber\">the gap is not covered by a nearby test</span>"
     },
     "evidence": {
-      "eyebrow": "Confirm and reuse",
-      "title": "One human decision, then reuse.",
-      "description": "You approve, edit, reject or ask for more evidence. Only then does a rule become a reusable check asset, whose next run produces PASS, FAIL or UNKNOWN from newly collected evidence.",
-      "outputTitle": "APPROVAL → CHECK ASSET",
-      "foot": "Illustrative data · no API key or model call is involved in a verdict",
+      "eyebrow": "Verification run",
+      "title": "One run, one verdict, evidence attached.",
+      "description": "Selected checks execute against the recorded version. The verdict comes from the kernel over collected evidence — never from a run status and never from a model.",
+      "outputTitle": "RUN TO VERDICT",
+      "foot": "Illustrative data · a finished run is not a pass",
       "points": [
-        "You decide APPROVE / EDIT / REJECT / NEED MORE EVIDENCE.",
-        "An approved rule is compiled into a versioned check asset.",
-        "Later runs return UNKNOWN when evidence is insufficient."
+        "Each check records the observation it actually made.",
+        "The verdict names the violated expectation and its evidence.",
+        "Refused, incomplete or unverifiable execution is not FAIL."
       ],
-      "output": "<span class=\"c-mut\">Your decision:</span>\n<span class=\"c-green\">APPROVE</span> with narrowed scope\n\n<span class=\"c-mut\">Check asset</span>\n<span class=\"c-blue\">inventory.adjust.scope</span>\n<span class=\"c-mut\">Version:</span> 2 · human-confirmed\n\n<span class=\"c-mut\">Next change</span>\n<span class=\"c-green\">PASS</span> target behavior held\n<span class=\"c-red\">FAIL</span> protection expectation violated\n<span class=\"c-amber\">UNKNOWN</span> evidence incomplete\n\n<span class=\"c-mut\">Never:</span>\n<span class=\"c-amber\">insufficient evidence → PASS</span>"
+      "output": "<span class=\"c-mut\">Run</span>\n<span class=\"c-blue\">RUN demo · 2 checks executed</span>\n\n<span class=\"c-mut\">Check results</span>\n<span class=\"c-green\">pass</span> checkout.flow-baseline\n<span class=\"c-red\">fail</span> inventory.stock-unchanged\n\n<span class=\"c-mut\">Verdict:</span>\n<span class=\"c-red\">FAIL</span> stock changed 12 → 10 on claim\n\n<span class=\"c-mut\">Evidence</span>\n<span class=\"c-blue\">observation + assertion bound to a1b2c3d</span>\n\n<span class=\"c-mut\">Status vs verdict:</span>\n<span class=\"c-amber\">COMPLETED means it ran, not that it passed</span>"
     }
   },
   "zh": {
     "understand": {
-      "eyebrow": "有界探索",
-      "title": "只探索你授权的范围。",
-      "description": "在 Host Agent 会话里，你选一个有权访问的真实应用并说出业务目标。Agent 在该边界内观察，并把原始证据挂在它看到的内容上。",
-      "outputTitle": "会话范围",
-      "foot": "示例数据 · Agent 不批准自己提出的发现",
+      "eyebrow": "变更上下文",
+      "title": "先读清变更，再运行任何东西。",
+      "description": "诉求、Agent 的改动说明、diff 与项目上下文一起被采集，验证因此锚定在实际发生的那次变更上。",
+      "outputTitle": "变更上下文",
+      "foot": "示例输出 · 不是客户运行结果",
       "points": [
-        "你提供目标与访问授权。",
-        "Agent 观察真实流程并记录证据。",
-        "发现被拆成事实、推断与未知。"
+        "你说清目标；改动说明与 diff 跟着一起进来。",
+        "代码版本与项目上下文被记录，而不是猜。",
+        "还没人检查过的部分，会明确写成缺口。"
       ],
-      "output": "<span class=\"c-mut\">目标：</span>\n<span class=\"c-blue\">理解库存调整流程</span>\n\n<span class=\"c-mut\">授权范围</span>\n<span class=\"c-green\">+</span> 一个你有权访问的应用\n<span class=\"c-green\">+</span> 在范围内只读与观察\n\n<span class=\"c-mut\">观测到</span>\n<span class=\"c-blue\">调整前 10 · 调整量 6 · 调整后 4</span>\n\n<span class=\"c-mut\">未观测</span>\n<span class=\"c-amber\">?</span> 是否还有其他调整路径\n\n<span class=\"c-mut\">状态：</span>\n<span class=\"c-amber\">仅为候选，不是已批准规则</span>"
+      "output": "<span class=\"c-mut\">目标：</span>\n<span class=\"c-blue\">让符合条件的用户领取优惠券</span>\n\n<span class=\"c-mut\">Agent 说明</span>\n<span class=\"c-green\">+</span> 新增优惠券领取接口\n\n<span class=\"c-mut\">Diff</span>\n<span class=\"c-blue\">3 个文件 · src/services/coupon.ts</span>\n\n<span class=\"c-mut\">代码版本</span>\n<span class=\"c-blue\">head a1b2c3d（随 Run 一起记录）</span>\n\n<span class=\"c-mut\">已声明缺口</span>\n<span class=\"c-amber\">?</span> 库存侧影响尚未检查"
     },
     "reuse": {
-      "eyebrow": "审查包",
-      "title": "先看证据，再做决定。",
-      "description": "探索的结果是一份可审查的包，而不是一句「测试已生成」。它写清业务对象、行为与调整前 / 操作 / 调整后，并把证据和不确定性摆在明面上。",
-      "outputTitle": "审查包",
-      "foot": "示例数据 · 单次观测不会被写死成规则",
+      "eyebrow": "影响与复用",
+      "title": "把变更与已批准的检查匹配起来。",
+      "description": "这次变更可能影响的已批准检查会被选中执行；没有已批准检查覆盖的地方，会明确写出缺口，而不是暗示已有保护。",
+      "outputTitle": "影响 → 选定的检查",
+      "foot": "示例数据 · 未验证范围明说，不藏起来",
       "points": [
-        "点明正在审查的业务对象与行为。",
-        "把观测挂到原始证据上。",
-        "标清哪些是事实、推断与未知。"
+        "已批准资产带版本，也带一次人的决定。",
+        "只选这次变更可能影响的检查。",
+        "缺失的检查是缺口，不是静默通过。"
       ],
-      "output": "<span class=\"c-mut\">业务对象：</span>\n<span class=\"c-blue\">库存记录</span>\n\n<span class=\"c-mut\">行为</span>\n<span class=\"c-green\">+</span> 确认变更后调整库存\n\n<span class=\"c-mut\">调整前 / 操作 / 调整后</span>\n<span class=\"c-blue\">10 / 6 / 4</span>\n\n<span class=\"c-mut\">事实</span>\n<span class=\"c-green\">+</span> 这次观测确实发生过\n\n<span class=\"c-mut\">推断</span>\n<span class=\"c-amber\">~</span> 调整后 = 调整前 − 调整量\n\n<span class=\"c-mut\">未知</span>\n<span class=\"c-amber\">?</span> 6 是唯一合法值吗？"
+      "output": "<span class=\"c-mut\">已选中</span>\n<span class=\"c-green\">+</span> inventory.stock-unchanged <span class=\"c-mut\">v2 · 已批准</span>\n<span class=\"c-green\">+</span> checkout.flow-baseline <span class=\"c-mut\">v1 · 已批准</span>\n\n<span class=\"c-mut\">候选</span>\n<span class=\"c-amber\">~</span> coupon.claim <span class=\"c-mut\">新增 · 待你决定</span>\n\n<span class=\"c-mut\">缺口</span>\n<span class=\"c-red\">!</span> 退款流程没有已批准检查\n\n<span class=\"c-mut\">不做宣称：</span>\n<span class=\"c-amber\">这个缺口不会被「附近的测试」覆盖</span>"
     },
     "evidence": {
-      "eyebrow": "确认与复用",
-      "title": "一次人的决定，之后持续复用。",
-      "description": "由你批准、修改、否决或要求更多证据。只有之后，规则才成为可复用的检查资产；下一次运行用新采集的证据给出 PASS / FAIL / UNKNOWN。",
-      "outputTitle": "批准 → 检查资产",
-      "foot": "示例数据 · 判定不涉及模型调用，也无需 API Key",
+      "eyebrow": "验证运行",
+      "title": "一次运行，一个判定，证据附在后面。",
+      "description": "选定的检查针对记录的版本执行。判定来自 Kernel 对已采集证据的判断——既不来自运行状态，也不经过模型。",
+      "outputTitle": "运行 → 判定",
+      "foot": "示例数据 · 跑完不等于通过",
       "points": [
-        "由你决定批准 / 修改 / 否决 / 需要更多证据。",
-        "获批规则被编译为带版本的检查资产。",
-        "证据不足时后续运行返回 UNKNOWN。"
+        "每项检查记录它实际观测到什么。",
+        "判定写明被违反的预期及其证据。",
+        "被拒绝、执行不完整或无法验证，都不是 FAIL。"
       ],
-      "output": "<span class=\"c-mut\">你的决定：</span>\n<span class=\"c-green\">批准</span> 并缩小适用范围\n\n<span class=\"c-mut\">检查资产</span>\n<span class=\"c-blue\">inventory.adjust.scope</span>\n<span class=\"c-mut\">版本：</span> 2 · 人工确认\n\n<span class=\"c-mut\">下一次变更</span>\n<span class=\"c-green\">PASS</span> 目标行为仍然成立\n<span class=\"c-red\">FAIL</span> 保护预期被违反\n<span class=\"c-amber\">UNKNOWN</span> 证据不完整\n\n<span class=\"c-mut\">绝不：</span>\n<span class=\"c-amber\">证据不足 → PASS</span>"
+      "output": "<span class=\"c-mut\">Run</span>\n<span class=\"c-blue\">RUN demo · 执行 2 项检查</span>\n\n<span class=\"c-mut\">检查结果</span>\n<span class=\"c-green\">通过</span> checkout.flow-baseline\n<span class=\"c-red\">失败</span> inventory.stock-unchanged\n\n<span class=\"c-mut\">判定：</span>\n<span class=\"c-red\">FAIL</span> 领取时库存 12 → 10\n\n<span class=\"c-mut\">证据</span>\n<span class=\"c-blue\">观测与断言均绑定 a1b2c3d</span>\n\n<span class=\"c-mut\">状态 ≠ 判定：</span>\n<span class=\"c-amber\">COMPLETED 表示跑完了，不是通过了</span>"
     }
   }
 };

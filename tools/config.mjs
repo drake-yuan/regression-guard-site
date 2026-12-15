@@ -6,7 +6,7 @@
 
 export const SITE = {
   name: 'Regression Guard',
-  tagline: 'Verify the change. Protect what matters.',
+  tagline: 'Verify what changed. Protect what must not.',
   baseUrl: 'https://drake-yuan.github.io/regression-guard-site/',
   repo: 'https://github.com/drake-yuan/regression-guard-site',
   issues: 'https://github.com/drake-yuan/regression-guard-site/issues',
@@ -28,8 +28,8 @@ export const PAGES = [
     hreflang: 'en',
     alt: 'zh/index.html',
     altLang: 'zh-CN',
-    title: 'Regression Guard — evidence-backed protection for the business behavior AI changes',
-    desc: 'Regression Guard helps developers using AI coding agents discover and protect critical business behavior. Explore a real app in a host-agent session, review evidence-backed rule candidates you confirm, then reuse approved checks on every change with PASS, FAIL or UNKNOWN. Product concept; WorkBuddy is the first host.',
+    title: 'Regression Guard — did the agent’s change work, and what did it break?',
+    desc: 'Regression Guard verifies the business outcome an AI coding-agent change was supposed to deliver, and whether existing business behavior was unintentionally affected. Local-first: deterministic checks, evidence bound to a code version, PASS / FAIL / UNKNOWN where UNKNOWN is never a pass, and a real Local Workspace. Windows installer and host integration are still being validated.',
     jsonld: 'software',
   },
   {
@@ -39,8 +39,8 @@ export const PAGES = [
     hreflang: 'zh-CN',
     alt: 'index.html',
     altLang: 'en',
-    title: '确信（Regression Guard）— 让 AI 放心写，让每次代码修改都更有把握',
-    desc: '确信（Regression Guard）帮助使用 AI Coding Agent 的开发者发现并保护关键业务行为：Host Agent 探索真实应用，你确认有证据的规则候选，之后每次变更复用已批准的检查，给出 PASS / FAIL / UNKNOWN。产品概念；首发 Host 为 WorkBuddy。',
+    title: '稳改（Regression Guard）— Agent 改完，功能做对了吗？改坏了什么？',
+    desc: '稳改（Regression Guard）在代码变更后验证目标业务结果是否达成，并检查原有业务行为是否被非预期影响。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及真实的本地工作区。Windows 安装包与 Host 集成仍在验收中。',
     jsonld: 'software',
   },
   {
@@ -50,8 +50,8 @@ export const PAGES = [
     hreflang: 'en',
     alt: 'zh/access.html',
     altLang: 'zh-CN',
-    title: 'Early Design Partners — Regression Guard',
-    desc: 'Regression Guard is inviting a small group of design partners. What the engine can do today, what is still being validated with real users, what we ask for and what we never collect.',
+    title: 'Early Access — Regression Guard',
+    desc: 'Regression Guard is inviting a small group of design partners. What runs today, what is built but not yet accepted (Windows installer, WorkBuddy host session), what is planned, what we ask for and what we never collect.',
     jsonld: 'webpage',
   },
   {
@@ -61,8 +61,8 @@ export const PAGES = [
     hreflang: 'zh-CN',
     alt: 'access.html',
     altLang: 'en',
-    title: '早期设计合作伙伴 — 确信（Regression Guard）',
-    desc: '确信（Regression Guard）正在小范围邀请早期设计合作伙伴。这一页写清：引擎当前能做什么、哪些能力仍待真实用户验收、申请要提供什么、我们绝不收集什么。',
+    title: '申请内测 — 稳改（Regression Guard）',
+    desc: '稳改（Regression Guard）正在小范围邀请设计合作伙伴。这一页写清：当前能跑什么、哪些已实现但仍待验收（Windows 安装包、WorkBuddy Host 会话）、哪些只是规划、申请要提供什么、我们绝不收集什么。',
     jsonld: 'webpage',
   },
   {
@@ -73,7 +73,7 @@ export const PAGES = [
     alt: 'zh/privacy.html',
     altLang: 'zh-CN',
     title: 'Privacy — Regression Guard',
-    desc: 'What this website collects (nothing automatically), what an early pilot request contains, and why your model key and source code never reach us.',
+    desc: 'What this website collects (nothing automatically), what an early access request contains, how the local product handles your data (loopback only, no telemetry, no upload path), and what stays on your machine.',
     jsonld: 'webpage',
   },
   {
@@ -83,8 +83,8 @@ export const PAGES = [
     hreflang: 'zh-CN',
     alt: 'privacy.html',
     altLang: 'en',
-    title: '隐私说明 — 确信（Regression Guard）',
-    desc: '这个网站收集什么（不会自动收集任何东西）、早期试点申请里包含什么、为什么模型 Key 与源码不会经过我们。',
+    title: '隐私说明 — 稳改（Regression Guard）',
+    desc: '这个网站收集什么（不会自动收集任何东西）、内测申请里包含什么、本地产品如何处理你的数据（只监听回环、无遥测、无上传通道），以及哪些内容始终留在你的机器上。',
     jsonld: 'webpage',
   },
   {

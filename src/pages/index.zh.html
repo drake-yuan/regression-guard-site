@@ -1,113 +1,199 @@
 <!-- HERO -->
 <section class="mk-hero" id="top"><div class="mk-wrap">
-<span class="mk-eyebrow">确信（Regression Guard） · 产品概念</span>
-<h1 class="mk-h1">让 AI 放心写，<br><span class="mk-grad">让每次代码修改都更有把握。</span></h1>
-<p class="mk-hero-sub">AI Coding Agent 改真实产品的速度越来越快。确信（Regression Guard）帮你发现必须继续正常工作的关键业务行为，在 Host Agent 会话里由你确认规则，之后每次变更都复用已批准的检查，并给出有证据支撑的结论。</p>
+<span class="mk-eyebrow">稳改 · 本地优先的验证层</span>
+<h1 class="mk-h1">Agent 改了代码。<br><span class="mk-grad">功能真的做对了吗？顺手改坏了什么？</span></h1>
+<p class="mk-hero-sub">稳改（Regression Guard）在代码变更后验证两件事：这次改动宣称要实现的业务结果是否真的达成；原本正常工作的业务行为有没有被非预期影响。结论只有 PASS、FAIL 或 UNKNOWN，并且绑定到具体代码版本的证据。</p>
 <div class="mk-cta">
-<a class="mk-btn primary lg" href="#pilots">申请早期试点<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
-<a class="mk-btn ghost lg" href="#how">看四幕故事板</a>
+<a class="mk-btn primary lg" href="#capability">了解产品<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
+<a class="mk-btn ghost lg" href="#pilots">申请内测</a>
 </div>
-<p class="mk-note"><span>首发 Host Agent 为 WorkBuddy</span><span>工程链路已交付，仍待真实用户验收</span></p>
+<p class="mk-note"><span>本地优先 · 无需账号 · 只监听回环</span><span>工程已交付，真实用户验收进行中</span></p>
 
 <div class="mk-visual">
 <div class="mk-window">
-<div class="mk-winbar"><span class="mk-dots"><i></i><i></i><i></i></span><span class="mk-wtitle">REGRESSION GUARD / 审查包（概念）</span><span class="mk-chip demo">ILLUSTRATIVE</span></div>
-<div class="mk-review">
-<div class="mk-review-h"><span>业务对象</span><b>库存调整</b><span class="mk-review-tag">候选 · 未批准</span></div>
-<div class="mk-baa">
-<div><span>调整前</span><b>库存 12</b></div>
-<div><span>操作</span><b>调整 6</b></div>
-<div><span>调整后</span><b>库存 4</b></div>
+<div class="mk-winbar"><span class="mk-dots"><i></i><i></i><i></i></span><span class="mk-wtitle">稳改 / 本地工作区 —— 正在本机运行</span><span class="mk-chip demo">设计稿示意 · 示例数据</span></div>
+<div class="mk-winbody">
+<img class="mk-workspace-img" src="{{p}}assets/img/workspace-overview.png" alt="稳改本地工作区设计示意：工作台展示判定计数、一条未处理风险、分开展示的保障维度与下一步需要处理的事项——界面设计配示例数据" width="1560" height="848">
 </div>
-<div class="mk-evidence-row"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg><span>证据：来自授权应用会话的观测记录。10 → 6 → 4 只是一次观测，不是可以写死的规则。</span></div>
-<div class="mk-tri"><span class="fact">事实 · 观测到的前 / 操作 / 后</span><span class="inf">推断 · 调整后 = 调整前 − 调整量</span><span class="unk">未知 · 是否还有其他调整路径</span></div>
-<div class="mk-decisions"><span>批准</span><span>修改</span><span>否决</span><span>需要更多证据</span></div>
-</div>
-<div class="mk-winfoot"><span>产品概念，不是真实界面，也不是已经交付的审批控制台</span><span>示例数据，非真实运行结果</span></div>
+<div class="mk-winfoot"><span>用 <code>rg console</code> 打开 · 只监听回环 · 不上传任何内容</span><span>v7.0 设计稿 · 示例数据</span></div>
 </div>
 </div>
 
 <div class="mk-facts">
-<div class="mk-fact"><b>01 · 发现</b><small>Agent 在你授权的范围内探索真实应用</small></div>
-<div class="mk-fact"><b>02 · 确认</b><small>由你决定哪些业务规则算数</small></div>
-<div class="mk-fact"><b>03 · 复用</b><small>已确认的规则成为可重复的保护</small></div>
+<div class="mk-fact"><b>01 · 发现</b><small>Host Agent 在你授权的真实应用里探索</small></div>
+<div class="mk-fact"><b>02 · 确认</b><small>由你判断哪些业务规则是真的</small></div>
+<div class="mk-fact"><b>03 · 复用</b><small>已批准规则保护之后每一次变更</small></div>
 </div>
 </div></section>
 
 <!-- THE PROBLEM -->
 <section class="mk-sec" id="problem"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">问题</span>
-<h2 class="mk-h2">Agent 说改好了。<br><span class="mk-grad">可它弄坏了什么？</span></h2>
-<p class="mk-lede">一次改动可能跑通了自己的测试，却违反了从未被写下来的业务行为。每次改动都重新推导这些知识，无法持续。</p>
+<span class="mk-eyebrow">问题在哪</span>
+<h2 class="mk-h2">Agent 说它做完了。<br><span class="mk-grad">那它改坏了什么？</span></h2>
+<p class="mk-lede">一次改动可以跑通自带的测试，却违反从未被写下来的业务规则。这里其实是两个不同的问题，而通常只检查了第一个。</p>
 </div>
 <div class="mk-grid mk-g3">
-<div class="mk-card"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-help"/></svg></span><h3>既有行为是隐形的</h3><p>必须继续正常工作的行为，往往留在人的记忆、旧工单和散落的脚本里，而不是一条有人信任的成文规则。</p></div>
-<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span><h3>每次改动都在重复劳动</h3><p>团队反复收集同样的预期、重读同样的日志、重新判断什么重要，而不是复用一个已经做过的决定。</p></div>
-<div class="mk-card"><span class="mk-ico red"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><h3>跑绿不等于证明</h3><p>浏览器脚本跑完，说明不了已批准的业务预期是否成立。证据不足不能被算成通过。</p></div>
+<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-target"/></svg></span><h3>目标行为真的实现了吗？</h3><p>要让 Agent 新增的功能真的做出它该做的事，并被观察到——而不是只把 diff 看一遍。</p></div>
+<div class="mk-card"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-help"/></svg></span><h3>原有行为还活着吗？</h3><p>必须继续工作的业务行为，往往活在人的脑子里、旧工单里和散落的脚本里，而不是一条被签入、有人信任的规则里。</p></div>
+<div class="mk-card"><span class="mk-ico red"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><h3>跑绿了不等于有证据</h3><p>脚本顺利结束，说明不了已批准的预期是否成立。证据缺失不能被写成通过。</p></div>
 </div>
 </div></section>
 
-<!-- FIRST-TIME BUSINESS DISCOVERY -->
-<section class="mk-sec tint" id="how"><div class="mk-wrap">
+<!-- THREE CORE CAPABILITIES -->
+<section class="mk-sec tint" id="capability"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">首次业务发现</span>
-<h2 class="mk-h2">从真实应用到可信保护的<br><span class="mk-grad">四幕故事。</span></h2>
-<p class="mk-lede">下面的故事板是产品概念，不是已交付界面。它展示目标体验：有界探索、可审查的候选、人的决定，然后是复用。</p>
+<span class="mk-eyebrow">三项核心能力，一个闭环</span>
+<h2 class="mk-h2">先发现行为，<br><span class="mk-grad">再守住它、复用它、重验它。</span></h2>
+<p class="mk-lede">下面每项能力都标注了当前的实现程度：代码存在，不等于已经被真实用户验收。</p>
+</div>
+<div class="mk-grid mk-g3">
+<div class="mk-card">
+<span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-eye"/></svg></span>
+<span class="mk-status validation">已实现 · 真实用户验收中</span>
+<h3>自主业务发现</h3>
+<p>Host Agent 在你授权的应用里、围绕一个业务目标做有界探索。产出的是可审查的候选：业务对象、行为、操作前后状态，以及支撑它的证据，并把事实、推断与未知分开写清。</p>
+</div>
+<div class="mk-card">
+<span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span>
+<span class="mk-status shipped">本地已实现</span>
+<h3>业务与测试资产</h3>
+<p>一条被批准的预期会成为项目里带版本的 CheckAsset，连同适用范围和背后的人工决定一起留存。之后的变更复用它，而不是重新推导同一批检查；每次运行都留下与该版本绑定的证据。</p>
+</div>
+<div class="mk-card">
+<span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span>
+<span class="mk-status validation">部分实现 · 完整 diff→选检查仍在验证</span>
+<h3>变更影响分析</h3>
+<p>把一次变更与它可能影响的业务资产关联起来，让验证对准「这次改动可能改坏的」，而不是全部。读 diff 并提出受影响行为已经可用；跨任意仓库的自动选检查仍在验证。</p>
+</div>
+</div>
+<p class="mk-footnote">状态描述的是本仓库中的代码，不是路线图承诺。本站不宣称 Windows 安装包已经通过验收，也不宣称任何第三方 Host 已端到端验证。</p>
+</div></section>
+
+<!-- FIRST-TIME BUSINESS DISCOVERY -->
+<section class="mk-sec" id="how"><div class="mk-wrap">
+<div class="mk-sec-head">
+<span class="mk-eyebrow">阶段 A · 首次业务发现</span>
+<h2 class="mk-h2">四个步骤，<br>从真实应用走到<span class="mk-grad">可信任的保护。</span></h2>
+<p class="mk-lede">下面这张流程图是产品故事，不是已交付的界面。它展示目标体验：有界探索、可审查候选、人的决定，然后复用。</p>
 </div>
 
-<div class="mk-flow">
-<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>探索业务</h3><p>在 Host Agent 会话里，选择一个你有权访问的应用，说出目标。Agent 在该边界内探索，并保存证据。</p><small>第一幕 · 有界探索</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>生成业务规则候选</h3><p>审查包展示业务对象、行为、调整前 / 操作 / 调整后、支撑证据，以及哪些是事实、推断或未知。</p><small>第二幕 · 候选 + 证据</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>确认规则</h3><p>由你批准、修改、否决，或要求更多证据。Agent 不批准自己提出的候选，也不要求你手写测试步骤。</p><small>第三幕 · 人的决定</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>在每次变更中复用</h3><p>获批规则成为 CheckAsset。后续运行重新采集本次输入与状态，给出 PASS / FAIL / UNKNOWN。</p><small>第四幕 · 持续保护</small></article>
+<div class="mk-flow four">
+<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>探索业务</h3><p>在 Host Agent 会话里，选择一个你有权访问的应用并说出业务目标。Agent 在这个边界内探索，记录它观察到的内容与支撑证据。</p><small>STEP 01 · 有界探索</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>生成规则候选</h3><p>审查包展示业务对象、关键行为、操作前状态、操作本身、操作后状态和支撑证据，并把事实、推断与未知分开。</p><small>STEP 02 · 候选 + 证据</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>审查并确认为规则</h3><p>你可以批准、修改、否决，或需要更多证据。Agent 从不批准自己提出的候选，你也不需要手写每一步测试。</p><small>STEP 03 · 人工决定</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>沉淀为可复用资产</h3><p>你批准的规则成为正式的 CheckAsset。之后的每次变更都可以复用这些已批准检查——重新采集本次运行的输入、状态与执行证据，验证原有行为是否仍然满足预期。</p><small>STEP 04 · 形成可复用资产</small></article>
 </div>
 
 <div class="mk-shotwrap">
 <div class="mk-shot">
-<div class="mk-shotbar"><i></i><i></i><i></i><span class="mk-url">workbuddy / 会话 / 审查包</span></div>
+<div class="mk-shotbar"><i></i><i></i><i></i><span class="mk-url">workbuddy / session / review package</span></div>
 <div class="mk-repack">
-<div class="mk-repack-h"><span class="mk-eyebrow">审查包 · 概念</span><b>“帮我理解这个应用的库存调整流程，找出值得以后持续保护的行为。”</b></div>
+<div class="mk-repack-h"><span class="mk-eyebrow">审查包 · 概念</span><b>“先理解库存调整流程，再告诉我哪些值得守住。”</b></div>
 <div class="mk-repack-grid">
 <div><span>业务对象</span><p>库存记录</p></div>
 <div><span>行为</span><p>确认变更后调整库存</p></div>
-<div><span>证据</span><p>会话观测记录，已附上</p></div>
-<div><span>待确认</span><p>调整量 6 是唯一合法值吗？</p></div>
+<div><span>证据</span><p>会话观测日志，已附上</p></div>
+<div><span>未决问题</span><p>调整量 6 是唯一合法值吗？</p></div>
 </div>
-<p class="mk-repack-note">单次观测不等于业务规则。候选会写清看到了什么、推断了什么、什么仍未知，然后等待人的决定。</p>
+<p class="mk-repack-note">单次观测不是业务规则。候选写清看到了什么、推断出什么、还有什么未知，然后等待人的决定。</p>
 </div>
 </div>
-<p class="mk-figcap">Host Agent 会话内审查包的产品概念示意。不是真实客户工作台，也不是独立的 Web 审批控制台。示例数据，非真实运行结果。</p>
+<p class="mk-figcap">Host Agent 会话内审查包的产品概念示意。不是真实客户工作区，也不是独立的 Web 审批控制台。示例数据，ILLUSTRATIVE。</p>
 </div>
 </div></section>
 
-<!-- INTERACTIVE CONCEPT -->
+<!-- ONGOING CHANGE VERIFICATION -->
+<section class="mk-sec tint" id="verify"><div class="mk-wrap">
+<div class="mk-sec-head">
+<span class="mk-eyebrow">阶段 B · 每次变更验证</span>
+<h2 class="mk-h2">五步验证，<br>覆盖<span class="mk-grad">每一次代码变更。</span></h2>
+<p class="mk-lede">业务行为一旦被确认，就要在之后的每一次变更里继续成立——包括那些谁都没想到会碰到它的改动。</p>
+</div>
+
+<div class="mk-flow">
+<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>捕获变更上下文</h3><p>收集开发者的诉求、Agent 对这次改动的说明、diff，以及这次变更实际发生的项目上下文。</p><small>变更上下文</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>理解目标与保护预期</h3><p>把这次改动应当实现的目标行为，与必须继续工作的既有行为分开，并把 AI 推断和已确认的业务事实区分开。</p><small>业务预期</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>分析影响并选定检查</h3><p>把适用的已批准检查与这次变更可能影响的范围匹配起来。覆盖薄弱的地方，明确说出哪里仍未验证，并给出新的候选项，而不是暗示已有保护。</p><small>CheckAsset</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>执行并采集证据</h3><p>针对目标代码版本和约定环境运行选定检查，记录真实的输入、状态变化与结果证据。</p><small>执行 + 证据</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">05</div><h3>给出可信判定</h3><p>基于已批准的预期和有效运行证据，给出 PASS、FAIL 或 UNKNOWN，并写明 Run、资产版本与背后的证据。</p><small>PASS / FAIL / UNKNOWN</small></article>
+</div>
+</div></section>
+
+<!-- TWO STAGES: BRIDGE -->
+<section class="mk-sec" id="lifecycle"><div class="mk-wrap">
+<div class="mk-sec-head center">
+<span class="mk-eyebrow">两个阶段，一条产品生命周期</span>
+<h2 class="mk-h2">确认一次，持续复用。<br><span class="mk-grad">每次变更都有证据。</span></h2>
+</div>
+<div class="mk-stagebridge">
+<p>第一次，稳改帮你发现值得守住的业务行为——由你确认这些规则。</p>
+<p>之后，每一次代码变更都复用这些已批准检查，验证新功能是否按预期工作，以及原有行为是否受到影响。</p>
+</div>
+<div class="mk-lifecycle" aria-label="从首次发现到持续验证的产品生命周期">
+<span>首次<br>业务发现<small>四步</small></span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg>
+<span>已批准<br>CheckAsset<small>人工决定</small></span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg>
+<span>每次变更<br>验证<small>五步验证</small></span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg>
+<span>PASS / FAIL<br>/ UNKNOWN<small>有证据的判定</small></span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg>
+<span>修复后<br>重新验证<small>新的 Run</small></span>
+</div>
+<p class="mk-figcap">这是产品生命周期示意，不是内部技术架构图。</p>
+</div></section>
+
+<!-- LOCAL WORKSPACE -->
+<section class="mk-sec tint" id="workspace"><div class="mk-wrap">
+<div class="mk-sec-head">
+<span class="mk-eyebrow">Human Interface · 已在仓库中交付</span>
+<h2 class="mk-h2">一个工作区，<br><span class="mk-grad">装下整个闭环。</span></h2>
+<p class="mk-lede">稳改在你本机运行本地工作区：React 应用只监听回环，读取与 CLI、MCP Server 完全相同的本地数据。下面的界面是它所实现的 v7.0 设计——已交付的工作区会用你的真实数据渲染同样的结构，而它不做判定。PASS、FAIL、UNKNOWN 只来自 Kernel。</p>
+</div>
+
+<div class="mk-gallery">
+<div class="mk-shot">
+<div class="mk-shotbar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1 / 工作台</span><span class="mk-chip demo">设计稿示意 · 示例数据</span></div>
+<img class="mk-workspace-img" src="{{p}}assets/img/workspace-overview.png" alt="工作台：项目身份的三个状态（登记、初始化、业务保障）分开展示，风险数来自真实已存 Run，四个资产维度从不合并成单一健康分" loading="lazy" width="1560" height="1505">
+</div>
+<div class="mk-shot" style="margin-top:18px">
+<div class="mk-shotbar"><i></i><i></i><i></i><span class="mk-url">证据与验证记录 / Run</span><span class="mk-chip demo">示例数据</span></div>
+<img class="mk-workspace-img" src="{{p}}assets/img/workspace-records.png" alt="验证记录设计：已存 Run 同时展示运行状态与 Kernel 判定，「已完成但没有判定」、UNKNOWN、BLOCKED 与 PASS 明显不同，并附信任边界说明" loading="lazy" width="1560" height="847">
+</div>
+</div>
+
+<div class="mk-grid mk-g3" style="margin-top:34px">
+<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>一条命令，一个地址</h3><p><code>rg console --open</code> 启动或复用唯一的回环实例并打开它；<code>--status</code>、<code>--stop</code>、<code>--path /projects/…/runs/…</code> 负责管理状态与资源级链接。Agent 的结论可以带上这条深链接，FAIL 直接打开对应的 Run。</p></div>
+<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-lock"/></svg></span><h3>该只读的地方只读</h3><p>工作区不能批准候选。审批留在发起探索的 Host Agent 会话里，工作区也不提供任何可以伪造审批的路由。</p></div>
+<div class="mk-card"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><h3>诚实的空状态</h3><p>没有资产的项目看起来就是空的，而不是健康的。证据缺失保持 UNKNOWN；跑完的 Run 保留自己的状态，不会借用判定列的颜色。</p></div>
+</div>
+<p class="mk-figcap">界面设计稿示意（v7.0 设计基线），中英文共用同一组视觉资产。图中所有记录都是示例数据，不是客户运行结果，也不是运行截图。已交付的工作区会用真实本地数据渲染同样的结构。Windows 安装包与真实 Host 会话集成的验收仍在进行。</p>
+</div></section>
+
+<!-- INTERACTIVE WALKTHROUGH -->
 <section class="mk-sec" id="demo"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">概念细节</span>
-<h2 class="mk-h2">一条可复用保护背后的<br><span class="mk-grad">三个决定。</span></h2>
-<p class="mk-lede">近距离看：观测如何变成候选，候选如何变成决定，决定如何经受下一次变更。</p>
+<span class="mk-eyebrow">一次变更的内部视角</span>
+<h2 class="mk-h2">三个步骤，<br><span class="mk-grad">构成一次可验证的变更。</span></h2>
+<p class="mk-lede">再靠近一点看：变更如何被读取，影响与已批准检查如何匹配，运行如何收束成一个可以检查的判定。</p>
 </div>
 <div class="mk-demo">
-<div class="mk-tabs" role="tablist" aria-label="产品概念演示">
-<button class="mk-tab" type="button" role="tab" id="tab-understand" aria-selected="true" aria-controls="demoPanel" data-demo="understand"><span>STEP 01</span>探索</button>
-<button class="mk-tab" type="button" role="tab" id="tab-reuse" aria-selected="false" aria-controls="demoPanel" data-demo="reuse" tabindex="-1"><span>STEP 02</span>审查</button>
-<button class="mk-tab" type="button" role="tab" id="tab-evidence" aria-selected="false" aria-controls="demoPanel" data-demo="evidence" tabindex="-1"><span>STEP 03</span>确认与复用</button>
+<div class="mk-tabs" role="tablist" aria-label="变更验证演示">
+<button class="mk-tab" type="button" role="tab" id="tab-understand" aria-selected="true" aria-controls="demoPanel" data-demo="understand"><span>STEP 01</span>理解变更</button>
+<button class="mk-tab" type="button" role="tab" id="tab-reuse" aria-selected="false" aria-controls="demoPanel" data-demo="reuse" tabindex="-1"><span>STEP 02</span>影响与复用</button>
+<button class="mk-tab" type="button" role="tab" id="tab-evidence" aria-selected="false" aria-controls="demoPanel" data-demo="evidence" tabindex="-1"><span>STEP 03</span>用证据验证</button>
 </div>
 <div class="mk-demo-body" id="demoPanel" role="tabpanel" aria-labelledby="tab-understand" tabindex="0">
 <div class="mk-demo-copy">
-<span class="mk-eyebrow" id="demoEyebrow">有界探索</span>
-<h3 id="demoTitle">只探索你授权的范围。</h3>
-<p id="demoDescription">Agent 在你控制的会话里工作，观察真实流程，并把原始证据挂在它看到的内容上。</p>
+<span class="mk-eyebrow" id="demoEyebrow">变更上下文</span>
+<h3 id="demoTitle">先读清变更，再运行任何东西。</h3>
+<p id="demoDescription">诉求、Agent 的改动说明与 diff 一起被采集，验证因此锚定在实际发生的那次变更上。</p>
 <div class="mk-points" id="demoPoints"></div>
 </div>
 <div class="mk-demo-out">
-<div class="mk-out-h"><span id="outputTitle">审查包</span><span>ILLUSTRATIVE 示例</span></div>
+<div class="mk-out-h"><span id="outputTitle">变更上下文</span><span>示例输出</span></div>
 <pre class="mk-codeblock" id="demoOutput"></pre>
 <div class="mk-out-f" id="outputFoot"></div>
 </div>
 </div>
-<div class="mk-demo-foot">产品概念 · 所有数据均为示例，不代表真实客户工作台</div>
+<div class="mk-demo-foot">示例输出 · 不是真实客户运行，也不是已交付的 Host 集成</div>
 </div>
 </div></section>
 
@@ -115,121 +201,152 @@
 <section class="mk-sec tint" id="loop"><div class="mk-wrap">
 <div class="mk-sec-head">
 <span class="mk-eyebrow">持续回归保护</span>
-<h2 class="mk-h2">确认一次，<br><span class="mk-grad">之后每次变更都复用。</span></h2>
-<p class="mk-lede">人批准规则之后，后续验证不再从零开始：挑选适用的已批准检查，在当前版本上执行，用新采集的证据下结论。</p>
+<h2 class="mk-h2">确认一次，<br><span class="mk-grad">每次变更复用。</span></h2>
+<p class="mk-lede">一条规则被批准之后，之后的验证不再从零开始：挑出适用的已批准检查，针对当前版本运行，再用新采集的证据来判定。</p>
 </div>
-<div class="mk-loop"><span>已批准 CheckAsset</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>适用检查</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>确定性执行</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>新证据</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>PASS / FAIL / UNKNOWN</span></div>
+<div class="mk-loop"><span>已批准 CheckAsset</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>适用检查</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>确定性运行</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>新的证据</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>PASS / FAIL / UNKNOWN</span></div>
 
 <div class="mk-assets" id="assets">
 <div>
 <span class="mk-eyebrow">业务规则即资产</span>
-<h2 class="mk-h2">一条获批的规则，<br><span class="mk-grad">就是可复用的资产。</span></h2>
-<p>回归检查应该是带版本、范围和人类决定的项目资产，而不是为一次运行写下的临时代码。</p>
-<p>已批准的预期会带到之后的改动里。覆盖越厚，重复的人工判断越少，同时不会偷偷改变团队认定的「正确」。</p>
+<h2 class="mk-h2">一条批准的规则，<br><span class="mk-grad">就是一份可复用资产。</span></h2>
+<p>回归检查应该是项目资产：带版本、带适用范围、背后有一次决定——而不是为单次运行写的一次性代码。</p>
+<p>每个资产单独追踪四个状态：审批、启用、可执行、最近判定。它们从不被折叠成一个「就绪」或一个健康分。</p>
 <a class="mk-btn ghost" href="#pilots">聊聊早期试点<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
 </div>
 <div class="mk-assetcard">
-<div class="mk-assetcard-h"><span>已批准业务规则</span><span class="mk-cyan">人工确认</span></div>
+<div class="mk-assetcard-h"><span>已批准的业务规则</span><span class="mk-cyan">人工确认</span></div>
 <div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-target"/></svg></span><div><b>优惠券领取行为</b><small>已确认规则 · 目标</small></div><span class="mk-state">已批准</span></div>
-<div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-shield"/></svg></span><div><b>库存保持不变</b><small>已确认规则 · 保护</small></div><span class="mk-state">已批准</span></div>
+<div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-shield"/></svg></span><div><b>库存不应变动</b><small>已确认规则 · 保护</small></div><span class="mk-state">已批准</span></div>
 <div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-checks"/></svg></span><div><b>调整范围</b><small>已批准规则 · 版本 2</small></div><span class="mk-state">已批准*</span></div>
-<div class="mk-growth"><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>每一条被确认的规则，都会成为这个项目未来的验证知识。</span></div>
-<p class="mk-footnote">* 资产状态为示例，非实时产品数据。</p>
+<div class="mk-growth"><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>每一条被确认的规则，都会成为这个项目未来验证的知识。</span></div>
+<p class="mk-footnote">* 示例资产状态，不是真实产品数据。</p>
 </div>
-</div>
-</div></section>
-
-<!-- THREE CORE BENEFITS -->
-<section class="mk-sec" id="benefits"><div class="mk-wrap">
-<div class="mk-sec-head">
-<span class="mk-eyebrow">三项核心收益</span>
-<h2 class="mk-h2">这条闭环<br><span class="mk-grad">真正带来什么。</span></h2>
-<p class="mk-lede">收益用「你的工作发生了什么变化」来表达，不用未经核实的数字。</p>
-</div>
-<div class="mk-grid mk-g3">
-<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-shield"/></svg></span><h3>守住关键业务行为</h3><p>保护的不只是刚写的新功能，也包括原本就正常的行为。已确认的规则写清楚什么必须保持成立。</p></div>
-<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span><h3>不再反复整理同一批检查</h3><p>一次探索和一次人的决定，沉淀成可复用的资产。之后的改动不必从空清单重新开始。</p></div>
-<div class="mk-card"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><h3>拿到可核查的结论</h3><p>每次运行都采集证据，给出 PASS / FAIL / UNKNOWN。证据不够时就直说，不靠猜测。</p></div>
 </div>
 </div></section>
 
 <!-- TRUST & EVIDENCE: VERDICTS -->
-<section class="mk-sec tint" id="verdict"><div class="mk-wrap">
+<section class="mk-sec" id="verdict"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">先要证据，再谈信心</span>
-<h2 class="mk-h2">三种判定。<br><span class="mk-grad">不制造虚假的确定感。</span></h2>
-<p class="mk-lede">跑通不等于改对。结论必须站在「人批准的预期」和「充足的证据」上。</p>
+<span class="mk-eyebrow">先有证据，再谈信心</span>
+<h2 class="mk-h2">三种判定。<br><span class="mk-grad">不允许虚假的确认。</span></h2>
+<p class="mk-lede">运行顺利结束，不等于这次变更是对的。判定必须站在人工批准的预期和足够的证据上。</p>
 </div>
 <div class="mk-verdicts">
 <article class="mk-verdict pass">
 <div class="mk-verdict-top"><span class="mk-verdict-sym"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><h3>PASS</h3></div>
-<p>本次必需的已批准检查被有效执行，证据支持观测到的行为与预期一致。</p>
-<div class="mk-verdict-rule"><b>含义</b>展示范围与证据；不代表软件绝对没有 Bug。</div>
+<p>本次范围内必需的已批准检查被有效执行，且证据支持观测到的行为符合预期。</p>
+<div class="mk-verdict-rule"><b>含义</b>范围与证据都摊开给你看；它不是「软件没有 Bug」的断言。</div>
 </article>
 <article class="mk-verdict fail">
 <div class="mk-verdict-top"><span class="mk-verdict-sym"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><h3>FAIL</h3></div>
-<p>证据显示，至少一条人工批准的业务预期被实际行为违反。</p>
-<div class="mk-verdict-rule"><b>含义</b>指名被违反的规则、运行与证据，便于复验。</div>
+<p>证据表明，至少一条人工批准的业务预期被观测到的行为违反了。</p>
+<div class="mk-verdict-rule"><b>含义</b>指出被违反的规则、对应的 Run 与证据，方便复查。</div>
 </article>
 <article class="mk-verdict unknown">
 <div class="mk-verdict-top"><span class="mk-verdict-sym"><svg class="icon" aria-hidden="true"><use href="#mi-help"/></svg></span><h3>UNKNOWN</h3></div>
-<p>证据缺失、执行未完成，或环境让结果不可靠，无法得出可信结论。</p>
-<div class="mk-verdict-rule"><b>含义</b>绝不把证据不足变成 PASS。</div>
+<p>证据缺失、执行不完整，或环境让结果不可靠——因此无法给出可信结论。</p>
+<div class="mk-verdict-rule"><b>含义</b>绝不允许把证据不足翻转成 PASS。</div>
 </article>
 </div>
-<div class="mk-noevi"><b>没有证据，就没有 PASS。</b><span>系统证明不了结果的时候，就必须直说。</span></div>
+<div class="mk-noevi"><b>没有证据，就没有 PASS。</b><span>BLOCKED 是运行状态，不是第四种判定：闸门拒绝执行（没有审批、资产不可用、缺环境）。拒绝执行永远不会被写成 FAIL。</span></div>
 </div></section>
 
-<!-- TRUST PRINCIPLES -->
+<!-- PRODUCT STAGE -->
+<section class="mk-sec tint" id="stage"><div class="mk-wrap">
+<div class="mk-sec-head">
+<span class="mk-eyebrow">产品阶段 · 不是价格页</span>
+<h2 class="mk-h2">今天能跑什么，<br><span class="mk-grad">什么还在验收。</span></h2>
+<p class="mk-lede">这里没有任何可购买的东西，也没有公布套餐。下面的清单讲的是能力状态，让你分得清「工程做了」和「验收过了」。</p>
+</div>
+<div class="mk-grid mk-g3">
+<div class="mk-card">
+<span class="mk-status shipped">当前已有</span>
+<h3>仓库里能跑起来的</h3>
+<ul class="mk-list">
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>本地执行确定性检查；PASS / FAIL / UNKNOWN，UNKNOWN 永不当作通过</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>证据与单文件 HTML 报告，绑定到具体代码版本</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>人工审批闸门：未获批准的预期不会被运行</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>本地工作区，含资源级深链接、明暗主题与中英双语</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>CLI 与 MCP 接口，共用同一套应用服务</li>
+</ul>
+</div>
+<div class="mk-card">
+<span class="mk-status validation">正在验证</span>
+<h3>已实现，待验收</h3>
+<ul class="mk-list pending">
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Windows 安装、升级、回滚与卸载——干净环境验收未完成</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>WorkBuddy：MCP 握手与在 Host 会话内审批候选</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>在真实用户产品上的业务发现质量</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>超出当前切片之外的 diff → 影响 → 自动选检查</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>诊断详情中面向用户的完整本地化</li>
+</ul>
+</div>
+<div class="mk-card">
+<span class="mk-status plan">规划中</span>
+<h3>不承诺时间</h3>
+<ul class="mk-list pending">
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>更多 Agent Host，每个都须先通过端到端验证</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>共享预期库与审计导出</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>托管运行器、多环境矩阵与 SSO</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>模型辅助起草，自带 Key，且永不进入判定路径</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<!-- TRUST PRINCIPLES + AGENT INTEGRATION -->
 <section class="mk-sec" id="security"><div class="mk-wrap">
 <div class="mk-sec-head">
 <span class="mk-eyebrow">信任与安全</span>
-<h2 class="mk-h2">验证应该是<br><span class="mk-grad">可控、可追溯、且诚实的。</span></h2>
-<p class="mk-lede">以下是设计原则，不是已经验证的运营保证。部署方式、数据处理与权限，必须在真实实现核验后才能作为承诺表述。</p>
+<h2 class="mk-h2">验证应当是<br><span class="mk-grad">受控、可追溯、诚实的。</span></h2>
+<p class="mk-lede">这些是有实现与测试支撑的设计原则，不是空泛的保证。凡是涉及数据处理、部署或 Host 权限的说法，都只说到代码与测试真正支撑的程度。</p>
 </div>
 <div class="mk-security">
-<article class="mk-secitem"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><div><h3>已批准的预期</h3><p>Agent 可以提出规则，但业务规则不会自己变成「已批准的事实」。由人决定。</p></div></article>
-<article class="mk-secitem"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg></span><div><h3>绑定版本的证据</h3><p>结果写明对应的代码、检查、预期与环境版本，让结论可以回溯。</p></div></article>
-<article class="mk-secitem"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-ban"/></svg></span><div><h3>受控的副作用</h3><p>探索受授权与显式权限约束；有风险的操作不会被视为默认行为。</p></div></article>
-<article class="mk-secitem"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><div><h3>诚实的不知道</h3><p>证据不全、环境不稳、结果含糊，都保留为 UNKNOWN，而不是藏起来。</p></div></article>
+<article class="mk-secitem"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><div><h3>预期需被批准</h3><p>Agent 可以提出规则，但业务规则不会自己变成已批准的事实。由人在发起探索的那个会话里决定。</p></div></article>
+<article class="mk-secitem"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg></span><div><h3>证据绑定版本</h3><p>结果写明它属于哪个代码、哪个资产版本、哪条预期和哪个环境，所以结论可以被追溯。</p></div></article>
+<article class="mk-secitem"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-ban"/></svg></span><div><h3>本地优先是结构决定的</h3><p>工作区与 MCP Server 只监听回环，并校验 Host 与 Origin。没有账号、没有遥测，验证运行中也没有上传通道。</p></div></article>
+<article class="mk-secitem"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><div><h3>诚实的未知</h3><p>证据不完整、环境不稳定或结果含糊时，保持 UNKNOWN 并让它可见，而不是藏起来。</p></div></article>
 </div>
-<p class="mk-security-note">首发 Host Agent 为 WorkBuddy。多 Agent 支持、任意网站，以及「数据绝不离开本机」「绝对安全」等表述，都需要端到端验证后才能声称。</p>
+<div class="mk-security-note">
+<p><b>Agent 集成，说到做到为止。</b>稳改面向 Coding Agent 工作流设计：CLI 与 MCP Server 调用与工作区相同的应用服务。WorkBuddy 是目前唯一实现了集成路径的 Host，真实 Host 会话内的验收仍在进行。除它之外不宣称任何 Host，也不宣称对所有 Agent 都适用。</p>
+</div>
 </div></section>
 
 <!-- WHO IT'S FOR -->
 <section class="mk-sec tint" id="audience"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">服务谁</span>
-<h2 class="mk-h2">两个候选人群。<br><span class="mk-grad">首发市场尚未定案。</span></h2>
-<p class="mk-lede">两类人都在真实产品上用 Coding Agent，并自己为发布负责。Web + API 是当前验证切口，不等于长期市场边界。</p>
+<span class="mk-eyebrow">面向谁</span>
+<h2 class="mk-h2">两类候选用户。<br><span class="mk-grad">首发市场尚未定案。</span></h2>
+<p class="mk-lede">两类都在真实产品上使用 Coding Agent，并且亲自承担发布决定。Web + API 是当前验证切片，不是长期市场边界。</p>
 </div>
 <div class="mk-grid mk-g2">
-<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>OPC / Solo Founder</h3><p>一到三个人，产品已上线、有真实用户，创始人亲自用 Agent 改动并发布。你需要在部署前知道：用户依赖的既有行为是否仍然正常。</p></div>
-<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span><h3>AI-Native Micro Team</h3><p>三到十五人，Agent 已经在改生产代码，独立质量保障资源不足。质量责任仍由 Founder、CTO、Tech Lead 或开发者承担。</p></div>
+<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>独立开发者 / 一人公司</h3><p>一到三个人，有真实用户的产品，创始人亲自把 Agent 的改动发上线。你需要在部署前知道用户依赖的行为是否还正常。</p></div>
+<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span><h3>AI 原生小团队</h3><p>三到十五人，Agent 直接改生产代码，而独立的 QA 能力很薄。创始人、CTO、技术负责人或开发者仍然要为质量负责。</p></div>
 </div>
-<p class="mk-footnote">两者都仍在验证中，并非已宣布的细分市场。页面不展示客户 Logo、评价或案例。</p>
+<p class="mk-footnote">两类都只是验证中的候选，不是已公布的目标市场。站内不展示任何客户 Logo、引述或案例。</p>
 </div></section>
 
-<!-- EARLY DESIGN PARTNERS -->
+<!-- EARLY ACCESS -->
 <section class="mk-sec" id="pilots"><div class="mk-wrap">
 <div class="mk-sec-head center">
-<span class="mk-eyebrow">早期设计合作伙伴 · early pilot</span>
-<h2 class="mk-h2">一起完成首轮<br><span class="mk-grad">真实用户验收。</span></h2>
-<p class="mk-lede">目前没有发布任何价格套餐，本页也买不了任何东西。试点是一次小范围、低摩擦的协作，用来验证它是否真的降低了回归检查的负担。</p>
+<span class="mk-eyebrow">早期内测 · 设计合作伙伴</span>
+<h2 class="mk-h2">一起把第一次<br><span class="mk-grad">真实用户验收做出来。</span></h2>
+<p class="mk-lede">没有公布任何套餐，站内也没有可购买的东西。内测是一次小范围、低负担的协作，用来验证它是否真的减少了回归检查的负担。</p>
 </div>
 <div class="mk-invite">
-<div class="mk-invite-h"><svg class="icon" aria-hidden="true"><use href="#mi-github"/></svg><b>我们在寻找</b></div>
+<div class="mk-invite-h"><svg class="icon" aria-hidden="true"><use href="#mi-github"/></svg><b>我们在找</b></div>
 <ul>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>有真实产品、有真实用户</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>持续使用 Coding Agent 修改它</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>一个有真实用户的产品</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>经常用 Coding Agent 改动它</li>
 <li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>愿意拿出一个真实业务流程</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>愿意共同验证：回归检查的负担是否真的下降</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>愿意一起验证回归检查的负担是否真的下降</li>
 </ul>
 <div class="mk-invite-actions">
-<a class="mk-btn primary block" href="access.html">打开试点申请<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>
-<a class="mk-btn ghost" href="privacy.html">我们不收集什么</a>
+<a class="mk-btn primary block" href="access.html">打开内测申请<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>
+<a class="mk-btn ghost" href="privacy.html">我们不会收集什么</a>
 </div>
-<p class="mk-hint">申请以公开 GitHub issue 提交，方便你日后检索。请不要粘贴源码、凭据、Token 或客户数据。没有信用卡、没有套餐、不发生支付。</p>
+<p class="mk-hint">申请会以公开 GitHub Issue 的形式打开，方便检索与追问。请不要粘贴源码、凭据、Token 或客户数据。无需信用卡、无需订阅、不做购买。</p>
 </div>
 </div></section>
 
@@ -238,18 +355,19 @@
 <div class="mk-faq">
 <div class="mk-faq-intro">
 <span class="mk-eyebrow">常见问题</span>
-<h2>为正在改变的写码方式而做。</h2>
-<p>上面的产品故事是概念。这里说明哪些已有工程结果、哪些仍待真实用户、哪些只是规划。</p>
+<h2>为正在改变的软件开发方式而做。</h2>
+<p>这里写清今天能跑什么、什么还需要真实用户，以及什么是规划——包括容易被夸大的那几处。</p>
 </div>
 <div class="mk-faq-list">
-<details open><summary>这是又一个 AI 测试生成器吗？</summary><p>主要不是。生成测试只是一步。产品围绕「发现业务行为 → 保留证据 → 由人确认规则 → 复用这个决定」展开。单纯生成更多测试，并不等于关键行为被保护。</p></details>
-<details><summary>我需要先手写 Playwright 测试吗？</summary><p>不需要。你不必先手写一整套测试才能开始。已有检查在适用时可以复用，但主线是有界探索、可审查的候选和人工确认的规则。Playwright 是执行机制，不是卖点。</p></details>
-<details><summary>完整的 Git Diff 影响分析和自动选测已经有了吗？</summary><p>还没有作为完整功能交付。完整 Git Diff → 业务影响分析 → 自动选测的闭环属于正在验证的能力，本页不把它描述成现成功能。</p></details>
-<details><summary>模型成本和自带 Key 是怎么安排的？</summary><p>当前引擎在一次常规验证里调用模型 0 次：判定不经过模型，换模型不会改变历史结论，当前也没有需要配置的 API Key。用模型辅助起草检查步骤、解释失败原因仍属规划，尚未交付；若将来提供，会采用自带 Key，费用由你的服务商直接结算。在没有真实用量数据之前，不给出单次运行的成本区间。</p></details>
-<details><summary>有没有一个 Web 控制台可以审批规则？</summary><p>没有。概念展示的是在 Host Agent 会话内审查。独立的 Web 审批控制台不是已交付能力，故事板也没有暗示它存在。</p></details>
-<details><summary>它支持所有 Agent 和所有网站吗？</summary><p>不是。首发 Host Agent 为 WorkBuddy，真实用户验收仍待完成。其他 Agent 只有在端到端验证后才会列出。单个受控的本地应用，不证明任意网站都可用。</p></details>
-<details><summary>检查跑不出可靠结果时怎么办？</summary><p>判 UNKNOWN，不判 PASS。执行不全、证据不足、环境问题都要留在明面上，让人能查。</p></details>
-<details><summary>它能保证永远不出回归吗？</summary><p>不能。它的价值是降低核查已确认行为的成本，并提供可追溯的证据。覆盖的边界始终写在明面上；在拿到真实试点数据前，不给出准确率、ROI 或节省时间的数字。</p></details>
+<details open><summary>它和 Code Review、AI 测试生成器、Playwright 有什么区别？</summary><p>Code Review 看 diff；测试生成器帮你产出测试代码；Playwright 执行浏览器自动化。稳改问的是另一个问题：目标业务结果是否真的达成，原本正常的行为是否活下来。Playwright 这一层执行能力在下面被复用，而不是被替代。</p></details>
+<details><summary>它是 AI 测试生成器吗？</summary><p>不是。生成测试只是其中一步。产品重心在发现业务行为、保存证据、由人确认规则，再把这次决定复用下去。单纯多生成测试并不能保护关键行为。</p></details>
+<details><summary>有没有一个网页控制台让我批准规则？</summary><p>有一个真实的本地工作区——回环上的 React 应用，包含工作台、项目、变更、资产、Run、证据、诊断与反馈——而在审批这件事上它是明确只读的。候选审批留在发起探索的 Host Agent 会话里，工作区不提供任何可以批准或否决的路由。</p></details>
+<details><summary>完整的 Git diff 影响分析与自动选测试已经交付了吗？</summary><p>不是完整能力。读取变更并指出受影响行为已经可用；跨任意仓库自动挑出受影响的已批准检查仍在验证。本站不把它写成已就绪。</p></details>
+<details><summary>Windows 安装包验收过了吗？</summary><p>还没有。安装、升级、回滚与卸载已经实现并在本地跑过，但干净环境验收未完成，因此不宣称安装包已经通过验收。</p></details>
+<details><summary>任何 Agent、任何网站都能用吗？</summary><p>不支持。WorkBuddy 是目前唯一实现了集成路径的 Host，真实用户验收还在进行。其它 Agent 要等端到端验证之后才会列出。单个受控的本地应用，也证明不了任意网站可用。</p></details>
+<details><summary>模型成本和自带 Key（BYOK）是怎么回事？</summary><p>验证运行期间引擎不发起任何模型调用：判定不经过模型，换模型也改不了历史结果。今天没有需要配置的 API Key。模型辅助起草属于规划，不是已交付；如果落地，会采用自带 Key，由你的服务商直接计费。</p></details>
+<details><summary>如果某项检查给不出可靠结果怎么办？</summary><p>判定就是 UNKNOWN，而不是 PASS。执行不完整、证据缺失、环境问题都保持可见，供人排查。如果闸门直接拒绝执行，运行状态是 BLOCKED——这与业务行为失败是两件事。</p></details>
+<details><summary>能保证永远不发生回归吗？</summary><p>不能。它降低的是「用可追溯证据检查已确认行为」的成本。覆盖范围的边界始终写明，在有真实试点数据之前不宣称任何准确率、ROI 或节省时间的数字。</p></details>
 </div>
 </div>
 </div></section>

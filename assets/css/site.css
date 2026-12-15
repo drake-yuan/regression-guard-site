@@ -57,7 +57,7 @@
 .mk-nav{position:sticky;top:0;z-index:50;background:rgba(7,12,22,.82);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--mk-line)}
 .mk-nav-in{height:68px;display:flex;align-items:center;gap:28px}
 .mk-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:var(--fs-md);letter-spacing:-.3px;color:var(--mk-text)}
-.mk-brand .logo{width:29px;height:29px;border-radius:8px;background:linear-gradient(145deg,#9BC1FF,#5FD8C9);color:#07111E;font-size:var(--fs-md);font-weight:800;display:grid;place-items:center;box-shadow:0 0 20px rgba(105,173,255,.22);flex:0 0 auto}
+.mk-brand .logo{width:29px;height:29px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(105,173,255,.22))}
 .mk-brand .thin{color:var(--mk-blue);font-weight:700}
 .mk-links{display:flex;gap:2px;margin-left:4px}
 .mk-links a{color:var(--mk-muted);font-size:var(--fs-sm);font-weight:600;padding:8px 12px;border-radius:7px;transition:color .18s,background .18s}
@@ -246,6 +246,18 @@
 .mk-flow-step h3{margin:0 0 9px;font-size:var(--fs-sm);line-height:1.5;color:#E2ECFA;font-weight:700}
 .mk-flow-step p{margin:0;font-size:var(--fs-xs);line-height:1.8;color:#93A5BD}
 .mk-flow-step small{display:block;margin-top:18px;font:var(--fs-xs)/1.6 var(--mk-mono);letter-spacing:.08em;color:#6C86A6}
+/* first-time discovery has four steps; keep the connector line aligned to four */
+.mk-flow.four{grid-template-columns:repeat(4,1fr)}
+.mk-flow.four:before{left:9%;right:9%}
+
+/* ---------- Two-stage bridge + lifecycle ---------- */
+.mk-stagebridge{max-width:900px;margin:0 auto 44px;display:grid;gap:16px}
+.mk-stagebridge p{margin:0;padding:18px 22px;border-left:2px solid rgba(111,224,210,.5);border-radius:0 10px 10px 0;background:rgba(255,255,255,.022);font-size:var(--fs-sm);line-height:1.8;color:#B9C9DE}
+.mk-lifecycle{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.mk-lifecycle>span{flex:1 1 150px;max-width:210px;min-width:0;padding:18px 14px;border:1px solid var(--mk-line2);border-radius:11px;background:linear-gradient(180deg,rgba(138,180,255,.05),rgba(255,255,255,.012));text-align:center;font-size:var(--fs-sm);line-height:1.5;font-weight:700;color:#DDE8F7}
+.mk-lifecycle>span small{display:block;margin-top:10px;font:var(--fs-xs)/1.5 var(--mk-mono);font-weight:400;letter-spacing:.04em;color:#7E93AE}
+.mk-lifecycle>.icon{flex:0 0 auto;align-self:center;width:18px;height:18px;color:var(--mk-cyan)}
+.mk-workspace-img{display:block;width:100%;max-width:1040px;margin:0 auto;border:1px solid var(--mk-line2);border-radius:14px;background:#0A1320;box-shadow:0 30px 80px rgba(0,0,0,.34)}
 
 /* ---------- Compounding check assets ---------- */
 .mk-assets{display:grid;grid-template-columns:.92fr 1.08fr;gap:64px;align-items:center}
@@ -460,8 +472,9 @@
   .mk-demo-body{grid-template-columns:1fr}
   .mk-demo-copy{border-right:0;border-bottom:1px solid var(--mk-line);padding:24px}
   .mk-demo-out{padding:20px}
-  .mk-flow{grid-template-columns:repeat(2,1fr);gap:28px 18px}
+  .mk-flow,.mk-flow.four{grid-template-columns:repeat(2,1fr);gap:28px 18px}
   .mk-flow:before{display:none}
+  .mk-lifecycle>span{flex:1 1 40%;max-width:none}
   .mk-review{padding:0 18px 18px}
   .mk-repack-grid{grid-template-columns:1fr 1fr}
   .mk-loop{gap:8px}
@@ -491,7 +504,9 @@
   .mk-report{padding:16px}
   .mk-tabs{overflow-x:auto}
   .mk-tab{min-width:150px;flex:0 0 auto}
-  .mk-flow{grid-template-columns:1fr}
+  .mk-flow,.mk-flow.four{grid-template-columns:1fr}
+  .mk-lifecycle>span{flex:1 1 100%}
+  .mk-lifecycle>.icon{transform:rotate(90deg)}
   .mk-baa{grid-template-columns:1fr}
   .mk-repack-grid{grid-template-columns:1fr}
   .mk-review-h,.mk-repack-h b{font-size:var(--fs-sm)}
@@ -638,4 +653,40 @@
   .mk-cta .mk-btn{justify-content:center}
   .mk-note span{display:block}
   .mk-note span+span::before{display:none}
+}
+
+/* ---------- Real Local Workspace screenshots (hero + gallery) ----------
+   The workspace is a light-themed app; framing it inside the same dark
+   window chrome the concept shots use keeps the product shots looking like
+   evidence of a running product rather than pasted-in images. */
+.mk-winbody{background:#0A1320}
+.mk-winbody img{display:block;width:100%;height:auto}
+.mk-winbody .mk-workspace-img{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}
+.mk-gallery{display:grid;gap:18px}
+.mk-gallery .mk-shot{max-width:none}
+.mk-gallery .mk-workspace-img{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}
+.mk-gallery.two{grid-template-columns:1fr 1fr}
+
+/* ---------- Capability / product-stage status chips ---------- */
+.mk-status.shipped{color:var(--mk-green);border-color:rgba(111,224,210,.3);background:rgba(111,224,210,.07)}
+.mk-status.validation{color:var(--mk-amber);border-color:rgba(243,199,132,.3);background:rgba(244,196,119,.07)}
+.mk-status.plan{color:var(--mk-subtle);border-color:var(--mk-line2);background:rgba(255,255,255,.02)}
+.mk-card .mk-status{display:inline-flex;padding:5px 9px;border:1px solid transparent;border-radius:5px;font:var(--fs-xs)/1 var(--mk-mono);letter-spacing:.05em;margin-bottom:14px}
+
+@media(max-width:900px){
+  .mk-gallery.two{grid-template-columns:1fr}
+}
+
+/* Gallery figures and long demo tab labels must not widen the page on phones:
+   grid children default to min-width:auto, and the shotbar text/chip set that
+   minimum. Let the chrome shrink and clip instead. */
+.mk-gallery,.mk-gallery .mk-shot{min-width:0}
+.mk-gallery .mk-shotbar{min-width:0;overflow:hidden}
+.mk-gallery .mk-shotbar .mk-url{min-width:0}
+.mk-gallery .mk-shotbar .mk-chip{flex:0 0 auto}
+
+@media(max-width:520px){
+  .mk-shotbar .mk-chip.demo{display:none}
+  .mk-tabs{flex-wrap:wrap}
+  .mk-tab{flex:1 1 100%}
 }
