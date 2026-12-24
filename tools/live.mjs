@@ -31,6 +31,18 @@ const BASE = (process.env.BASE || 'https://drake-yuan.github.io/regression-guard
 const PAGES = [
   ['/', 'en', '/'],
   ['/zh/', 'zh', '/zh/'],
+  ['/download.html', 'en-download', '/download.html'],
+  ['/zh/download.html', 'zh-download', '/zh/download.html'],
+  ['/docs.html', 'en-docs', '/docs.html'],
+  ['/zh/docs.html', 'zh-docs', '/zh/docs.html'],
+  ['/docs/quickstart.html', 'en-docs-quickstart', '/docs/quickstart.html'],
+  ['/zh/docs/quickstart.html', 'zh-docs-quickstart', '/zh/docs/quickstart.html'],
+  ['/docs/connect-project.html', 'en-docs-connect', '/docs/connect-project.html'],
+  ['/zh/docs/connect-project.html', 'zh-docs-connect', '/zh/docs/connect-project.html'],
+  ['/docs/baseline.html', 'en-docs-baseline', '/docs/baseline.html'],
+  ['/zh/docs/baseline.html', 'zh-docs-baseline', '/zh/docs/baseline.html'],
+  ['/docs/verify.html', 'en-docs-verify', '/docs/verify.html'],
+  ['/zh/docs/verify.html', 'zh-docs-verify', '/zh/docs/verify.html'],
   ['/access.html', 'en-access', '/access.html'],
   ['/zh/access.html', 'zh-access', '/zh/access.html'],
   ['/privacy.html', 'en-privacy', '/privacy.html'],
@@ -55,19 +67,40 @@ const RETIRED = [
   '绝大多数情况下',
   '30 分钟接入',
   '模型和检查条数',
+  '受限试用',
+  'limited trial',
+  'Stage 3A',
+  '暂不开放公开 Setup.exe 下载',
+  '尚未完成干净环境验收',
+  '任何情况下数据都不会离开设备',
+  '绝对安全',
 ];
 // Positive proof that the current build is the one being served: strings that
 // only exist in this revision, so a stale Pages deployment fails them. Update
-// this list whenever the home page story changes — it is the staleness alarm.
+// this list whenever the page story changes - it is the staleness alarm.
 const REQUIRED = [
   // Hero: the two questions a change raises.
-  ['/', 'Did it work — and what did it break?'],
-  ['/zh/', '功能真的做对了吗？顺手改坏了什么？'],
+  ['/', 'Does the business still work as expected?'],
+  ['/zh/', '业务真的按预期工作了吗？'],
   // Workbench storyboard, and the label that keeps it honest.
   ['/', 'One workspace for'],
   ['/zh/', '一个工作区'],
   ['/', 'DESIGN STORYBOARD'],
   ['/zh/', '设计稿示意'],
+  // Download centre and docs centre.
+  ['/download.html', 'Download the desktop client'],
+  ['/zh/download.html', '下载客户端'],
+  ['/download.html', 'Download for macOS'],
+  ['/zh/download.html', '下载 macOS 版'],
+  ['/download.html', 'Choose your operating system'],
+  ['/zh/download.html', '选择你的操作系统'],
+  ['/download.html', 'Download the Windows installer'],
+  ['/zh/download.html', '下载 Windows 安装版'],
+  ['/docs.html', 'How to use Regression Guard'],
+  ['/zh/docs.html', '怎么使用稳改'],
+  // Security page.
+  ['/privacy.html', 'Your code and verification evidence stay local.'],
+  ['/zh/privacy.html', '你的代码与验证证据，留在本地。'],
   // Capability state split, so the page never implies more than was accepted.
   ['/access.html', 'Built, acceptance pending'],
   ['/zh/access.html', '已实现，待验收'],
@@ -214,24 +247,25 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto(BASE + '/zh/', { waitUntil: 'domcontentloaded' });
     if (width === 390) await page.click('#menuToggle');
-    const nav = page.locator('.mk-links a[href*="#security"]').first();
+    const nav = page.locator('.mk-links a[href*="privacy.html"]').first();
     if (await nav.count() !== 1) {
-      note(`zh@${width}: security nav link missing`);
+      note(`zh@${width}: privacy nav link missing`);
     } else {
-      await nav.click();
-      // A stale build navigates cross-document here; wait for the new DOM
-      // instead of evaluating during teardown.
+      await Promise.all([
+        page.waitForURL(/\/zh\/privacy\.html$/, { timeout: 12000 }).catch(() => {}),
+        nav.click(),
+      ]);
       await page.waitForLoadState('domcontentloaded');
       const s = await page.evaluate(() => ({
         lang: document.documentElement?.lang || '',
         path: location.pathname,
-        heading: (document.querySelector('#security h2') || {}).textContent?.trim() || '',
+        heading: (document.querySelector('main h1') || {}).textContent?.trim() || '',
       }));
       const ok = s.lang === 'zh-CN'
-        && (/\/zh\/$/.test(s.path) || /\/zh\/index\.html$/.test(s.path))
+        && /\/zh\/privacy\.html$/.test(s.path)
         && /[\u4e00-\u9fff]/.test(s.heading);
       console.log(`  ${ok ? 'ok' : 'x'} zh@${width} nav   lang=${s.lang} path=${s.path}`);
-      if (!ok) note(`zh@${width}: clicking "信任与安全" left the ZH site (lang=${s.lang}, path=${s.path}, heading="${s.heading}")`);
+      if (!ok) note(`zh@${width}: clicking "安全与隐私" left the ZH privacy page (lang=${s.lang}, path=${s.path})`);
     }
 
     await page.goto(BASE + '/zh/', { waitUntil: 'domcontentloaded' });

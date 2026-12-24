@@ -12,7 +12,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, SITE } from './config.mjs';
+import { PAGES, SITE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -79,8 +79,8 @@ for (const pg of PAGES) {
     const target = normalize(join(dir, file)).split('\\').join('/');
     const resolved = target === '.' ? 'index.html' : target;
     const escaped = pg.lang === 'zh'
-      ? /^(index|access|privacy)\.html$/.test(resolved)
-      : /^zh\/(index|access|privacy)\.html$/.test(resolved);
+      ? /^(index|access|privacy|download|docs)\.html$/.test(resolved)
+      : /^zh\/(index|access|privacy|download|docs)\.html$/.test(resolved);
     expect(!escaped, `${label}: link "${href}" escapes the ${pg.lang.toUpperCase()} site -> ${resolved}`);
   }
   expect(!/href=""/.test(html), `${label}: empty href (language switch would go nowhere)`);
@@ -159,6 +159,22 @@ const BANNED_CLAIMS = [
   '已完成真实用户验收',
   'workspace prototype',
   '工作区原型',
+  // V3: internal release-management wording must never become the download page story.
+  '安装、升级和卸载流程完成验收后开放',
+  '尚未完成干净环境验收',
+  '尚未完成完整宿主验收',
+  '暂不开放公开 Setup.exe 下载',
+  '受限试用',
+  'limited trial',
+  'Stage 3A',
+  'OP-1',
+  'KI-06',
+  // V3: absolute security promises the implementation cannot make.
+  '任何情况下数据都不会离开设备',
+  '绝对安全',
+  '永远不会上传',
+  '不可能泄漏',
+  '100% 本地安全',
 ];
 const allPages = PAGES.map((p) => p.out);
 for (const page of allPages) {
@@ -360,6 +376,142 @@ for (const f of devFiles) {
   // only comments are held to the English language policy.
   const comments = [...read(f).matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)].map((m) => m[0]).join('\n');
   expect(!/[\u4e00-\u9fff]/.test(comments), `${f}: code comments must be English`);
+}
+
+/* ---------------- V3.0 product-site guards -------------
+ * Keep the hero limited to the approved copy/buttons, the unified nav, the
+ * productised download centre, the rewritten security page and the cleaned-up
+ * docs pages from drifting back. */
+
+// 1) Homepage hero copy and buttons (the rest of the home page is guarded above).
+const heroZh = (read('zh/index.html').match(/<section class="mk-hero"[\s\S]*?<\/section>/) || [''])[0];
+const heroEn = (read('index.html').match(/<section class="mk-hero"[\s\S]*?<\/section>/) || [''])[0];
+expect(heroZh.includes('稳改 · 面向 AI 开发的业务变更保护'), 'zh hero: eyebrow copy is missing');
+expect(heroZh.includes('Agent 改了代码。') && heroZh.includes('业务真的按预期工作了吗？'), 'zh hero: headline copy is missing');
+expect(heroZh.includes('这次改动要实现的业务结果是否达成；原本正常工作的业务行为有没有受到非预期影响。每个结论都对应实际运行证据。'), 'zh hero: body copy is missing');
+expect(/href="#capability">了解产品/.test(heroZh), 'zh hero: primary button must jump to #capability');
+expect(/class="mk-btn ghost lg" href="download\.html">获取体验版/.test(heroZh), 'zh hero: secondary button must point at the download page');
+expect(/href="#capability">Explore the product/.test(heroEn), 'en hero: primary button must jump to #capability');
+expect(/class="mk-btn ghost lg" href="download\.html">Get the preview build/.test(heroEn), 'en hero: secondary button must point at the download page');
+expect(!/申请内测|Request early access/.test(heroZh + heroEn), 'hero: the old early-access button came back');
+
+// 2) Unified navigation on every page: product / download / docs / privacy + language switch.
+for (const pg of PAGES) {
+  const html = read(pg.out);
+  const header = (html.match(/<header class="mk-nav"[\s\S]*?<\/header>/) || [''])[0];
+  expect(header.length > 0, `${pg.out}: header is missing`);
+  expect(/href="[^"]*#capability"/.test(header), `${pg.out}: nav is missing the product link`);
+  expect(/href="[^"]*download\.html"/.test(header), `${pg.out}: nav is missing the download link`);
+  expect(/href="[^"]*docs\.html"/.test(header), `${pg.out}: nav is missing the docs link`);
+  expect(/href="[^"]*privacy\.html"/.test(header), `${pg.out}: nav is missing the privacy link`);
+  const headerPlain = header.replace(/<a[^>]*hreflang=[^>]*>[\s\S]*?<\/a>/g, '');
+  expect(!/href="[^"]*access\.html"/.test(headerPlain), `${pg.out}: nav still links to the access page`);
+  expect((header.match(/class="mk-btn/g) || []).length === 1, `${pg.out}: nav must carry only the language switch, no extra CTA button`);
+  expect(!/申请内测|Request early access/.test(header), `${pg.out}: nav reintroduced an early-access item`);
+  if (pg.navKey) {
+    expect((header.match(/aria-current="page"/g) || []).length === 1, `${pg.out}: the current nav item must carry aria-current="page"`);
+  } else {
+    expect(!/aria-current="page"/.test(header), `${pg.out}: a nav item is marked current on a page outside the nav`);
+  }
+
+  // 3) Footer: no source-repo entry, no duplicated relative links.
+  const footer = (html.match(/<footer class="mk-foot"[\s\S]*?<\/footer>/) || [''])[0];
+  expect(footer.length > 0, `${pg.out}: footer is missing`);
+  expect(!footer.includes(`href="${SITE.repo}"`), `${pg.out}: footer still links to the source repository`);
+  expect(!/GitHub 源码|Source on GitHub/.test(footer), `${pg.out}: footer still carries the GitHub source label`);
+  expect(/href="[^"]*privacy\.html"/.test(footer), `${pg.out}: footer is missing the privacy link`);
+  const footerHrefs = [...footer.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
+  expect(new Set(footerHrefs).size === footerHrefs.length, `${pg.out}: footer repeats the same relative link`);
+}
+
+// 4) Download centre: simple choose-your-OS page for the v0.3.1 preview. Customer-facing
+// page stays free of engineering detail (no hashes, sizes or package file names) and no invented URL.
+for (const [file, lang] of [['zh/download.html', 'zh'], ['download.html', 'en']]) {
+  const html = read(file);
+  const zh = lang === 'zh';
+  expect(html.includes('v0.3.1'), `${file}: version v0.3.1 is missing`);
+  expect(html.includes('Windows 10 / 11') && html.includes('x64'), `${file}: Windows 10 / 11 x64 requirement is missing`);
+  expect(html.includes('Apple Silicon'), `${file}: Apple Silicon requirement is missing`);
+  expect(zh ? html.includes('实验版') : html.includes('experimental'), `${file}: macOS must be marked experimental`);
+  expect(zh ? html.includes('体验版') : html.includes('preview'), `${file}: preview wording is missing`);
+  expect(html.includes(zh ? '选择你的操作系统' : 'Choose your operating system'), `${file}: OS chooser heading is missing`);
+  expect(html.includes(zh ? '下载客户端' : 'Download the desktop client'), `${file}: page title is not “下载客户端” / “Download the desktop client”`);
+  expect(html.includes(zh ? '下载 Windows 安装版' : 'Download the Windows installer'), `${file}: Windows card has no download button`);
+  expect(html.includes(zh ? '下载 macOS 版' : 'Download for macOS'), `${file}: macOS card has no download button`);
+  expect(html.includes(zh ? '下载 CLI / MCP 版' : 'Download CLI / MCP'), `${file}: CLI / MCP download button is missing`);
+  // Customer-facing page: engineering detail from the release pipeline must not leak back in.
+  // Checked on visible text only — the configured download URLs legitimately end in the file name.
+  const visible = html.replace(/<[^>]*>/g, ' ');
+  expect(!/SHA-?256/i.test(visible), `${file}: shows SHA-256 details on the customer download page`);
+  expect(!/\d+(\.\d+)?\s?MB/.test(visible), `${file}: shows package sizes on the customer download page`);
+  expect(!/(RegressionGuard-Setup\.exe|macOS-arm64\.dmg|macos-arm64-v0\.3\.1\.tar\.gz)/.test(visible), `${file}: shows package file names on the customer download page`);
+  if (RELEASES.windows === null && RELEASES.macos === null && RELEASES.macosCli === null) {
+    expect(!/href="[^"]*\.(exe|zip|msi|dmg|pkg|tar\.gz)(\?|#|")/i.test(html), `${file}: links directly to a package file`);
+  }
+  if (RELEASES.windows === null) {
+    expect(html.includes(zh ? '即将开放' : 'opening soon'), `${file}: pending download state is missing`);
+    expect(!/class="mk-btn primary[^"]*"[^>]*href=/.test(html), `${file}: a primary button links somewhere while no release URL is configured`);
+  } else {
+    expect(html.includes(`href="${RELEASES.windows}"`), `${file}: configured Windows release URL is not linked`);
+  }
+  if (RELEASES.macos === null) {
+    expect(!/class="mk-btn[^"]*"[^>]*href="[^"]*macos/i.test(html), `${file}: a macOS button links somewhere while no release URL is configured`);
+  } else {
+    expect(html.includes(`href="${RELEASES.macos}"`), `${file}: configured macOS release URL is not linked`);
+  }
+  if (RELEASES.macosCli === null) {
+    expect(!/class="mk-btn[^"]*"[^>]*href="[^"]*tar\.gz/i.test(html), `${file}: a CLI button links somewhere while no release URL is configured`);
+  } else {
+    expect(html.includes(`href="${RELEASES.macosCli}"`), `${file}: configured macOS CLI release URL is not linked`);
+  }
+  // While no release URL is configured, nothing may point at a Release asset URL.
+  if (RELEASES.windows === null && RELEASES.macos === null && RELEASES.macosCli === null) {
+    expect(!/github\.com\/[^"]*releases\/download/i.test(html), `${file}: page links to a Release asset URL`);
+  }
+}
+
+// 5) Security & privacy: the seven sections, honest boundaries, no absolute promises.
+const pvZh = read('zh/privacy.html');
+const pvEn = read('privacy.html');
+for (const needle of ['你的代码与验证证据，留在本地。', '稳改以本地运行和本地数据存储为基础',
+  '本地运行，数据由你掌控', '融入现有开发工作流，而不是再增加一个 AI 网站', '常规验证不调用模型',
+  '验证数据保存在你指定的本地目录', '没有默认的数据上传', '本地服务的访问保护', '当前版本的能力边界',
+  '显式选择加入']) {
+  expect(pvZh.includes(needle), `zh/privacy.html: missing required security section copy "${needle}"`);
+}
+for (const needle of ['Your code and verification evidence stay local.', 'local execution and local data storage',
+  'Runs locally, data stays under your control', 'Fits into your existing workflow, not another AI website',
+  'No model calls in a normal verification run', 'Verification data is stored in a local directory you choose',
+  'No default data upload', 'Access protection for local services', 'What the current version does not include',
+  'opt-in per project']) {
+  expect(pvEn.includes(needle), `privacy.html: missing required security section copy "${needle}"`);
+}
+
+// 6) Docs: internal navigation kept, repeated end-of-article CTA stack removed.
+const DOC_PAGES = PAGES.filter((p) => p.key && p.key.startsWith('docs-'));
+for (const d of DOC_PAGES) {
+  const html = read(d.out);
+  expect(html.includes('mk-docshell'), `${d.out}: docs shell (left directory, right content) is missing`);
+  expect(html.includes('class="mk-docside"'), `${d.out}: docs sidebar is missing`);
+  expect((html.match(/class="mk-docside-nav"/g) || []).length >= 2, `${d.out}: docs sidebar needs the desktop and mobile listings`);
+  expect((html.match(/aria-current="page"/g) || []).length === 3, `${d.out}: top-nav + desktop/mobile sidebar must each carry one current entry`);
+  expect(/<details class="mk-docmenu"/.test(html), `${d.out}: mobile docs menu is missing`);
+  expect(!/mk-docnav|mk-docfoot/.test(html), `${d.out}: old pill nav / footer CTA is back`);
+  expect(!/mk-doc-meta/.test(html), `${d.out}: the “更新于 …” meta line is back`);
+  if (d.key !== 'docs-index') {
+    expect(html.includes('class="mk-docpager"'), `${d.out}: previous/next pager is missing`);
+  }
+  for (const banned of ['返回产品首页', '下载与版本信息', '下一步：探索业务与确认规则',
+    'Back to the homepage', 'Download and version information']) {
+    expect(!html.includes(banned), `${d.out}: duplicated end-of-doc CTA reappeared -> "${banned}"`);
+  }
+}
+// Security & privacy must use the same shell and must not repeat a date/brand meta line.
+for (const [file, lang] of [['zh/privacy.html', 'zh'], ['privacy.html', 'en']]) {
+  const html = read(file);
+  expect(html.includes('mk-docshell'), `${file}: privacy page is not on the shared shell layout`);
+  expect(html.includes('class="mk-docside"'), `${file}: privacy page has no in-page directory`);
+  expect(!/mk-doc-meta/.test(html), `${file}: the date/brand meta line is back`);
 }
 
 /* ---------------- report ---------------- */

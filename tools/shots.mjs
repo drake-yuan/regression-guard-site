@@ -13,6 +13,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { RELEASES } from './config.mjs';
 
 async function loadPlaywright() {
   try {
@@ -34,13 +35,25 @@ mkdirSync(SHOTS, { recursive: true });
 const PAGES = [
   ['/', 'en'],
   ['/zh/', 'zh'],
+  ['/download.html', 'en-download'],
+  ['/zh/download.html', 'zh-download'],
+  ['/docs.html', 'en-docs'],
+  ['/zh/docs.html', 'zh-docs'],
+  ['/docs/quickstart.html', 'en-docs-quickstart'],
+  ['/zh/docs/quickstart.html', 'zh-docs-quickstart'],
+  ['/docs/connect-project.html', 'en-docs-connect'],
+  ['/zh/docs/connect-project.html', 'zh-docs-connect'],
+  ['/docs/baseline.html', 'en-docs-baseline'],
+  ['/zh/docs/baseline.html', 'zh-docs-baseline'],
+  ['/docs/verify.html', 'en-docs-verify'],
+  ['/zh/docs/verify.html', 'zh-docs-verify'],
   ['/access.html', 'en-access'],
   ['/zh/access.html', 'zh-access'],
   ['/privacy.html', 'en-privacy'],
   ['/zh/privacy.html', 'zh-privacy'],
   ['/404.html', '404'],
 ];
-const WIDTHS = [1440, 1080, 820, 390, 320];
+const WIDTHS = [1440, 1080, 1024, 820, 768, 390, 320];
 
 /** Wait on real conditions (fonts + CSS animations) instead of a fixed sleep. */
 async function settle(page) {
@@ -175,36 +188,37 @@ async function v2ProductStory(page, label, out) {
 }
 
 async function languageRouting(page, label, out, lang) {
-  // Regression: ZH navigation anchors and CTAs once resolved against the
-  // repository root, so clicking the security nav item opened the EN homepage.
+  // Regression: ZH navigation once resolved against the repository root, so
+  // clicking a nav item opened the EN page. The unified nav now opens the
+  // privacy page of the same language, and the #pilots CTA must stay in it too.
   const zh = lang === 'zh';
-  const nav = page.locator('.mk-links a[href*="#security"]').first();
+  const nav = page.locator('.mk-links a[href*="privacy.html"]').first();
   if (await nav.count() !== 1) {
-    out.push(`${label}: language nav link for #security is missing`);
+    out.push(`${label}: language nav link for privacy is missing`);
     return;
   }
-  await nav.click();
-  // A cross-document navigation (stale build) needs a settled DOM first.
+  await Promise.all([
+    page.waitForURL(/privacy\.html$/, { timeout: 10000 }).catch(() => {}),
+    nav.click(),
+  ]);
   await page.waitForLoadState('domcontentloaded');
   const anchor = await page.evaluate(() => ({
     lang: document.documentElement?.lang || '',
     path: location.pathname,
-    heading: (document.querySelector('#security h2') || {}).textContent?.trim() || '',
+    heading: (document.querySelector('main h1') || {}).textContent?.trim() || '',
   }));
   if (anchor.lang !== (zh ? 'zh-CN' : 'en')) {
-    out.push(`${label}: clicking the ${lang} security nav link landed on lang=${anchor.lang}`);
+    out.push(`${label}: clicking the ${lang} privacy nav link landed on lang=${anchor.lang}`);
   }
-  const staysHome = zh
-    ? /\/zh\/$/.test(anchor.path) || /\/zh\/index\.html$/.test(anchor.path)
-    : !anchor.path.includes('/zh/');
-  if (!staysHome) out.push(`${label}: security nav link left the ${lang} site -> ${anchor.path}`);
+  const rightPrivacy = zh ? /\/zh\/privacy\.html$/.test(anchor.path) : /\/privacy\.html$/.test(anchor.path) && !anchor.path.includes('/zh/');
+  if (!rightPrivacy) out.push(`${label}: privacy nav link landed on ${anchor.path}`);
   const headingIsRightLang = zh ? /[\u4e00-\u9fff]/.test(anchor.heading) : !/[\u4e00-\u9fff]/.test(anchor.heading);
-  if (!headingIsRightLang) out.push(`${label}: security heading language mismatch: "${anchor.heading}"`);
+  if (!headingIsRightLang) out.push(`${label}: privacy heading language mismatch: "${anchor.heading}"`);
 
   await page.goto(BASE + (zh ? '/zh/' : '/'), { waitUntil: 'load' });
   // Match by section, not by href: a stale build may point this CTA at the
   // EN page, which is exactly what this check must report rather than miss.
-  // (The first href="access.html" in the DOM is the hidden mobile-menu CTA.)
+  // (The first href="access.html" in the DOM is the hidden mobile-menu CTA of a stale build.)
   const ctaLink = page.locator('#pilots a.mk-btn[href="access.html"]').first();
   if (await ctaLink.count() !== 1) {
     out.push(`${label}: no early-pilot CTA found in the #pilots section`);
@@ -226,6 +240,203 @@ async function languageRouting(page, label, out, lang) {
   if (!rightCta) out.push(`${label}: access CTA landed on ${cta.path}, expected the ${lang} access page`);
   if (cta.lang !== (zh ? 'zh-CN' : 'en')) out.push(`${label}: access CTA landed on lang=${cta.lang}`);
   if (zh && !/[\u4e00-\u9fff]/.test(cta.h1)) out.push(`${label}: access page heading is not Chinese: "${cta.h1}"`);
+}
+
+async function siteChrome(page, label, out, lang) {
+  // Unified nav: four items plus the language switch, no extra CTA, the current
+  // page marked, footer without the source-repository entry. Hero buttons must
+  // really work: primary jumps to #capability, secondary opens the download page.
+  const zh = lang === 'zh';
+  const note = (msg) => out.push(`${label}: ${msg}`);
+  await page.goto(BASE + (zh ? '/zh/' : '/'), { waitUntil: 'load' });
+
+  const chrome = await page.evaluate(() => {
+    const nav = document.querySelector('.mk-links');
+    const items = nav ? [...nav.querySelectorAll('a:not(.mk-menu-lang)')].map((a) => a.getAttribute('href') || '') : [];
+    const footer = document.querySelector('footer.mk-foot');
+    const footerLinks = footer ? [...footer.querySelectorAll('a')].map((a) => a.getAttribute('href') || '') : [];
+    const cta = document.querySelector('.mk-hero .mk-cta');
+    const primary = cta ? cta.querySelector('a.primary') : null;
+    const secondary = cta ? cta.querySelector('a.ghost') : null;
+    return {
+      items,
+      current: nav ? !!nav.querySelector('a[aria-current="page"]') : false,
+      extraCta: !!document.querySelector('.mk-nav-act a.mk-btn.primary'),
+      footerSource: footerLinks.some((h) => /github\.com\/drake-yuan\/regression-guard-site\/?$/.test(h)),
+      heroPrimary: primary ? primary.getAttribute('href') || '' : '',
+      heroSecondary: secondary ? secondary.getAttribute('href') || '' : '',
+    };
+  });
+  if (chrome.items.length !== 4) note(`nav should have 4 items, found ${chrome.items.length}`);
+  if (!chrome.items.some((h) => h.includes('download'))) note('nav has no download link');
+  if (!chrome.items.some((h) => /docs\.html$/.test(h))) note('nav has no docs link');
+  if (!chrome.items.some((h) => /privacy\.html$/.test(h))) note('nav has no privacy link');
+  if (!chrome.items.some((h) => h.includes('#capability'))) note('nav has no product link');
+  if (!chrome.current) note('no nav item carries aria-current="page" on the product page');
+  if (chrome.extraCta) note('an extra download/access CTA button is back in the nav');
+  if (chrome.footerSource) note('footer still links to the source repository');
+  if (chrome.heroPrimary !== '#capability') note(`hero primary button points at ${chrome.heroPrimary}, expected #capability`);
+  if (!/download\.html$/.test(chrome.heroSecondary)) note(`hero secondary button points at ${chrome.heroSecondary}, expected the download page`);
+
+  // Secondary hero button must actually open the download page in this language.
+  const heroSecondary = page.locator('.mk-hero .mk-cta a.ghost').first();
+  if (await heroSecondary.count() === 1) {
+    await Promise.all([
+      page.waitForURL(/\/download\.html$/, { timeout: 10000 }).catch(() => {}),
+      heroSecondary.click(),
+    ]);
+    await page.waitForLoadState('domcontentloaded');
+    const dest = await page.evaluate(() => ({ lang: document.documentElement?.lang || '', path: location.pathname }));
+    const ok = zh
+      ? /\/zh\/download\.html$/.test(dest.path) && dest.lang === 'zh-CN'
+      : /\/download\.html$/.test(dest.path) && !dest.path.includes('/zh/') && dest.lang === 'en';
+    if (!ok) note(`hero secondary button landed on ${dest.path} (lang=${dest.lang})`);
+  }
+  await page.goto(BASE + (zh ? '/zh/' : '/'), { waitUntil: 'load' });
+}
+
+async function downloadChecks(page, label, out, zh) {
+  const note = (msg) => out.push(`${label}: ${msg}`);
+  const info = await page.evaluate(() => {
+    const win = document.querySelector('#windows');
+    const mac = document.querySelector('#macos');
+    const cli = document.querySelector('#macos-cli');
+    const cardText = (el) => (el ? el.innerText : '');
+    const nav = document.querySelector('header.mk-nav');
+    const eye = document.querySelector('.mk-dl-head .mk-eyebrow');
+    const h1 = document.querySelector('main h1');
+    const wrap = document.querySelector('main .mk-wrap');
+    const cs = wrap ? getComputedStyle(wrap) : null;
+    return {
+      win: cardText(win),
+      mac: cardText(mac),
+      h1: h1 ? h1.textContent.trim() : '',
+      topGap: nav && eye ? Math.round(eye.getBoundingClientRect().top - nav.getBoundingClientRect().bottom) : -1,
+      wrapLeft: wrap ? Math.round(wrap.getBoundingClientRect().left + parseFloat(cs.paddingLeft)) : -1,
+      h1Left: h1 ? Math.round(h1.getBoundingClientRect().left) : -1,
+      pkgLinks: [...document.querySelectorAll('a[href]')]
+        .map((a) => a.getAttribute('href') || '')
+        .filter((h) => /\.(exe|zip|msi|dmg|pkg)(\?|#|$)/i.test(h)),
+      macHref: mac ? [...mac.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') || '') : [],
+      macButton: mac ? (mac.querySelector('.mk-osact .mk-btn') || {}).textContent || '' : '',
+      winButton: win ? (win.querySelector('.mk-osact .mk-btn') || {}).textContent || '' : '',
+      cli: cardText(cli),
+      cliButton: cli ? (cli.querySelector('.mk-btn') || {}).textContent || '' : '',
+      pageText: (document.querySelector('main') || document.body).innerText,
+      navCurrent: (() => {
+        const a = document.querySelector('.mk-links a[aria-current="page"]');
+        return a ? a.getAttribute('href') || '' : '';
+      })(),
+    };
+  });
+  if (info.topGap < 30 || info.topGap > 46) note(`download header sits ${info.topGap}px below the nav; the product section anchor gap is ~37px`);
+  if (info.wrapLeft !== info.h1Left) note(`download content left ${info.h1Left} != homepage column left ${info.wrapLeft}`);
+  if (!info.win.includes('v0.3.1')) note('Windows card is missing v0.3.1');
+  if (!info.win.includes('Windows 10 / 11')) note('Windows card is missing the Windows 10 / 11 requirement');
+  if (!/Experimental|实验/i.test(info.mac)) note('macOS card is not marked Experimental');
+  if (!/CLI/.test(info.cli)) note('CLI / MCP section is missing');
+  if (!/下载 CLI \/ MCP 版|Download CLI \/ MCP/.test(info.cliButton)) note('macOS CLI / MCP section has no download button');
+  if (/SHA-?256|\d+(\.\d+)?\s?MB/.test(info.pageText)) note('engineering detail (hash or size) leaked into the customer download page');
+  if (!(zh ? /下载 Windows 安装版/.test(info.winButton) : /Download the Windows installer/.test(info.winButton))) note('Windows card has no download button');
+  if (RELEASES.windows === null && info.pkgLinks.length) note(`page links to package files without a configured release: ${info.pkgLinks.join(', ')}`);
+  if (RELEASES.macos === null && info.macHref.length) note('macOS card carries a download link while no release URL is configured');
+  if (!(zh ? /下载 macOS 版/ : /Download for macOS/).test(info.macButton)) note('macOS card has no download button');
+  if (RELEASES.macos === null && !(zh ? /即将开放/.test(info.mac) : /Opening soon/i.test(info.mac))) note('pending state is missing from the macOS card');
+  if (!/download\.html$/.test(info.navCurrent)) note('download page does not mark the download nav item as current');
+  if (RELEASES.windows === null && !(zh ? /即将开放/.test(info.win) : /Opening soon/i.test(info.win))) note('pending download state is missing from the Windows card');
+}
+
+/*
+ * The docs pages (and the security page) share a two-pane shell: a left
+ * directory and a right content column. They must start on the same left edge
+ * and the same top offset as a homepage section anchor (#capability), never a
+ * narrow centered column with empty bands on the left and above.
+ */
+async function docsChecks(page, label, out, isIndex) {
+  const note = (msg) => out.push(`${label}: ${msg}`);
+  const info = await page.evaluate(() => {
+    const wrap = document.querySelector('main .mk-wrap');
+    const side = document.querySelector('.mk-docside');
+    const sideNav = side ? side.querySelector('.mk-docside-nav') : null;
+    const menu = document.querySelector('.mk-docmenu');
+    const nav = document.querySelector('header.mk-nav');
+    const h1 = document.querySelector('main h1');
+    const cs = wrap ? getComputedStyle(wrap) : null;
+    return {
+      sideCount: sideNav ? sideNav.querySelectorAll('a').length : 0,
+      sideCurrent: sideNav ? sideNav.querySelectorAll('a[aria-current="page"]').length : 0,
+      menuLinks: menu ? menu.querySelectorAll('a').length : 0,
+      sideVisible: side ? window.getComputedStyle(side).display !== 'none' : false,
+      sideLeft: side ? Math.round(side.getBoundingClientRect().left) : -1,
+      wrapLeft: wrap ? Math.round(wrap.getBoundingClientRect().left + parseFloat(cs.paddingLeft)) : -1,
+      pagerCount: document.querySelectorAll('.mk-docpager a').length,
+      topGap: nav && h1 ? Math.round(h1.getBoundingClientRect().top - nav.getBoundingClientRect().bottom) : -1,
+      topCurrent: (() => {
+        const a = document.querySelector('.mk-links a[aria-current="page"]');
+        return a ? (a.textContent || '').trim() : '';
+      })(),
+    };
+  });
+  if (info.sideCount !== 5) note(`docs sidebar should list 5 destinations, found ${info.sideCount}`);
+  if (info.sideCurrent !== 1) note(`docs sidebar should mark exactly one current entry, found ${info.sideCurrent}`);
+  if (info.menuLinks !== 5) note(`mobile docs menu should list 5 destinations, found ${info.menuLinks}`);
+  if (!info.sideVisible) note('docs sidebar is not visible on desktop');
+  if (info.sideLeft !== info.wrapLeft) note(`docs sidebar left ${info.sideLeft} != homepage column left ${info.wrapLeft}`);
+  if (info.topGap < 55 || info.topGap > 82) note(`docs title sits ${info.topGap}px below the nav; expected the anchored-section offset range`);
+  if (isIndex && info.pagerCount !== 0) note(`docs index should not carry a pager (${info.pagerCount})`);
+  if (!isIndex && info.pagerCount < 1) note('docs pager (previous/next) is missing');
+  if (!/文档|Docs/i.test(info.topCurrent)) note(`top nav does not mark the docs item as current ("${info.topCurrent}")`);
+}
+
+async function privacyLayoutChecks(page, label, out) {
+  const note = (msg) => out.push(`${label}: ${msg}`);
+  const info = await page.evaluate(() => {
+    const wrap = document.querySelector('main .mk-wrap');
+    const side = document.querySelector('.mk-docside');
+    const sideNav = side ? side.querySelector('.mk-docside-nav') : null;
+    const nav = document.querySelector('header.mk-nav');
+    const h1 = document.querySelector('main h1');
+    const cs = wrap ? getComputedStyle(wrap) : null;
+    return {
+      sideCount: sideNav ? sideNav.querySelectorAll('a[href^="#"]').length : 0,
+      sideVisible: side ? window.getComputedStyle(side).display !== 'none' : false,
+      sideLeft: side ? Math.round(side.getBoundingClientRect().left) : -1,
+      wrapLeft: wrap ? Math.round(wrap.getBoundingClientRect().left + parseFloat(cs.paddingLeft)) : -1,
+      topGap: nav && h1 ? Math.round(h1.getBoundingClientRect().top - nav.getBoundingClientRect().bottom) : -1,
+    };
+  });
+  if (info.sideCount < 5) note(`privacy page directory has only ${info.sideCount} entries`);
+  if (!info.sideVisible) note('privacy page directory is not visible on desktop');
+  if (info.sideLeft !== info.wrapLeft) note(`privacy directory left ${info.sideLeft} != homepage column left ${info.wrapLeft}`);
+  if (info.topGap < 55 || info.topGap > 82) note(`privacy title sits ${info.topGap}px below the nav; expected the anchored-section offset range`);
+}
+
+async function nestedDocsRouting(page, label, out, zh) {
+  // Relative links inside /docs/*.html must stay in the same language tree.
+  const note = (msg) => out.push(`${label}: ${msg}`);
+  const base = zh ? '/zh/docs/quickstart.html' : '/docs/quickstart.html';
+  await page.goto(BASE + base, { waitUntil: 'load' });
+
+  const cases = [
+    ['.mk-docside a[href$="verify.html"]', zh ? /\/zh\/docs\/verify\.html$/ : /\/docs\/verify\.html$/],
+    ['.mk-links a[href$="../download.html"]', zh ? /\/zh\/download\.html$/ : /\/download\.html$/],
+    ['.mk-links a[href$="#capability"]', zh ? /\/zh\/index\.html#capability$/ : /\/index\.html#capability$/],
+  ];
+  for (const [selector, expected] of cases) {
+    const link = page.locator(selector).first();
+    if (await link.count() !== 1) {
+      note(`nested docs: link ${selector} not found on ${base}`);
+      continue;
+    }
+    await Promise.all([
+      page.waitForURL(expected, { timeout: 8000 }).catch(() => {}),
+      link.click(),
+    ]);
+    await page.waitForLoadState('domcontentloaded');
+    const landed = page.url();
+    if (!expected.test(landed)) note(`nested docs: ${selector} landed on ${landed}`);
+    await page.goto(BASE + base, { waitUntil: 'load' });
+  }
 }
 
 async function homeInteractions(page, label, out) {
@@ -344,12 +555,25 @@ try {
       if (width === 1440 && (tag === 'en' || tag === 'zh')) {
         await homeInteractions(page, `${tag}@${width}`, interactionFailures);
         await languageRouting(page, `${tag}@${width}`, interactionFailures, tag);
-        // languageRouting ends on the access page; go back before DOM asserts.
+        await siteChrome(page, `${tag}@${width}`, interactionFailures, tag);
+        // siteChrome ends on the homepage; go back before DOM asserts.
         await page.goto(BASE + (tag === 'zh' ? '/zh/' : '/'), { waitUntil: 'load' });
         await flowImageSpacing(page, `${tag}@${width}`, interactionFailures);
         await v2ProductStory(page, `${tag}@${width}`, interactionFailures);
       }
-      if (width === 390 && tag === 'en') {
+      if (width === 1440 && /download\.html$/.test(path)) {
+        await downloadChecks(page, `${tag}@${width}`, interactionFailures, tag.startsWith('zh'));
+      }
+      if (width === 1440 && /docs/.test(path)) {
+        await docsChecks(page, `${tag}@${width}`, interactionFailures, /\/(zh\/)?docs\.html$/.test(path));
+      }
+      if (width === 1440 && /privacy\.html$/.test(path)) {
+        await privacyLayoutChecks(page, `${tag}@${width}`, interactionFailures);
+      }
+      if (width === 1440 && /docs\/quickstart\.html$/.test(path)) {
+        await nestedDocsRouting(page, `${tag}@${width}`, interactionFailures, tag.startsWith('zh'));
+      }
+      if (width === 390 && (tag === 'en' || tag === 'zh-download')) {
         await menuInteractions(page, `${tag}@${width}`, interactionFailures);
       }
 
