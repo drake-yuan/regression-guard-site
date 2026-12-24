@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE, PAGES } from './config.mjs';
+import { SITE, PAGES, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -35,6 +35,13 @@ const abs = (out) => SITE.baseUrl + (out === 'index.html' ? '' : out.replace(/in
 function relLink(fromOut, toOut) {
   const fromDir = dirname(fromOut);
   return relative(fromDir === '.' ? '' : fromDir, toOut).split('\\').join('/');
+}
+
+/** Built output path of a page, looked up by language + stable key */
+function outOf(lang, key) {
+  const pg = PAGES.find((p) => p.lang === lang && p.key === key);
+  if (!pg) throw new Error(`missing page ${lang}:${key}`);
+  return pg.out;
 }
 
 const fill = (tpl, vars, where) => {
@@ -73,7 +80,7 @@ function structuredData(page) {
         '@type': 'SoftwareApplication',
         name: SITE.name,
         applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'macOS, Windows, Linux',
+        operatingSystem: 'Windows, macOS',
         description: page.desc,
         url: abs(page.out),
         // Intentionally no `offers`. Search engines read Offer as a live price;
@@ -104,8 +111,89 @@ const built = [];
 for (const page of PAGES) {
   const depth = page.out.split('/').length - 1;
   const p = '../'.repeat(depth);
+  const d = ui[page.lang];
+  // Every page link resolves against the page being built, so nested pages
+  // (docs/quickstart.html, zh/docs/verify.html) land in their own language tree.
+  const rel = (key, lang = page.lang) => relLink(page.out, outOf(lang, key));
+  const cur = (k) => (page.navKey === k ? ' aria-current="page"' : '');
+  // Download URL is configured once in config.mjs: a real URL becomes a link,
+  // null becomes an honest disabled button with a pending tag.
+  const dlButton = (href, label, liveHint, pendingHint, cls) =>
+    href
+      ? {
+          cta: `<a class="mk-btn ${cls}" href="${href}" target="_blank" rel="noopener">${label}<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>`,
+          hint: liveHint,
+        }
+      : {
+          cta: `<span class="mk-btn ${cls} is-pending" aria-disabled="true">${label}</span>`,
+          hint: pendingHint,
+        };
+  const win = dlButton(RELEASES.windows, d.dl_win_btn, d.dl_win_hint_live, d.dl_win_hint_pending, 'primary lg');
+  const mac = dlButton(RELEASES.macos, d.dl_mac_btn, d.dl_mac_hint_live, d.dl_mac_hint_pending, 'ghost lg');
+  const macCli = dlButton(RELEASES.macosCli, d.dl_cli_btn, d.dl_cli_hint_live, d.dl_cli_hint_pending, 'ghost lg');
+  const dlVars = {
+    winCta: win.cta,
+    winHint: win.hint,
+    macCta: mac.cta,
+    macHint: mac.hint,
+    macCliCta: macCli.cta,
+    macCliHint: macCli.hint,
+  };
+
+  // Docs shell: one sidebar per language, rendered for the current page so the
+  // current entry carries aria-current. Shared markup, never copied per page.
+  const docsNav = d.docs_nav || [];
+  const sideItems = docsNav
+    .map(([key, label]) => `<a href="${rel(key)}"${page.key === key ? ' aria-current="page"' : ''}>${label}</a>`)
+    .join('\n');
+  const docsSide = docsNav.length && page.key.startsWith('docs-')
+    ? `<aside class="mk-docside" aria-label="${d.docs_side_label}">
+<div class="mk-docside-title">${d.docs_side_title}</div>
+<nav class="mk-docside-nav">
+${sideItems}
+</nav>
+</aside>
+<details class="mk-docmenu">
+<summary>${d.docs_menu_label}</summary>
+<nav class="mk-docside-nav">
+${sideItems}
+</nav>
+</details>`
+    : '';
+  const docsPager = (() => {
+    if (!docsNav.length || !page.key.startsWith('docs-') || page.key === 'docs-index') return '';
+    const keys = docsNav.map(([k]) => k);
+    const i = keys.indexOf(page.key);
+    if (i < 0) return '';
+    const link = (j, dir) =>
+      `<a class="${dir}" href="${rel(keys[j])}"><span>${d[dir === 'prev' ? 'docs_prev' : 'docs_next']}</span><b>${docsNav[j][1]}</b></a>`;
+    const cells = [];
+    if (i > 0) cells.push(link(i - 1, 'prev'));
+    if (i < keys.length - 1) cells.push(link(i + 1, 'next'));
+    return cells.length ? `<nav class="mk-docpager" aria-label="${d.docs_side_label}">
+${cells.join('\n')}
+</nav>` : '';
+  })();
   const vars = {
-    ...ui[page.lang],
+    ...d,
+    ...dlVars,
+    winVersion: WINDOWS_RELEASE.version,
+    winArch: WINDOWS_RELEASE.arch,
+    winInstaller: WINDOWS_RELEASE.installer,
+    winFile: WINDOWS_RELEASE.file,
+    winOs: WINDOWS_RELEASE.os,
+    winSize: WINDOWS_RELEASE.size,
+    winSha: WINDOWS_RELEASE.sha256,
+    macVersion: MACOS_RELEASE.version,
+    macArch: MACOS_RELEASE.arch,
+    macFile: MACOS_RELEASE.dmgFile,
+    macSize: MACOS_RELEASE.dmgSize,
+    macSha: MACOS_RELEASE.dmgSha256,
+    macCliFile: MACOS_RELEASE.cliFile,
+    macCliSize: MACOS_RELEASE.cliSize,
+    macCliSha: MACOS_RELEASE.cliSha256,
+    docsSide,
+    docsPager,
     htmlLang: page.hreflang,
     hreflang: page.hreflang,
     title: page.title,
@@ -115,15 +203,26 @@ for (const page of PAGES) {
     // Language switch keeps the same page in the other language; use the
     // directory form for index pages so it matches the canonical URL.
     altUrl: (() => {
-      const rel = relLink(page.out, page.alt).replace(/index\.html$/, '');
-      return rel || './';
+      const r = relLink(page.out, page.alt).replace(/index\.html$/, '');
+      return r || './';
     })(),
     altLang: page.altLang,
     altUrlAbs: abs(page.alt),
     xDefault: abs('index.html'),
-    // Page-level links resolve against the current language directory.
-    // `p` is only for root-level shared assets, never for pages.
-    home: './',
+    // Every in-site link is relative to the page being built; never hard-coded.
+    home: rel('index'),
+    downloadUrl: rel('download'),
+    docsUrl: rel('docs-index'),
+    docsQuick: rel('docs-quickstart'),
+    docsConnect: rel('docs-connect'),
+    docsBaseline: rel('docs-baseline'),
+    docsVerify: rel('docs-verify'),
+    privacyUrl: rel('privacy'),
+    accessUrl: rel('access'),
+    curProduct: cur('product'),
+    curDownload: cur('download'),
+    curDocs: cur('docs'),
+    curPrivacy: cur('privacy'),
     p,
     sprite,
     repo: SITE.repo,
@@ -189,10 +288,11 @@ write(
 
 > ${SITE.tagline}
 
-${SITE.name} (Chinese display name: 稳改（Regression Guard）) answers two questions after a coding
-agent changes code: did the intended business outcome actually happen, and was business behavior
-that already worked unintentionally affected? It is local-first: no account, no telemetry, and a
-verification run makes no model calls.
+${SITE.name} (Chinese display name: 稳改（Regression Guard）) is a business change protection product for
+AI-driven development. After a coding agent changes code, it independently checks two things: whether
+the business outcome this change was meant to deliver was achieved, and whether business behavior that
+already worked was unintentionally affected. Every verdict maps to runtime evidence. It is local-first:
+no account, no telemetry, and a normal verification run makes no model calls and needs no model API key.
 
 ## The loop
 - Stage A, first-time business discovery (four steps): bounded exploration of an app the user is
@@ -206,49 +306,61 @@ verification run makes no model calls.
 ## Status, stated precisely
 - Available now: deterministic local checks; PASS / FAIL / UNKNOWN where UNKNOWN is never a pass;
   evidence and a single-file HTML report bound to a code version; a human approval gate; a Local
-  Workspace (React, loopback only) with workbench, projects, change verification, assets, runs,
-  evidence, diagnostics and feedback; CLI and MCP interfaces over the same application services.
-- Built, acceptance pending: the Windows installer (install / upgrade / rollback / uninstall in a
-  clean machine); WorkBuddy MCP handshake and candidate approval inside a real host session;
-  discovery quality on third-party products; diff → impact → automatic check selection beyond the
-  current slice; fully localized diagnostics detail.
+  Workspace (loopback only) with workbench, projects, change verification, assets, runs, evidence,
+  diagnostics and feedback; CLI and MCP interfaces over the same application services.
+- Windows 10 / 11 x64, version 0.3.1: a native Setup.exe installer (per-user install, no admin
+  rights) is built and is the primary platform. The public download address is not open yet; the
+  download page explains the current state without pointing at an invented address.
+- macOS: experimental (Apple Silicon), no public package available.
+- Coding agents: Claude Code has passed a real host end-to-end run; WorkBuddy is experimental; other
+  hosts are not verified yet.
 - Planned, no date: additional agent hosts, shared expectation libraries, hosted runners,
-  model-assisted drafting behind bring-your-own-key. None of these is shipped.
+  model-assisted drafting behind bring-your-own-key, evidence sharing for team review. None of these
+  is shipped.
 - BLOCKED is a run status (the gate refused to execute), not a fourth verdict.
 - Verdicts never pass through a model.
 
 ## What it is not
+- Not a code review agent and not a code static-analysis tool.
 - Not an AI test generator: a generated test alone does not protect key business behavior.
 - Not a Playwright prerequisite or a Playwright replacement: existing checks are reused where
   applicable, and browser automation is one execution layer underneath.
 - Not a "no regressions ever" guarantee: UNKNOWN exists precisely because evidence can be insufficient.
-- Not a system that supports every agent or every website. WorkBuddy is the only host with an
-  implemented integration path, and real-user acceptance is still pending.
+- Not another AI chat site to open separately: it is integrated into the coding agent you already use
+  through an MCP server and skills.
+- Not a system that supports every agent or every website. Only hosts that passed end-to-end
+  verification are listed as verified.
 - Not a web approval console: the shipped Local Workspace is read-only where approval is concerned,
   because candidate approval belongs to the host-agent session that started the exploration.
 
 ## Local data handling
 Runs, evidence, snapshots and reports are written to a local data directory the user chooses; the
-workspace and MCP server listen on loopback only with host and origin checks; there is no upload
-path in a verification run. Feedback written in the workspace stays local until the user explicitly
+workspace and MCP server accept local access only and check request origin; there is no upload path
+in a normal verification run. Feedback written in the workspace stays local until the user explicitly
 exports it, and the workspace shows a pre-send checklist instead of submitting anything.
 
 ## Pages
 - ${abs('index.html')} — product overview (English)
 - ${abs('zh/index.html')} — product overview (Chinese)
-- ${abs('access.html')} — early access request, capability state and what is still being accepted
-- ${abs('privacy.html')} — what this site collects (nothing automatically) and how the local product handles data
+- ${abs('download.html')} — download centre: Windows v0.3.1 and the experimental macOS preview build, install notes
+- ${abs('zh/download.html')} — 下载客户端（中文）
+- ${abs('docs.html')} — user guides index and FAQ (English)
+- ${abs('zh/docs.html')} — 使用文档（中文）
+- ${abs('privacy.html')} — security and privacy: local execution, data handling and capability limits
+- ${abs('zh/privacy.html')} — 安全与隐私（中文）
+- ${abs('access.html')} — early access request and what is still being accepted
 
 ## Commercial status
-No pricing plan is published and nothing on this site is purchasable. The pilot is a small,
-low-friction co-validation with real products. No customer logos, quotes, cases or pilot results
-are presented, and no accuracy, ROI or time-saving figure is quoted.
+No pricing plan is published and nothing on this site is purchasable. No customer logos, quotes,
+cases or pilot results are presented, and no accuracy, ROI or time-saving figure is quoted.
 
 ## Honesty rules used on this site
-- Workspace visuals are the accepted v7.0 interface design storyboard with sample data, shared by
-  both languages; they are never presented as runtime screenshots or customer runs.
+- Workspace visuals are the accepted v7.0 interface design storyboard with sample data; each
+  language shows the interface in its own language. They are never presented as runtime screenshots
+  or customer runs.
 - The storyboard and walkthrough outputs are labeled illustrative, never as customer runs.
 - A finished run is never described as a pass; a refused run is never described as a failure.
+- No absolute security promise is made: no "data never leaves the device under any circumstances".
 
 ## Source
 - ${SITE.repo}
