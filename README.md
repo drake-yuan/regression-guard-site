@@ -1,8 +1,10 @@
 # Regression Guard — Official Site
 
-Regression Guard reuses human-approved behavioral checks against a specific code version,
-executes them deterministically and returns **PASS / FAIL / UNKNOWN** with evidence a
-reviewer can act on. UNKNOWN is never reported as a pass.
+Regression Guard is a business change protection product for AI-driven development. After a
+coding agent changes code, it independently checks whether the intended business outcome was
+achieved and whether business behavior that already worked was unintentionally affected. Every
+verdict maps to runtime evidence: **PASS / FAIL / UNKNOWN**, where UNKNOWN is never reported
+as a pass.
 
 **Live site: <https://drake-yuan.github.io/regression-guard-site/>**
 
@@ -47,7 +49,7 @@ design package so the site, the tab icon and the Local Workspace share one logo.
 ## Local development
 
 ```bash
-npm run build          # src/ + tools/config.mjs -> 7 pages + sitemap/robots/llms.txt
+npm run build          # src/ + tools/config.mjs -> 19 pages + sitemap/robots/llms.txt
 npm run serve          # http://127.0.0.1:8787, zero-dependency static server
 npm run qa             # static release gate + browser QA (serve must be running)
 ```
@@ -73,35 +75,55 @@ stale. `BASE=` overrides the origin, so the same script can check a local previe
 | Path | Purpose |
 | --- | --- |
 | `src/layout.html` | Shared shell: head, sticky nav, footer, icon-sprite mount point |
-| `src/pages/*.html` | Page bodies (EN + ZH for `index` / `access` / `privacy`, plus `404`) |
-| `src/ui.json` | Nav, footer and skip-link strings in both languages |
+| `src/pages/*.html` | Page bodies (EN + ZH for `index` / `download` / `docs-*` / `access` / `privacy`, plus `404`) |
+| `src/ui.json` | Nav (product / download / docs / privacy + language), footer, download CTA and skip-link strings in both languages |
 | `src/sprite.svg` | 25 stroked icon symbols, referenced as `<use href="#mi-*">` |
-| `tools/config.mjs` | Single config source: domain, repository URLs, page inventory, hreflang, JSON-LD types |
+| `tools/config.mjs` | Single config source: domain, repository URLs, `RELEASES` download URLs (null until a public address exists), Windows/macOS release facts, page inventory, hreflang, JSON-LD types |
 | `tools/build.mjs` | Build script, dependency-free |
 | `tools/checks.mjs` | Static release gate: links, anchors, assets, canonical/hreflang, JSON-LD, sitemap, claim guard |
-| `tools/shots.mjs` | Browser QA: 7 pages x 5 widths plus keyboard/ARIA interaction assertions |
+| `tools/shots.mjs` | Browser QA: 19 pages x 7 widths (desktop, tablet, mobile) plus keyboard/ARIA interaction and route assertions |
 | `tools/a11y.mjs` | Optional axe-core WCAG audit; skipped when the optional package is absent |
 | `tools/live.mjs` | Post-deploy verification against the live Pages origin |
 | `tools/serve.mjs` | Local preview server |
 | `tools/snap.mjs` | Section screenshots for visual inspection |
 | `tools/assets.mjs` | Generates `og.png` and the touch icon |
 | `assets/css/site.css` | Single source of truth for styles (dark brand surface + light product surface) |
-| `assets/js/site.js` | Dependency-free: sticky nav, mobile menu, tabs, FAQ, active-section highlight |
+| `assets/js/site.js` | Dependency-free: sticky nav, mobile menu, tabs, FAQ, active-section highlight, sidebar TOC highlight, copy buttons |
 | `assets/img/` | Workspace design storyboards, social image, brand mark pair — brand assets, not MIT |
-| `index.html` `zh/` `access.html` `privacy.html` `404.html` | **Generated** — do not edit |
+| `index.html` `zh/` `download.html` `docs.html` `docs/` `privacy.html` `access.html` `404.html` | **Generated** — do not edit |
 
 `src/` and `tools/` are excluded in `robots.txt`, but remain directly fetchable. This is a public
 repository; nothing here is secret.
 
 ## Adding a page
 
-1. Add an entry to `PAGES` in `tools/config.mjs` (`src` / `out` / `lang` / `title` / `desc` / `jsonld`).
-2. Create `src/pages/<name>.<lang>.html`. `{{p}}` is the relative prefix back to the site root;
-   `{{home}}` points at the homepage.
-3. Run `npm run build`. Sitemap, hreflang, JSON-LD and nav highlighting follow automatically.
+1. Add an entry to `PAGES` in `tools/config.mjs` (`key` / `src` / `out` / `lang` / `title` / `desc` / `jsonld`, plus `navKey` when it is a top-level nav page).
+2. Create `src/pages/<name>.<lang>.html`. Links are never hard-coded: the build computes
+   `{{p}}`, `{{home}}`, `{{downloadUrl}}`, `{{docsUrl}}`, `{{docsQuick}}`, `{{docsConnect}}`,
+   `{{docsBaseline}}`, `{{docsVerify}}`, `{{privacyUrl}}` and `{{accessUrl}}` relative to the
+   page being built, so nested pages stay in their own language tree.
+3. Run `npm run build`. Sitemap, hreflang, JSON-LD and the `aria-current="page"` nav state follow automatically.
 
 An unresolved `{{key}}` in a template throws during the build — a missing placeholder cannot
 reach production silently.
+
+## Download URL
+
+`RELEASES.windows` and `RELEASES.macos` in `tools/config.mjs` are the only places package URLs are
+written. While a value is `null`, that card renders a disabled, clearly-marked "opening soon"
+button (no invented link, no empty href). Put a real URL there and rebuild: the button becomes a
+real download link and `tools/checks.mjs` flips its assertion to require that URL. Both the Windows
+build and the Experimental Apple Silicon macOS build currently use the pending state; the macOS
+card carries the same download button, marked Experimental.
+
+## Docs & privacy layout
+
+Docs pages and the security page share a two-pane shell (`.mk-docshell`): a sticky directory on the
+left (`212px`) and the article on the right. The shell uses the same 1200px wrap and 24px gutter as the
+homepage, and starts at the same visual offset as jumping to a homepage anchor (`#capability`), so the
+left edge and the top of the page line up with the product sections. Below 900px the sidebar collapses
+into a native `<details>` menu above the article; the 7-width browser QA includes tablet widths
+(`1024` / `768`) to keep that true.
 
 ## Conventions
 
@@ -118,19 +140,21 @@ inside `tools/config.mjs` and `assets/js/site.js`; `tools/checks.mjs` enforces t
   or planned work as something an early-access user will receive.
 - **No unmeasured numbers.** No setup times, success rates or per-run model costs without
   measured data. `tools/checks.mjs` blacklists the specific over-promises already removed.
-- **All demo data is labeled illustrative.** The hero report and the three demo tabs are
+- **All demo data is labeled illustrative.** The home page storyboard and the three demo tabs are
   constructed examples, not records of a real run.
 - **No customer logo wall.** There are no customers who can be named, so none are shown.
-- **Pricing is a draft.** `$0 / $19 / $59` are indicative post-beta tiers. No plan is purchasable,
-  no payment happens on this site, and every entitlement is proposed scope.
+- **No pricing is published.** No plan is purchasable, no payment happens on this site, and no
+  price tier is shown.
 - **JSON-LD carries no `Offer` until billing exists.** Search engines read `Offer` as a live
   price; the static gate fails the build if one reappears.
 - **With BYOK, verdicts never pass through a model.** A self-supplied key may eventually help
   propose expectations; execution and verdict computation are deterministic, and the current
   engine makes zero model calls.
 - **Early access uses no signup form.** Requests are public GitHub issues, so the applicant keeps
-  a searchable thread. The page states explicitly that source code, repo tokens, model API keys,
+  a searchable thread. The access page states explicitly that source code, repo tokens, model API keys,
   production credentials and customer data are never requested.
+- **Security copy states boundaries, not absolutes.** No "data never leaves the device under any
+  circumstances"; the security page lists what the current version does and what it does not include.
 - **The site collects nothing automatically.** No analytics, no cookies, no font CDN — verifiable
   request by request in the browser network panel. Hosting logs belong to GitHub.
 
@@ -146,8 +170,8 @@ npm run a11y           # optional, needs npm i -D @axe-core/playwright
 
 | Layer | Assertions |
 | --- | --- |
-| `checks.mjs` | Every internal link and anchor resolves; every `src` / SVG symbol exists; canonical uses the directory form; self + reciprocal + x-default hreflang; JSON-LD parses, has the right type and **no `Offer`**; sitemap hreflang and directory-form URLs; no sub-12px font sizes; English code comments; banned capability/cost claims cannot return |
-| `shots.mjs` | 7 pages x 5 widths (1440 / 1080 / 820 / 390 / 320): status 200, zero horizontal overflow, rendered min font >= 12px, zero broken images, zero console errors, zero external requests, zero failed requests; skip link is the first Tab stop; demo tabs enforce a single `aria-selected`, `aria-labelledby`, roving tabindex and Arrow/Home/End keys; FAQ accordion keeps one item open; mobile menu `aria-expanded`, Escape and outside click |
+| `checks.mjs` | Every internal link and anchor resolves; every `src` / SVG symbol exists; canonical uses the directory form; self + reciprocal + x-default hreflang; JSON-LD parses, has the right type and **no `Offer`**; sitemap hreflang and directory-form URLs; no sub-12px font sizes; English code comments; banned capability/cost claims, internal release-management wording and absolute security promises cannot return; hero copy + buttons, unified nav (4 items + language switch, `aria-current="page"`), footer without the source-repo link, download facts (`v0.3.1` / `Setup.exe` / macOS `Experimental` / pending state), all seven security sections and the docs back-link guard |
+| `shots.mjs` | 19 pages x 7 widths (1440 / 1080 / 1024 / 820 / 768 / 390 / 320): status 200, zero horizontal overflow, rendered min font >= 12px, zero broken images, zero console errors, zero external requests, zero failed requests; skip link is the first Tab stop; demo tabs enforce a single `aria-selected`, `aria-labelledby`, roving tabindex and Arrow/Home/End keys; FAQ accordion keeps one item open; mobile menu `aria-expanded`, Escape and outside click; nav/download/privacy routing stays in the current language; hero buttons resolve; download cards, docs shell (left directory + right content, column/top alignment with a homepage anchor) verified |
 | `a11y.mjs` | Optional axe-core WCAG 2.0/2.1 A+AA scan. Not a required dependency, so the zero-dependency build is preserved; structural a11y is always covered by `shots.mjs` |
 
 Browser checks wait on real conditions (font readiness and CSS animation completion) instead of a
@@ -161,7 +185,7 @@ Screenshots land in `shots/` (gitignored).
 
 **Brand assets are not MIT** and may not be reused to market another product without permission:
 the product name and wordmark, `assets/img/workspace-*.png` (Local Workspace design storyboards), `assets/img/og.png`,
-`assets/img/apple-touch-icon.png`, `assets/img/favicon.svg`, and all site/product copy in
+`assets/img/apple-touch-icon.png`, `assets/img/favicon.ico`, and all site/product copy in
 `src/pages/*.html`, `src/ui.json` and the generated pages.
 
 This is a public GitHub Pages site, so those assets can still be viewed and downloaded. The

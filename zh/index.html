@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>稳改（Regression Guard）— Agent 改完，功能做对了吗？改坏了什么？</title>
-<meta name="description" content="稳改（Regression Guard）在代码变更后验证目标业务结果是否达成，并检查原有业务行为是否被非预期影响。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及真实的本地工作区。Windows 安装包与 Host 集成仍在验收中。">
+<title>稳改（Regression Guard）— Agent 改了代码，业务真的按预期工作了吗？</title>
+<meta name="description" content="稳改（Regression Guard）在代码变更后独立检查两件事：这次改动要实现的业务结果是否达成，原本正常工作的业务行为有没有受到非预期影响；每个结论都对应实际运行证据。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及本地工作区。">
 <meta name="theme-color" content="#070C16">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://drake-yuan.github.io/regression-guard-site/zh/">
@@ -13,16 +13,16 @@
 <link rel="alternate" hreflang="x-default" href="https://drake-yuan.github.io/regression-guard-site/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Regression Guard">
-<meta property="og:title" content="稳改（Regression Guard）— Agent 改完，功能做对了吗？改坏了什么？">
-<meta property="og:description" content="稳改（Regression Guard）在代码变更后验证目标业务结果是否达成，并检查原有业务行为是否被非预期影响。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及真实的本地工作区。Windows 安装包与 Host 集成仍在验收中。">
+<meta property="og:title" content="稳改（Regression Guard）— Agent 改了代码，业务真的按预期工作了吗？">
+<meta property="og:description" content="稳改（Regression Guard）在代码变更后独立检查两件事：这次改动要实现的业务结果是否达成，原本正常工作的业务行为有没有受到非预期影响；每个结论都对应实际运行证据。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及本地工作区。">
 <meta property="og:url" content="https://drake-yuan.github.io/regression-guard-site/zh/">
 <meta property="og:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Regression Guard — a verification layer for AI-driven development">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="稳改（Regression Guard）— Agent 改完，功能做对了吗？改坏了什么？">
-<meta name="twitter:description" content="稳改（Regression Guard）在代码变更后验证目标业务结果是否达成，并检查原有业务行为是否被非预期影响。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及真实的本地工作区。Windows 安装包与 Host 集成仍在验收中。">
+<meta name="twitter:title" content="稳改（Regression Guard）— Agent 改了代码，业务真的按预期工作了吗？">
+<meta name="twitter:description" content="稳改（Regression Guard）在代码变更后独立检查两件事：这次改动要实现的业务结果是否达成，原本正常工作的业务行为有没有受到非预期影响；每个结论都对应实际运行证据。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及本地工作区。">
 <meta name="twitter:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
 
 <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
@@ -59,8 +59,8 @@
       "@type": "SoftwareApplication",
       "name": "Regression Guard",
       "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "macOS, Windows, Linux",
-      "description": "稳改（Regression Guard）在代码变更后验证目标业务结果是否达成，并检查原有业务行为是否被非预期影响。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及真实的本地工作区。Windows 安装包与 Host 集成仍在验收中。",
+      "operatingSystem": "Windows, macOS",
+      "description": "稳改（Regression Guard）在代码变更后独立检查两件事：这次改动要实现的业务结果是否达成，原本正常工作的业务行为有没有受到非预期影响；每个结论都对应实际运行证据。本地优先：确定性检查、绑定代码版本的证据、PASS / FAIL / UNKNOWN（UNKNOWN 永不当作通过），以及本地工作区。",
       "url": "https://drake-yuan.github.io/regression-guard-site/zh/"
     }
   ]
@@ -98,15 +98,13 @@
 </svg>
 <header class="mk-nav" id="siteNav">
 <div class="mk-wrap mk-nav-in">
-<a class="mk-brand" href="./"><img class="logo" src="../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>稳改（Regression Guard）</span></a>
+<a class="mk-brand" href="index.html" aria-label="稳改首页"><img class="logo" src="../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>稳改（Regression Guard）</span></a>
 <nav class="mk-links" id="navLinks" aria-label="主导航">
-<a href="./#capability">核心能力</a><a href="./#verify">验证步骤</a><a href="./#workspace">本地工作区</a><a href="./#assets">检查资产</a><a href="./#security">信任与安全</a><a href="./#stage">产品阶段</a>
-<a class="mk-menu-cta" href="access.html">申请内测<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
+<a href="index.html#capability" aria-current="page">产品</a><a href="download.html">下载</a><a href="docs.html">使用文档</a><a href="privacy.html">安全与隐私</a>
 <a class="mk-menu-lang" href="../" hreflang="en" lang="en"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>EN</a>
 </nav>
 <div class="mk-nav-act">
-<a class="mk-btn ghost" href="../" hreflang="en" lang="en">EN</a>
-<a class="mk-btn primary" href="access.html">申请内测<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
+<a class="mk-btn ghost" href="../" hreflang="en" lang="en"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>EN</a>
 <button class="mk-menu" id="menuToggle" type="button" aria-label="展开菜单" data-label-open="展开菜单" data-label-close="收起菜单" aria-expanded="false" aria-controls="navLinks"><svg class="icon" aria-hidden="true"><use href="#mi-menu"/></svg></button>
 </div>
 </div>
@@ -115,14 +113,14 @@
 <main id="main">
 <!-- HERO -->
 <section class="mk-hero" id="top"><div class="mk-wrap">
-<span class="mk-eyebrow">稳改 · 本地优先的验证层</span>
-<h1 class="mk-h1">Agent 改了代码。<br><span class="mk-grad">功能真的做对了吗？顺手改坏了什么？</span></h1>
-<p class="mk-hero-sub">稳改（Regression Guard）在代码变更后验证两件事：这次改动宣称要实现的业务结果是否真的达成；原本正常工作的业务行为有没有被非预期影响。结论只有 PASS、FAIL 或 UNKNOWN，并且绑定到具体代码版本的证据。</p>
+<span class="mk-eyebrow">稳改 · 面向 AI 开发的业务变更保护</span>
+<h1 class="mk-h1">Agent 改了代码。<br><span class="mk-grad">业务真的按预期工作了吗？</span></h1>
+<p class="mk-hero-sub">稳改（Regression Guard）在代码变更后，独立检查两件事：这次改动要实现的业务结果是否达成；原本正常工作的业务行为有没有受到非预期影响。每个结论都对应实际运行证据。</p>
 <div class="mk-cta">
 <a class="mk-btn primary lg" href="#capability">了解产品<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
-<a class="mk-btn ghost lg" href="#pilots">申请内测</a>
+<a class="mk-btn ghost lg" href="download.html">获取体验版</a>
 </div>
-<p class="mk-note"><span>本地优先 · 无需账号 · 只监听回环</span><span>工程已交付，真实用户验收进行中</span></p>
+<p class="mk-note"><span>本地优先 · 无需账号</span><span>常规验证不调用模型</span></p>
 
 <div class="mk-visual">
 <div class="mk-window">
@@ -491,13 +489,13 @@
 <footer class="mk-foot"><div class="mk-wrap">
 <div class="mk-foot-in">
 <div class="mk-foot-brand">
-<a class="mk-brand" href="./"><img class="logo" src="../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>稳改（Regression Guard）</span></a>
+<a class="mk-brand" href="index.html"><img class="logo" src="../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>稳改（Regression Guard）</span></a>
 <p>稳改（Regression Guard）— 验证这次改动，守住原本正确。本地优先，判定 PASS / FAIL / UNKNOWN 皆有证据。</p>
 </div>
 <div class="mk-fcols">
-<div><h4>产品</h4><a href="./#capability">三项核心能力</a><a href="./#verify">变更验证五步</a><a href="./#workspace">本地工作区</a><a href="./#assets">检查资产</a><a href="./#verdict">三态判定</a></div>
-<div><h4>资源</h4><a href="./#faq">常见问题</a><a href="./#security">信任原则</a><a href="./#stage">产品阶段</a><a href="./#pilots">申请内测</a><a href="https://github.com/drake-yuan/regression-guard-site" target="_blank" rel="noopener">GitHub 源码</a></div>
-<div><h4>法务</h4><a href="privacy.html">隐私说明</a><a href="https://github.com/drake-yuan/regression-guard-site/issues/new?template=early-access.yml" target="_blank" rel="noopener">申请内测</a><a href="https://github.com/drake-yuan/regression-guard-site/issues" target="_blank" rel="noopener">报告问题</a></div>
+<div><h4>产品</h4><a href="index.html#capability">三项核心能力</a><a href="index.html#verify">变更验证五步</a><a href="index.html#workspace">本地工作区</a><a href="index.html#assets">检查资产</a><a href="index.html#verdict">三态判定</a></div>
+<div><h4>资源</h4><a href="download.html">下载</a><a href="docs.html">使用文档</a><a href="index.html#faq">常见问题</a><a href="index.html#stage">产品阶段</a><a href="index.html#pilots">早期试点</a></div>
+<div><h4>法务</h4><a href="privacy.html">安全与隐私</a><a href="https://github.com/drake-yuan/regression-guard-site/issues/new?template=early-access.yml" target="_blank" rel="noopener">申请内测</a><a href="https://github.com/drake-yuan/regression-guard-site/issues" target="_blank" rel="noopener">报告问题</a></div>
 </div>
 </div>
 <div class="mk-foot-bottom"><span>© 2026 稳改（Regression Guard）</span><a href="../" hreflang="en" lang="en">EN</a></div>

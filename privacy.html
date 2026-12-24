@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Privacy — Regression Guard</title>
-<meta name="description" content="What this website collects (nothing automatically), what an early access request contains, how the local product handles your data (loopback only, no telemetry, no upload path), and what stays on your machine.">
+<title>Security & privacy — Regression Guard</title>
+<meta name="description" content="How Regression Guard handles your local data: local execution, fitting into an existing coding-agent workflow, no model calls in a normal run, verification data stored in a local directory you choose, no default upload, and the limits of the current version.">
 <meta name="theme-color" content="#070C16">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://drake-yuan.github.io/regression-guard-site/privacy.html">
@@ -13,16 +13,16 @@
 <link rel="alternate" hreflang="x-default" href="https://drake-yuan.github.io/regression-guard-site/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Regression Guard">
-<meta property="og:title" content="Privacy — Regression Guard">
-<meta property="og:description" content="What this website collects (nothing automatically), what an early access request contains, how the local product handles your data (loopback only, no telemetry, no upload path), and what stays on your machine.">
+<meta property="og:title" content="Security & privacy — Regression Guard">
+<meta property="og:description" content="How Regression Guard handles your local data: local execution, fitting into an existing coding-agent workflow, no model calls in a normal run, verification data stored in a local directory you choose, no default upload, and the limits of the current version.">
 <meta property="og:url" content="https://drake-yuan.github.io/regression-guard-site/privacy.html">
 <meta property="og:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Regression Guard — a verification layer for AI-driven development">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Privacy — Regression Guard">
-<meta name="twitter:description" content="What this website collects (nothing automatically), what an early access request contains, how the local product handles your data (loopback only, no telemetry, no upload path), and what stays on your machine.">
+<meta name="twitter:title" content="Security & privacy — Regression Guard">
+<meta name="twitter:description" content="How Regression Guard handles your local data: local execution, fitting into an existing coding-agent workflow, no model calls in a normal run, verification data stored in a local directory you choose, no default upload, and the limits of the current version.">
 <meta name="twitter:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
 
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
@@ -59,8 +59,8 @@
       "@type": "WebPage",
       "@id": "https://drake-yuan.github.io/regression-guard-site/privacy.html#page",
       "url": "https://drake-yuan.github.io/regression-guard-site/privacy.html",
-      "name": "Privacy — Regression Guard",
-      "description": "What this website collects (nothing automatically), what an early access request contains, how the local product handles your data (loopback only, no telemetry, no upload path), and what stays on your machine.",
+      "name": "Security & privacy — Regression Guard",
+      "description": "How Regression Guard handles your local data: local execution, fitting into an existing coding-agent workflow, no model calls in a normal run, verification data stored in a local directory you choose, no default upload, and the limits of the current version.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://drake-yuan.github.io/regression-guard-site/#site"
@@ -101,89 +101,123 @@
 </svg>
 <header class="mk-nav" id="siteNav">
 <div class="mk-wrap mk-nav-in">
-<a class="mk-brand" href="./"><img class="logo" src="assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>Regression Guard</span></a>
+<a class="mk-brand" href="index.html" aria-label="Regression Guard home"><img class="logo" src="assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>Regression Guard</span></a>
 <nav class="mk-links" id="navLinks" aria-label="Primary">
-<a href="./#capability">Capabilities</a><a href="./#verify">Verification steps</a><a href="./#workspace">Local Workspace</a><a href="./#assets">Check assets</a><a href="./#security">Trust & security</a><a href="./#stage">Product stage</a>
-<a class="mk-menu-cta" href="access.html">Request early access<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
+<a href="index.html#capability">Product</a><a href="download.html">Download</a><a href="docs.html">Docs</a><a href="privacy.html" aria-current="page">Security & privacy</a>
 <a class="mk-menu-lang" href="zh/privacy.html" hreflang="zh-CN" lang="zh-CN"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>中文</a>
 </nav>
 <div class="mk-nav-act">
-<a class="mk-btn ghost" href="zh/privacy.html" hreflang="zh-CN" lang="zh-CN">中文</a>
-<a class="mk-btn primary" href="access.html">Request early access<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
+<a class="mk-btn ghost" href="zh/privacy.html" hreflang="zh-CN" lang="zh-CN"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>中文</a>
 <button class="mk-menu" id="menuToggle" type="button" aria-label="Open menu" data-label-open="Open menu" data-label-close="Close menu" aria-expanded="false" aria-controls="navLinks"><svg class="icon" aria-hidden="true"><use href="#mi-menu"/></svg></button>
 </div>
 </div>
 </header>
 
 <main id="main">
-<div class="mk-wrap"><article class="mk-doc">
-<h1>Privacy</h1>
-<p class="mk-doc-meta">LAST UPDATED · 15 DECEMBER 2026 · THIS WEBSITE AND THE LOCAL PRODUCT</p>
+<div class="mk-wrap mk-docshell">
+<aside class="mk-docside" aria-label="On this page">
+<div class="mk-docside-title">On this page</div>
+<nav class="mk-docside-nav">
+<a href="#local">Runs locally</a>
+<a href="#workflow">Fits your workflow</a>
+<a href="#no-model">No model calls</a>
+<a href="#local-data">Local data storage</a>
+<a href="#no-upload">No default upload</a>
+<a href="#access">Access protection</a>
+<a href="#limits">Current limits</a>
+<a href="#site">About this website</a>
+<a href="#scope">Scope of this page</a>
+</nav>
+</aside>
+<details class="mk-docmenu">
+<summary>On this page</summary>
+<nav class="mk-docside-nav">
+<a href="#local">Runs locally</a>
+<a href="#workflow">Fits your workflow</a>
+<a href="#no-model">No model calls</a>
+<a href="#local-data">Local data storage</a>
+<a href="#no-upload">No default upload</a>
+<a href="#access">Access protection</a>
+<a href="#limits">Current limits</a>
+<a href="#site">About this website</a>
+<a href="#scope">Scope of this page</a>
+</nav>
+</details>
+<article class="mk-doc">
+<span class="mk-eyebrow">Security &amp; privacy</span>
+<h1>Your code and verification evidence stay local.</h1>
+<p class="mk-doc-lede">Regression Guard is built on local execution and local data storage. A normal verification run does not depend on a model call and needs no model API key.</p>
 
-<p>This page describes what happens when you visit <strong>this website</strong>. It is deliberately short, because the site does very little: it is a static set of HTML, CSS and JavaScript files with no backend, no accounts and no analytics.</p>
+<h2 id="local">Runs locally, data stays under your control</h2>
+<p>Regression Guard runs on your machine. The verification engine, the MCP server and the Local Workspace are separate processes that share the local data directory.</p>
+<p>You do not need to upload source code, verification records or business data to a cloud platform to complete a normal verification.</p>
 
-<div class="mk-doc-note"><strong>In one sentence:</strong> this site does not collect anything automatically. The only information that leaves your browser is what you choose to type into a public GitHub issue when you request an early pilot.</div>
+<h2 id="workflow">Fits into your existing workflow, not another AI website</h2>
+<p>Regression Guard connects to the coding agent you already use through an MCP server, skills and other integrations.</p>
+<p>You keep making code changes in the tools you know. After a change, Regression Guard independently verifies the business behavior: whether the intended outcome was achieved, and whether business behavior that already worked was unintentionally affected.</p>
+<p>It is not another AI chat site you have to open separately.</p>
 
-<h2>What this site does not do</h2>
+<h2 id="no-model">No model calls in a normal verification run</h2>
+<p>A normal verification run today makes no large-model calls, so there is no model API key to configure and no prompts or source code are sent to a model provider while a run executes.</p>
+<p>Model-assisted drafting is an optional capability planned for the future; it is not part of the current verification path.</p>
+
+<h2 id="local-data">Verification data is stored in a local directory you choose</h2>
 <ul>
-<li>No cookies, no local storage, no fingerprinting.</li>
-<li>No analytics, no session recording, no advertising pixels.</li>
-<li>No third-party fonts, icon CDNs or script tags. Open the network panel and you will only see requests to this domain.</li>
-<li>No sign-up form: there is no field on this site that sends your email address to a server we control.</li>
+<li>Run records are stored locally.</li>
+<li>Verification evidence is stored locally.</li>
+<li>Snapshots are stored locally.</li>
+<li>Reports are stored locally.</li>
+<li>Reports are single-file HTML documents that open offline.</li>
 </ul>
 
-<h2>Hosting logs</h2>
-<p>The site is served by GitHub Pages. Like any web host, GitHub processes standard request data (IP address, user agent, requested path) to deliver the page and to protect the service. That processing is governed by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>, not by us, and we do not receive those logs.</p>
-
-<h2>Early pilot requests</h2>
-<p>Requesting an early pilot opens a <strong>public issue</strong> in the project's GitHub repository. That means:</p>
+<h2 id="no-upload">No default data upload</h2>
 <ul>
-<li>Your GitHub username and everything you write are visible to anyone, and are indexed by search engines.</li>
-<li>GitHub stores it under its own terms; deleting your account or the issue removes it from public view.</li>
-<li>We ask only for project type, coding agent and the behavior you want protected. Please do not paste source code, credentials, customer data or anything you would not publish.</li>
+<li>No account system.</li>
+<li>No telemetry.</li>
+<li>No usage reporting.</li>
+<li>No automatic upload.</li>
+<li>Workspace feedback stays local unless you explicitly export it or submit it yourself.</li>
+</ul>
+<p>A pre-send checklist is shown before copying or exporting. The workspace never submits feedback on your behalf.</p>
+<p>This is not an absolute guarantee: the list above describes the default behavior of the current version. Anything you copy, export or submit yourself goes where you choose to send it.</p>
+
+<h2 id="access">Access protection for local services</h2>
+<p>The workspace and the MCP server accept local access only and check where a request comes from, reducing the risk that another device or web page reaches the local service without authorization.</p>
+<details class="mk-details">
+<summary>Technical details</summary>
+<p>The Local Workspace and the MCP server bind to the loopback address only and are not exposed to the network; incoming requests are checked so that Host and Origin come from the local machine. The Local Workspace is also bound to a local session token. Approval is read-only in the workspace: candidate approval stays in the coding-agent session that started the exploration, and the workspace exposes no route through which an approval could be forged.</p>
+</details>
+
+<h2 id="limits">What the current version does not include</h2>
+<ul>
+<li>Team-hosted capabilities are not part of the current version.</li>
+<li>If cloud or team collaboration is offered later, it will be opt-in per project, never enabled by default.</li>
+<li>Model-assisted drafting is an optional capability planned for the future.</li>
+<li>If model-assisted drafting is enabled later, you choose the model provider yourself and its terms apply.</li>
+<li>If evidence sharing for colleague review is offered later, it will also be enabled explicitly per project.</li>
 </ul>
 
-<h2>What this site does not claim about the product</h2>
-<p>This site is a static page and cannot describe your machine. The paragraphs below describe the local product as implemented in its public repository; they are not a guarantee that every deployment, host or future release behaves identically.</p>
+<h2 id="site">About this website</h2>
+<p>The sections above describe the local product. This website itself is static: no accounts, no cookies, no analytics scripts, no advertising pixels and no third-party font or icon CDNs.</p>
+<p>The site is hosted on GitHub Pages. Like any web host, GitHub processes standard request logs under its own privacy statement; those logs are outside our control and we do not receive them.</p>
+<p>If you request early access or report a problem through a public GitHub issue, what you write there is public and indexed by search engines — never paste source code, tokens, API keys or customer data.</p>
 
-<h2>The local product: what stays on your machine</h2>
-<p>Regression Guard runs on your machine. The verification engine, the MCP server and the Local Workspace are separate processes that read the same local data directory; the workspace and the MCP server listen on loopback only, with host and origin checks. As implemented:</p>
-<ul>
-<li>A verification run makes no model calls, so there is no key to configure and no prompt or source file leaves the machine as part of a run.</li>
-<li>Runs, evidence, snapshots and reports are written to a local data directory you choose. Reports are single HTML files you can open offline.</li>
-<li>There is no account, no telemetry, no usage reporting and no automatic upload. Nothing is sent anywhere unless you export or copy it yourself.</li>
-<li>Feedback you write in the workspace stays local until you explicitly export it or post it yourself; the workspace shows a pre-send checklist and will not submit for you.</li>
-</ul>
-
-<h2>What is not yet guaranteed</h2>
-<p>Do not read the list above as "no data can ever leave a machine". Future team or hosted features do not exist yet, and if one ships it will be opt-in per project and described here first. Model-assisted drafting (planned, bring-your-own-key) would send prompts to a provider you choose, under that provider's terms — it is not part of the current run path.</p>
-
-<h2>Model keys and source code</h2>
-<p>This website never asks for an API key or source code. The current engine makes zero model calls, so there is no key to hand over; if a bring-your-own-key option is added later, it stays on your machine. If a future version offers to upload evidence so a teammate can review it, that will be an explicit, per-project opt-in — not a default.</p>
-
-<h2>Children, tracking, profiling</h2>
-<p>This is a developer tool. It is not directed at children, and there is nothing here to profile: no account, no behavioural data, no third-party tags.</p>
-
-<h2>Questions or removal</h2>
-<p>Open an issue in the <a href="https://github.com/drake-yuan/regression-guard-site" target="_blank" rel="noopener">repository</a> — the same place the early pilot requests live. If you have already posted something you want removed, say so in that thread and it will be deleted.</p>
-
-<h2>Changes to this note</h2>
-<p>If the site later adds a real account system, analytics or a hosted backend, this page will be updated <em>before</em> that change ships, and the date at the top will change with it.</p>
-
-<div class="mk-doc-note">This note describes current behaviour, not a legal contract. It is written to be checkable: every claim above can be verified with the browser's network panel and the public repository.</div>
-</article></div>
+<h2 id="scope">Scope of this page</h2>
+<p>This page describes the actual behavior of the current version. It is not a legal contract and makes no absolute security guarantee. If accounts, cloud services or new data flows are added later, this page will be updated before the feature goes live.</p>
+</article>
+</div>
 </main>
 
 <footer class="mk-foot"><div class="mk-wrap">
 <div class="mk-foot-in">
 <div class="mk-foot-brand">
-<a class="mk-brand" href="./"><img class="logo" src="assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>Regression Guard</span></a>
+<a class="mk-brand" href="index.html"><img class="logo" src="assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>Regression Guard</span></a>
 <p>Regression Guard — verify what changed, protect what must not. Local-first, evidence-backed PASS / FAIL / UNKNOWN.</p>
 </div>
 <div class="mk-fcols">
-<div><h4>Product</h4><a href="./#capability">Three capabilities</a><a href="./#verify">Change verification</a><a href="./#workspace">Local Workspace</a><a href="./#assets">Check assets</a><a href="./#verdict">Verdicts</a></div>
-<div><h4>Resources</h4><a href="./#faq">FAQ</a><a href="./#security">Trust principles</a><a href="./#stage">Product stage</a><a href="./#pilots">Early access</a><a href="https://github.com/drake-yuan/regression-guard-site" target="_blank" rel="noopener">Source on GitHub</a></div>
-<div><h4>Legal</h4><a href="privacy.html">Privacy</a><a href="https://github.com/drake-yuan/regression-guard-site/issues/new?template=early-access.yml" target="_blank" rel="noopener">Request early access</a><a href="https://github.com/drake-yuan/regression-guard-site/issues" target="_blank" rel="noopener">Report an issue</a></div>
+<div><h4>Product</h4><a href="index.html#capability">Three capabilities</a><a href="index.html#verify">Change verification</a><a href="index.html#workspace">Local Workspace</a><a href="index.html#assets">Check assets</a><a href="index.html#verdict">Verdicts</a></div>
+<div><h4>Resources</h4><a href="download.html">Download</a><a href="docs.html">Docs</a><a href="index.html#faq">FAQ</a><a href="index.html#stage">Product stage</a><a href="index.html#pilots">Early pilot</a></div>
+<div><h4>Legal</h4><a href="privacy.html">Security & privacy</a><a href="https://github.com/drake-yuan/regression-guard-site/issues/new?template=early-access.yml" target="_blank" rel="noopener">Request early access</a><a href="https://github.com/drake-yuan/regression-guard-site/issues" target="_blank" rel="noopener">Report an issue</a></div>
 </div>
 </div>
 <div class="mk-foot-bottom"><span>© 2026 Regression Guard</span><a href="zh/privacy.html" hreflang="zh-CN" lang="zh-CN">中文</a></div>
