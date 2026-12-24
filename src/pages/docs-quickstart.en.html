@@ -1,0 +1,43 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">Guide 1 / 4</span>
+<h1>Quickstart</h1>
+<p>Regression Guard answers two questions after code changes: did the feature this change was meant to build actually work, and did business behavior that already worked get broken? The answer is PASS, FAIL or UNKNOWN, with evidence.</p>
+<p>This guide gets you installed, confirms that everything works, and then moves you into your own project.</p>
+
+<h2>Before you start</h2>
+<ul>
+<li>64-bit Windows 10 or Windows 11.</li>
+<li>The Regression Guard for Windows installer: see the <a href="{{downloadUrl}}">download page</a>.</li>
+<li>Chrome or Edge on the machine. To explore a business flow, Regression Guard drives the browser to open your app.</li>
+</ul>
+
+<h2>Step 1: Run the installer</h2>
+<p>Double-click <code>{{winFile}}</code>, choose an installation folder in the wizard and finish.</p>
+<p>The install is per user, needs no administrator rights, and does not require a separate Node.js install — the app, the command-line entry and the MCP entry are installed together.</p>
+<div class="mk-doc-note"><strong>If it worked:</strong> the app starts after installation and reaches a ready state; open it again later from the Start menu or the desktop shortcut.</div>
+
+<h2>Step 2: Confirm the install and the command-line entry</h2>
+<p>The command-line entry is <code>resources\app\bin\rg.cmd</code> inside the installation folder. Replace <code>&lt;install dir&gt;</code> with the folder you chose and run this in PowerShell:</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>&amp; "&lt;install dir&gt;\resources\app\bin\rg.cmd" --version</code></pre></div>
+<p>It should print <code>0.3.1</code>. To check the environment as well, swap <code>--version</code> for <code>doctor --json</code>; it prints the environment checks and the data directory.</p>
+
+<h2>Step 3: Open the Local Workspace</h2>
+<p>Start the desktop app to reach the Local Workspace, or open it from the command line:</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>&amp; "&lt;install dir&gt;\resources\app\bin\rg.cmd" console --open</code></pre></div>
+<p>It opens a local address (<code>http://127.0.0.1:&lt;port&gt;/</code>) in your browser. It listens on loopback only; running it again reuses the instance that is already open.</p>
+
+<h2>Step 4: Connect your project</h2>
+<p>Next, put it to work in your own project: initialise the repository, let a coding agent find the first business behavior, and confirm it yourself. Continue with <a href="{{docsConnect}}">Connect your project</a>.</p>
+
+<h2>If something goes wrong</h2>
+<ul>
+<li><b>Windows shows a SmartScreen prompt</b>: the installer is not code-signed yet. Once you have confirmed the installer comes from a source you trust, choose “More info → Run anyway”.</li>
+<li><b>The app stops in an error state</b>: check <code>%APPDATA%\Regression Guard\logs\main.log</code>; if <code>RG_DATA_DIR</code> is set, confirm it is a valid absolute path.</li>
+<li><b>The command cannot find the path</b>: check that the installation folder in the path matches the one chosen during setup.</li>
+<li><b>Anything else</b>: check the <a href="{{docsUrl}}#faq">FAQ</a> first, or open an issue on the <a href="{{issues}}" target="_blank" rel="noopener">GitHub repository</a>.</li>
+</ul>
+
+{{docsPager}}
+</article></div>

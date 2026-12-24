@@ -1,0 +1,37 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">Guide 3 / 4</span>
+<h1>Build a business baseline</h1>
+<p>A business baseline is a business rule you approved, compiled by Regression Guard into an executable check that every later code change can reuse.</p>
+
+<h2>What a baseline is</h2>
+<p>A baseline describes one business behavior: which page, which business object, which action, and what the state should be before and after. You confirmed it (not the agent), it is versioned, and it stays in the project.</p>
+
+<h2>Why you need one</h2>
+<p>Without a baseline, every change means re-reading the diff and re-deriving what the old behavior was supposed to be. With one, after the change you run the same check: does the intended feature work, and is the behavior that already worked still there?</p>
+
+<h2>Step 1: Make sure the candidate is approved</h2>
+<p>Only a candidate you approved — and that has not been edited since — can be compiled. No approved candidate yet? Go back to step 5 of <a href="{{docsConnect}}">Connect your project</a>.</p>
+
+<h2>Step 2: Compile it into a baseline</h2>
+<p>In your terminal (or let the agent do it with the MCP tool <code>rg_review_compile</code>):</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;install dir&gt;\resources\app\bin\rg.cmd"
+&amp; $rg explore review compile --session &lt;sessionId&gt; --review &lt;RVR-…&gt;</code></pre></div>
+<div class="mk-doc-note"><strong>If it worked:</strong> the output gives you an <code>assetId</code> (for example <code>rg-check-exc-…</code>) and a <code>revision</code>.</div>
+
+<h2>Step 3: Confirm the baseline exists</h2>
+<p>Ask the agent to call <code>rg_project_context</code> again. The business assets it lists should include this one: <code>status=ACTIVE</code>, <code>executable=true</code>, with a revision.</p>
+<p>Or open the Local Workspace directly:</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>&amp; $rg console --open
+&amp; $rg console --path /projects/&lt;projectId&gt;/assets/&lt;assetId&gt;</code></pre></div>
+
+<h2>What gets refused</h2>
+<ul>
+<li>A candidate that was never approved.</li>
+<li>A candidate whose content changed after approval.</li>
+<li>A rule that cannot be expressed as an executable check.</li>
+</ul>
+
+{{docsPager}}
+</article></div>

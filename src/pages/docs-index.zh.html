@@ -1,0 +1,26 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">文档 · 使用指南</span>
+<h1>怎么使用稳改</h1>
+<p>稳改（Regression Guard）的四篇短指南，从安装到验证一次代码修改。每篇只回答一个问题，按顺序读最快。</p>
+
+<div class="mk-doclist">
+<a href="{{docsQuick}}"><span class="mk-docnum">1</span><div><b>快速开始</b><p>稳改是什么、需要什么环境、怎么安装和启动，第一次该做什么。</p></div></a>
+<a href="{{docsConnect}}"><span class="mk-docnum">2</span><div><b>接入你的项目</b><p>初始化项目，让 Coding Agent 找到一条业务功能，然后由你检查它找到的结果。</p></div></a>
+<a href="{{docsBaseline}}"><span class="mk-docnum">3</span><div><b>建立业务基线</b><p>什么是业务基线，为什么需要它，怎么把一条批准的业务规则变成基线。</p></div></a>
+<a href="{{docsVerify}}"><span class="mk-docnum">4</span><div><b>验证代码修改</b><p>改完代码后怎么启动验证、怎么读结果，PASS、FAIL、UNKNOWN 分别意味着什么。</p></div></a>
+</div>
+
+<h2 id="faq">常见问题</h2>
+<div class="mk-faq mk-faq-solo"><div class="mk-faq-list">
+<details open><summary>从哪里获取安装包？</summary><p>Windows 版安装包是 <code>{{winFile}}</code>，由<a href="{{downloadUrl}}">下载页</a>提供。下载入口开放前，下载页会标注当前状态，不会跳转到其他地址。</p></details>
+<details><summary>支持哪些系统？</summary><p>Windows 10 / 11 x64（v0.3.1）。macOS 目前是 Apple Silicon 的 Experimental 实验版本，同样作为体验版提供；Intel Mac 与 Linux 暂不支持。</p></details>
+<details><summary>支持哪些 Coding Agent？</summary><p>Claude Code 已经完成真实宿主端到端验证。WorkBuddy 仍是实验性的。其他支持 MCP 的 Agent 可以尝试接入，但在完成端到端验证之前，我们不会把它列为已支持。</p></details>
+<details><summary>需要自己写测试代码吗？</summary><p>不需要写测试脚本。你确认的是一条业务规则——哪个业务对象、做了什么操作、操作前后应该是什么状态——稳改把它编译成可执行检查，之后每次变更都可以复用。</p></details>
+<details><summary>如何重新运行验证？</summary><p>每次运行都需要一个新的一次性授权：再执行一次 <code>rg authorize grant</code> 和 <code>rg check</code> 即可。同一条已批准的基线直接复用，不需要重新探索或审批。</p></details>
+<details><summary>遇到问题怎么办？</summary><p>先按<a href="{{docsQuick}}">快速开始</a>里的「成功的话」逐条核对。还不行，就到 <a href="{{issues}}" target="_blank" rel="noopener">GitHub 仓库</a> 提一个 issue，写清系统版本和报错信息（不要贴密钥或客户数据）。</p></details>
+</div></div>
+
+<p class="mk-doc-footnote">安装包在<a class="mk-link" href="{{downloadUrl}}">下载页</a>；更多问题可以直接看<a class="mk-link" href="{{home}}#faq">首页的常见问题</a>。</p>
+</article></div>

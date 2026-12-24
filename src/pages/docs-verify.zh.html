@@ -1,0 +1,67 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">指南 4 / 4</span>
+<h1>验证代码修改</h1>
+<p>Coding Agent 改完代码之后，用稳改（Regression Guard）确认两件事：这次改动要做的功能是否真的做对了，原本正常的业务是否还正常。</p>
+
+<h2>开始之前</h2>
+<ul>
+<li>项目里已有一条生效的基线（<a href="{{docsBaseline}}">建立业务基线</a>）。</li>
+<li>代码里有一次要验证的改动。</li>
+<li>一个交互终端：运行之前，需要由你为这一次验证签发一个一次性授权。</li>
+</ul>
+
+<h2>方式一：让 Coding Agent 来跑</h2>
+<ol>
+<li>Agent 先查有没有可复用的基线：调用 <code>rg_project_context</code>，得到 <code>assetId</code>。</li>
+<li>Agent 调用 <code>rg_authorize_business_run</code> 请你授权。宿主会弹出表单，批准后得到一次性 Grant；取消或不支持表单时不会产生任何授权，Agent 只能如实报告「未验证」。</li>
+<li>Agent 调用 <code>rg_check_business</code> 执行检查。稳改自己启动你的应用，在真实浏览器里运行已批准的检查。</li>
+<li>Agent 调用 <code>rg_get_business_run</code> 读回判定、原因与证据引用。</li>
+</ol>
+
+<h2>方式二：自己用命令行跑</h2>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;安装目录&gt;\resources\app\bin\rg.cmd"
+
+# 1. 为这一次验证签发一次性授权
+&amp; $rg authorize grant --business &lt;assetId&gt; --actor "&lt;你的名字&gt;" --attest "&lt;想验证的事&gt;"
+# 输出 Grant id（BRG-…）；一次运行只能用一次
+
+# 2. 运行
+&amp; $rg check --business &lt;assetId&gt; --grant &lt;grantId&gt; --json
+
+# 3. 查看结果
+&amp; $rg run show &lt;runId&gt; --json
+&amp; $rg report &lt;runId&gt; --format markdown</code></pre></div>
+
+<h2>怎么读结果</h2>
+<div class="mk-tablewrap"><table class="mk-doctable">
+<thead><tr><th>结果</th><th>意味着什么</th><th>你要做什么</th></tr></thead>
+<tbody>
+<tr><td><b class="mk-vok">PASS</b></td><td>已批准的检查被有效执行，证据表明观测到的行为符合预期</td><td>这是这次运行、这个代码版本的结论。继续改动后需要新的授权再验证</td></tr>
+<tr><td><b class="mk-vfail">FAIL</b></td><td>至少一条已批准的预期被违反了</td><td>看报告里哪条预期失败、期望值和实际值是什么；修代码，然后用新的授权重新运行</td></tr>
+<tr><td><b class="mk-vunk">UNKNOWN</b></td><td>证据不足：执行不完整、观测缺失或环境不稳定</td><td>不是通过。看覆盖缺口：界面或观测被破坏了就修代码；如果业务规则本身变了，重新走一遍审查和批准</td></tr>
+<tr><td><b>BLOCKED</b></td><td>运行状态：闸门拒绝执行（没有授权、授权已被用过、前置条件不满足）</td><td>这不是 FAIL。补上授权或修好环境后重试</td></tr>
+</tbody>
+</table></div>
+<p>「运行完成」和「通过」是两回事：结论只看判定。</p>
+
+<h2>结果在哪里看</h2>
+<ul>
+<li>判定、原因、失败项、覆盖缺口与证据，都在 <code>rg_get_business_run</code> 或 <code>rg run show</code> 的输出里。</li>
+<li>报告写在本地数据目录里；用 <code>&amp; $rg console --open</code> 打开本地工作区也能看到这次运行和它的证据。</li>
+</ul>
+
+<h2>发现问题之后</h2>
+<ul>
+<li><b>FAIL</b>：读报告里的失败预期、期望值与实际观测；修业务代码，再用新的授权重新运行。</li>
+<li><b>UNKNOWN</b>：先别把它当成通过。核对是页面/观测出问题，还是契约已经跟不上现实——前者修代码，后者重新探索、批准、编译。</li>
+<li><b>BLOCKED</b>：运行没有执行。补授权或处理前置条件。</li>
+<li>不要改已批准的检查来「修」失败；规则真的变了，就重新走审批。</li>
+</ul>
+
+<h2>重新运行验证</h2>
+<p>每次运行都需要一个新的授权：再执行一次 <code>rg authorize grant</code> 和 <code>rg check</code>。同一条基线直接复用，不需要重新探索或审批。</p>
+
+{{docsPager}}
+</article></div>

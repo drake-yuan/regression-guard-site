@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build a business baseline — Regression Guard Docs</title>
+<meta name="description" content="What a business baseline is, why you need one, and how to compile an approved business rule into a reusable baseline.">
+<meta name="theme-color" content="#070C16">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://drake-yuan.github.io/regression-guard-site/docs/baseline.html">
+<link rel="alternate" hreflang="en" href="https://drake-yuan.github.io/regression-guard-site/docs/baseline.html">
+<link rel="alternate" hreflang="zh-CN" href="https://drake-yuan.github.io/regression-guard-site/zh/docs/baseline.html">
+<link rel="alternate" hreflang="x-default" href="https://drake-yuan.github.io/regression-guard-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Regression Guard">
+<meta property="og:title" content="Build a business baseline — Regression Guard Docs">
+<meta property="og:description" content="What a business baseline is, why you need one, and how to compile an approved business rule into a reusable baseline.">
+<meta property="og:url" content="https://drake-yuan.github.io/regression-guard-site/docs/baseline.html">
+<meta property="og:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Regression Guard — a verification layer for AI-driven development">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build a business baseline — Regression Guard Docs">
+<meta name="twitter:description" content="What a business baseline is, why you need one, and how to compile an approved business rule into a reusable baseline.">
+<meta name="twitter:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
+
+<link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://drake-yuan.github.io/regression-guard-site/#org",
+      "name": "Regression Guard",
+      "url": "https://drake-yuan.github.io/regression-guard-site/",
+      "sameAs": [
+        "https://github.com/drake-yuan/regression-guard-site"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://drake-yuan.github.io/regression-guard-site/#site",
+      "url": "https://drake-yuan.github.io/regression-guard-site/",
+      "name": "Regression Guard",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ],
+      "publisher": {
+        "@id": "https://drake-yuan.github.io/regression-guard-site/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://drake-yuan.github.io/regression-guard-site/docs/baseline.html#page",
+      "url": "https://drake-yuan.github.io/regression-guard-site/docs/baseline.html",
+      "name": "Build a business baseline — Regression Guard Docs",
+      "description": "What a business baseline is, why you need one, and how to compile an approved business rule into a reusable baseline.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://drake-yuan.github.io/regression-guard-site/#site"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body class="mk-body">
+<a class="skip-link" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true" focusable="false">
+<symbol id="mi-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="mi-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="mi-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="mi-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="mi-alert" viewBox="0 0 24 24"><path d="M12 4l9 15H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="mi-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.9-2.6 2.2-2.6 4M12 17.2h.01"/></symbol>
+<symbol id="mi-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="mi-checks" viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h7"/><path d="m16 16 2 2 4-4"/></symbol>
+<symbol id="mi-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+<symbol id="mi-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V6z"/></symbol>
+<symbol id="mi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 1.8"/></symbol>
+<symbol id="mi-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6.4 6.4 11.2 11.2"/></symbol>
+<symbol id="mi-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 3 3-2 2-2-2"/></symbol>
+<symbol id="mi-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="mi-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="mi-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="mi-terminal" viewBox="0 0 24 24"><path d="M4 6l5 6-5 6M12 18h8"/></symbol>
+<symbol id="mi-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></symbol>
+<symbol id="mi-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="mi-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6L6 18"/></symbol>
+<symbol id="mi-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="mi-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+<symbol id="mi-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="mi-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.4 9h17.2M3.4 15h17.2"/><path d="M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3z"/></symbol>
+<symbol id="mi-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+</svg>
+<header class="mk-nav" id="siteNav">
+<div class="mk-wrap mk-nav-in">
+<a class="mk-brand" href="../index.html" aria-label="Regression Guard home"><img class="logo" src="../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>Regression Guard</span></a>
+<nav class="mk-links" id="navLinks" aria-label="Primary">
+<a href="../index.html#capability">Product</a><a href="../download.html">Download</a><a href="../docs.html" aria-current="page">Docs</a><a href="../privacy.html">Security & privacy</a>
+<a class="mk-menu-lang" href="../zh/docs/baseline.html" hreflang="zh-CN" lang="zh-CN"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>中文</a>
+</nav>
+<div class="mk-nav-act">
+<a class="mk-btn ghost" href="../zh/docs/baseline.html" hreflang="zh-CN" lang="zh-CN"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>中文</a>
+<button class="mk-menu" id="menuToggle" type="button" aria-label="Open menu" data-label-open="Open menu" data-label-close="Close menu" aria-expanded="false" aria-controls="navLinks"><svg class="icon" aria-hidden="true"><use href="#mi-menu"/></svg></button>
+</div>
+</div>
+</header>
+
+<main id="main">
+<div class="mk-wrap mk-docshell">
+<aside class="mk-docside" aria-label="Documentation">
+<div class="mk-docside-title">Documentation</div>
+<nav class="mk-docside-nav">
+<a href="../docs.html">Docs</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="connect-project.html">Connect your project</a>
+<a href="baseline.html" aria-current="page">Build a baseline</a>
+<a href="verify.html">Verify a change</a>
+</nav>
+</aside>
+<details class="mk-docmenu">
+<summary>Documentation</summary>
+<nav class="mk-docside-nav">
+<a href="../docs.html">Docs</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="connect-project.html">Connect your project</a>
+<a href="baseline.html" aria-current="page">Build a baseline</a>
+<a href="verify.html">Verify a change</a>
+</nav>
+</details>
+<article class="mk-doc">
+<span class="mk-eyebrow">Guide 3 / 4</span>
+<h1>Build a business baseline</h1>
+<p>A business baseline is a business rule you approved, compiled by Regression Guard into an executable check that every later code change can reuse.</p>
+
+<h2>What a baseline is</h2>
+<p>A baseline describes one business behavior: which page, which business object, which action, and what the state should be before and after. You confirmed it (not the agent), it is versioned, and it stays in the project.</p>
+
+<h2>Why you need one</h2>
+<p>Without a baseline, every change means re-reading the diff and re-deriving what the old behavior was supposed to be. With one, after the change you run the same check: does the intended feature work, and is the behavior that already worked still there?</p>
+
+<h2>Step 1: Make sure the candidate is approved</h2>
+<p>Only a candidate you approved — and that has not been edited since — can be compiled. No approved candidate yet? Go back to step 5 of <a href="connect-project.html">Connect your project</a>.</p>
+
+<h2>Step 2: Compile it into a baseline</h2>
+<p>In your terminal (or let the agent do it with the MCP tool <code>rg_review_compile</code>):</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;install dir&gt;\resources\app\bin\rg.cmd"
+&amp; $rg explore review compile --session &lt;sessionId&gt; --review &lt;RVR-…&gt;</code></pre></div>
+<div class="mk-doc-note"><strong>If it worked:</strong> the output gives you an <code>assetId</code> (for example <code>rg-check-exc-…</code>) and a <code>revision</code>.</div>
+
+<h2>Step 3: Confirm the baseline exists</h2>
+<p>Ask the agent to call <code>rg_project_context</code> again. The business assets it lists should include this one: <code>status=ACTIVE</code>, <code>executable=true</code>, with a revision.</p>
+<p>Or open the Local Workspace directly:</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>&amp; $rg console --open
+&amp; $rg console --path /projects/&lt;projectId&gt;/assets/&lt;assetId&gt;</code></pre></div>
+
+<h2>What gets refused</h2>
+<ul>
+<li>A candidate that was never approved.</li>
+<li>A candidate whose content changed after approval.</li>
+<li>A rule that cannot be expressed as an executable check.</li>
+</ul>
+
+<nav class="mk-docpager" aria-label="Documentation">
+<a class="prev" href="connect-project.html"><span>Previous</span><b>Connect your project</b></a>
+<a class="next" href="verify.html"><span>Next</span><b>Verify a change</b></a>
+</nav>
+</article></div>
+</main>
+
+<footer class="mk-foot"><div class="mk-wrap">
+<div class="mk-foot-in">
+<div class="mk-foot-brand">
+<a class="mk-brand" href="../index.html"><img class="logo" src="../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>Regression Guard</span></a>
+<p>Regression Guard — verify what changed, protect what must not. Local-first, evidence-backed PASS / FAIL / UNKNOWN.</p>
+</div>
+<div class="mk-fcols">
+<div><h4>Product</h4><a href="../index.html#capability">Three capabilities</a><a href="../index.html#verify">Change verification</a><a href="../index.html#workspace">Local Workspace</a><a href="../index.html#assets">Check assets</a><a href="../index.html#verdict">Verdicts</a></div>
+<div><h4>Resources</h4><a href="../download.html">Download</a><a href="../docs.html">Docs</a><a href="../index.html#faq">FAQ</a><a href="../index.html#stage">Product stage</a><a href="../index.html#pilots">Early pilot</a></div>
+<div><h4>Legal</h4><a href="../privacy.html">Security & privacy</a><a href="https://github.com/drake-yuan/regression-guard-site/issues/new?template=early-access.yml" target="_blank" rel="noopener">Request early access</a><a href="https://github.com/drake-yuan/regression-guard-site/issues" target="_blank" rel="noopener">Report an issue</a></div>
+</div>
+</div>
+<div class="mk-foot-bottom"><span>© 2026 Regression Guard</span><a href="../zh/docs/baseline.html" hreflang="zh-CN" lang="zh-CN">中文</a></div>
+</div></footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

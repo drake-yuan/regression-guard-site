@@ -1,0 +1,37 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">指南 3 / 4</span>
+<h1>建立业务基线</h1>
+<p>业务基线，就是一条你批准过的业务规则，被稳改（Regression Guard）编译成之后每次代码变更都能复用的可执行检查。</p>
+
+<h2>什么是业务基线</h2>
+<p>一条基线描述一个业务行为：在哪个页面、对哪个业务对象做了什么操作、操作前后应该是什么状态。它由你确认（不是 Agent），带版本，之后一直留在项目里。</p>
+
+<h2>为什么需要建立基线</h2>
+<p>没有基线，每次改完代码都只能重新读 diff、重新想「原来这里应该是怎样的」。有了基线，改完之后直接运行同一份检查：这次想做的功能是否按预期工作，原本正常的行为是否还在。</p>
+
+<h2>第一步：确认候选已经被批准</h2>
+<p>只有你批准过、且批准之后内容没被再改动的候选才能编译。如果还没有批准的候选，回到<a href="{{docsConnect}}">接入你的项目</a>的第五步。</p>
+
+<h2>第二步：编译成基线</h2>
+<p>在交互终端里执行（也可以用 MCP 工具 <code>rg_review_compile</code> 让 Agent 来做）：</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;安装目录&gt;\resources\app\bin\rg.cmd"
+&amp; $rg explore review compile --session &lt;sessionId&gt; --review &lt;RVR-…&gt;</code></pre></div>
+<div class="mk-doc-note"><strong>成功的话：</strong>输出里会给出 <code>assetId</code>（例如 <code>rg-check-exc-…</code>）和 <code>revision</code>。</div>
+
+<h2>第三步：确认基线已经建立</h2>
+<p>让 Agent 再调用一次 <code>rg_project_context</code>，它列出的业务资产里应该有这一条：<code>status=ACTIVE</code>、<code>executable=true</code>，并带有 revision。</p>
+<p>也可以直接打开本地工作区看：</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>&amp; $rg console --open
+&amp; $rg console --path /projects/&lt;projectId&gt;/assets/&lt;assetId&gt;</code></pre></div>
+
+<h2>哪些情况会被拒绝</h2>
+<ul>
+<li>还没被批准的候选。</li>
+<li>批准之后内容又被改动过的候选。</li>
+<li>没法表达成可执行检查的规则。</li>
+</ul>
+
+{{docsPager}}
+</article></div>

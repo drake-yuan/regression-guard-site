@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>验证代码修改 — 稳改使用文档</title>
+<meta name="description" content="改完代码后怎么启动验证、怎么读结果，以及 PASS、FAIL、UNKNOWN 与 BLOCKED 分别意味着什么。">
+<meta name="theme-color" content="#070C16">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://drake-yuan.github.io/regression-guard-site/zh/docs/verify.html">
+<link rel="alternate" hreflang="zh-CN" href="https://drake-yuan.github.io/regression-guard-site/zh/docs/verify.html">
+<link rel="alternate" hreflang="en" href="https://drake-yuan.github.io/regression-guard-site/docs/verify.html">
+<link rel="alternate" hreflang="x-default" href="https://drake-yuan.github.io/regression-guard-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Regression Guard">
+<meta property="og:title" content="验证代码修改 — 稳改使用文档">
+<meta property="og:description" content="改完代码后怎么启动验证、怎么读结果，以及 PASS、FAIL、UNKNOWN 与 BLOCKED 分别意味着什么。">
+<meta property="og:url" content="https://drake-yuan.github.io/regression-guard-site/zh/docs/verify.html">
+<meta property="og:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Regression Guard — a verification layer for AI-driven development">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="验证代码修改 — 稳改使用文档">
+<meta name="twitter:description" content="改完代码后怎么启动验证、怎么读结果，以及 PASS、FAIL、UNKNOWN 与 BLOCKED 分别意味着什么。">
+<meta name="twitter:image" content="https://drake-yuan.github.io/regression-guard-site/assets/img/og.png">
+
+<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://drake-yuan.github.io/regression-guard-site/#org",
+      "name": "Regression Guard",
+      "url": "https://drake-yuan.github.io/regression-guard-site/",
+      "sameAs": [
+        "https://github.com/drake-yuan/regression-guard-site"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://drake-yuan.github.io/regression-guard-site/#site",
+      "url": "https://drake-yuan.github.io/regression-guard-site/",
+      "name": "Regression Guard",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ],
+      "publisher": {
+        "@id": "https://drake-yuan.github.io/regression-guard-site/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://drake-yuan.github.io/regression-guard-site/zh/docs/verify.html#page",
+      "url": "https://drake-yuan.github.io/regression-guard-site/zh/docs/verify.html",
+      "name": "验证代码修改 — 稳改使用文档",
+      "description": "改完代码后怎么启动验证、怎么读结果，以及 PASS、FAIL、UNKNOWN 与 BLOCKED 分别意味着什么。",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@id": "https://drake-yuan.github.io/regression-guard-site/#site"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body class="mk-body">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true" focusable="false">
+<symbol id="mi-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="mi-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="mi-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="mi-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="mi-alert" viewBox="0 0 24 24"><path d="M12 4l9 15H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="mi-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.9-2.6 2.2-2.6 4M12 17.2h.01"/></symbol>
+<symbol id="mi-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="mi-checks" viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h7"/><path d="m16 16 2 2 4-4"/></symbol>
+<symbol id="mi-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+<symbol id="mi-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V6z"/></symbol>
+<symbol id="mi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 1.8"/></symbol>
+<symbol id="mi-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6.4 6.4 11.2 11.2"/></symbol>
+<symbol id="mi-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 3 3-2 2-2-2"/></symbol>
+<symbol id="mi-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="mi-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="mi-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="mi-terminal" viewBox="0 0 24 24"><path d="M4 6l5 6-5 6M12 18h8"/></symbol>
+<symbol id="mi-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></symbol>
+<symbol id="mi-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="mi-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6L6 18"/></symbol>
+<symbol id="mi-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="mi-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+<symbol id="mi-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="mi-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.4 9h17.2M3.4 15h17.2"/><path d="M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3z"/></symbol>
+<symbol id="mi-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+</svg>
+<header class="mk-nav" id="siteNav">
+<div class="mk-wrap mk-nav-in">
+<a class="mk-brand" href="../index.html" aria-label="稳改首页"><img class="logo" src="../../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>稳改（Regression Guard）</span></a>
+<nav class="mk-links" id="navLinks" aria-label="主导航">
+<a href="../index.html#capability">产品</a><a href="../download.html">下载</a><a href="../docs.html" aria-current="page">使用文档</a><a href="../privacy.html">安全与隐私</a>
+<a class="mk-menu-lang" href="../../docs/verify.html" hreflang="en" lang="en"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>EN</a>
+</nav>
+<div class="mk-nav-act">
+<a class="mk-btn ghost" href="../../docs/verify.html" hreflang="en" lang="en"><svg class="icon" aria-hidden="true"><use href="#mi-globe"/></svg>EN</a>
+<button class="mk-menu" id="menuToggle" type="button" aria-label="展开菜单" data-label-open="展开菜单" data-label-close="收起菜单" aria-expanded="false" aria-controls="navLinks"><svg class="icon" aria-hidden="true"><use href="#mi-menu"/></svg></button>
+</div>
+</div>
+</header>
+
+<main id="main">
+<div class="mk-wrap mk-docshell">
+<aside class="mk-docside" aria-label="文档目录">
+<div class="mk-docside-title">使用文档</div>
+<nav class="mk-docside-nav">
+<a href="../docs.html">文档目录</a>
+<a href="quickstart.html">快速开始</a>
+<a href="connect-project.html">接入你的项目</a>
+<a href="baseline.html">建立业务基线</a>
+<a href="verify.html" aria-current="page">验证代码修改</a>
+</nav>
+</aside>
+<details class="mk-docmenu">
+<summary>文档目录</summary>
+<nav class="mk-docside-nav">
+<a href="../docs.html">文档目录</a>
+<a href="quickstart.html">快速开始</a>
+<a href="connect-project.html">接入你的项目</a>
+<a href="baseline.html">建立业务基线</a>
+<a href="verify.html" aria-current="page">验证代码修改</a>
+</nav>
+</details>
+<article class="mk-doc">
+<span class="mk-eyebrow">指南 4 / 4</span>
+<h1>验证代码修改</h1>
+<p>Coding Agent 改完代码之后，用稳改（Regression Guard）确认两件事：这次改动要做的功能是否真的做对了，原本正常的业务是否还正常。</p>
+
+<h2>开始之前</h2>
+<ul>
+<li>项目里已有一条生效的基线（<a href="baseline.html">建立业务基线</a>）。</li>
+<li>代码里有一次要验证的改动。</li>
+<li>一个交互终端：运行之前，需要由你为这一次验证签发一个一次性授权。</li>
+</ul>
+
+<h2>方式一：让 Coding Agent 来跑</h2>
+<ol>
+<li>Agent 先查有没有可复用的基线：调用 <code>rg_project_context</code>，得到 <code>assetId</code>。</li>
+<li>Agent 调用 <code>rg_authorize_business_run</code> 请你授权。宿主会弹出表单，批准后得到一次性 Grant；取消或不支持表单时不会产生任何授权，Agent 只能如实报告「未验证」。</li>
+<li>Agent 调用 <code>rg_check_business</code> 执行检查。稳改自己启动你的应用，在真实浏览器里运行已批准的检查。</li>
+<li>Agent 调用 <code>rg_get_business_run</code> 读回判定、原因与证据引用。</li>
+</ol>
+
+<h2>方式二：自己用命令行跑</h2>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;安装目录&gt;\resources\app\bin\rg.cmd"
+
+# 1. 为这一次验证签发一次性授权
+&amp; $rg authorize grant --business &lt;assetId&gt; --actor "&lt;你的名字&gt;" --attest "&lt;想验证的事&gt;"
+# 输出 Grant id（BRG-…）；一次运行只能用一次
+
+# 2. 运行
+&amp; $rg check --business &lt;assetId&gt; --grant &lt;grantId&gt; --json
+
+# 3. 查看结果
+&amp; $rg run show &lt;runId&gt; --json
+&amp; $rg report &lt;runId&gt; --format markdown</code></pre></div>
+
+<h2>怎么读结果</h2>
+<div class="mk-tablewrap"><table class="mk-doctable">
+<thead><tr><th>结果</th><th>意味着什么</th><th>你要做什么</th></tr></thead>
+<tbody>
+<tr><td><b class="mk-vok">PASS</b></td><td>已批准的检查被有效执行，证据表明观测到的行为符合预期</td><td>这是这次运行、这个代码版本的结论。继续改动后需要新的授权再验证</td></tr>
+<tr><td><b class="mk-vfail">FAIL</b></td><td>至少一条已批准的预期被违反了</td><td>看报告里哪条预期失败、期望值和实际值是什么；修代码，然后用新的授权重新运行</td></tr>
+<tr><td><b class="mk-vunk">UNKNOWN</b></td><td>证据不足：执行不完整、观测缺失或环境不稳定</td><td>不是通过。看覆盖缺口：界面或观测被破坏了就修代码；如果业务规则本身变了，重新走一遍审查和批准</td></tr>
+<tr><td><b>BLOCKED</b></td><td>运行状态：闸门拒绝执行（没有授权、授权已被用过、前置条件不满足）</td><td>这不是 FAIL。补上授权或修好环境后重试</td></tr>
+</tbody>
+</table></div>
+<p>「运行完成」和「通过」是两回事：结论只看判定。</p>
+
+<h2>结果在哪里看</h2>
+<ul>
+<li>判定、原因、失败项、覆盖缺口与证据，都在 <code>rg_get_business_run</code> 或 <code>rg run show</code> 的输出里。</li>
+<li>报告写在本地数据目录里；用 <code>&amp; $rg console --open</code> 打开本地工作区也能看到这次运行和它的证据。</li>
+</ul>
+
+<h2>发现问题之后</h2>
+<ul>
+<li><b>FAIL</b>：读报告里的失败预期、期望值与实际观测；修业务代码，再用新的授权重新运行。</li>
+<li><b>UNKNOWN</b>：先别把它当成通过。核对是页面/观测出问题，还是契约已经跟不上现实——前者修代码，后者重新探索、批准、编译。</li>
+<li><b>BLOCKED</b>：运行没有执行。补授权或处理前置条件。</li>
+<li>不要改已批准的检查来「修」失败；规则真的变了，就重新走审批。</li>
+</ul>
+
+<h2>重新运行验证</h2>
+<p>每次运行都需要一个新的授权：再执行一次 <code>rg authorize grant</code> 和 <code>rg check</code>。同一条基线直接复用，不需要重新探索或审批。</p>
+
+<nav class="mk-docpager" aria-label="文档目录">
+<a class="prev" href="baseline.html"><span>上一篇</span><b>建立业务基线</b></a>
+</nav>
+</article></div>
+</main>
+
+<footer class="mk-foot"><div class="mk-wrap">
+<div class="mk-foot-in">
+<div class="mk-foot-brand">
+<a class="mk-brand" href="../index.html"><img class="logo" src="../../assets/img/brand-mark.png" alt="" aria-hidden="true" width="29" height="29"><span>稳改（Regression Guard）</span></a>
+<p>稳改（Regression Guard）— 验证这次改动，守住原本正确。本地优先，判定 PASS / FAIL / UNKNOWN 皆有证据。</p>
+</div>
+<div class="mk-fcols">
+<div><h4>产品</h4><a href="../index.html#capability">三项核心能力</a><a href="../index.html#verify">变更验证五步</a><a href="../index.html#workspace">本地工作区</a><a href="../index.html#assets">检查资产</a><a href="../index.html#verdict">三态判定</a></div>
+<div><h4>资源</h4><a href="../download.html">下载</a><a href="../docs.html">使用文档</a><a href="../index.html#faq">常见问题</a><a href="../index.html#stage">产品阶段</a><a href="../index.html#pilots">早期试点</a></div>
+<div><h4>法务</h4><a href="../privacy.html">安全与隐私</a><a href="https://github.com/drake-yuan/regression-guard-site/issues/new?template=early-access.yml" target="_blank" rel="noopener">申请内测</a><a href="https://github.com/drake-yuan/regression-guard-site/issues" target="_blank" rel="noopener">报告问题</a></div>
+</div>
+</div>
+<div class="mk-foot-bottom"><span>© 2026 稳改（Regression Guard）</span><a href="../../docs/verify.html" hreflang="en" lang="en">EN</a></div>
+</div></footer>
+
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
