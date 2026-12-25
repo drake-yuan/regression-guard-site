@@ -36,3 +36,6 @@ WEBSITE-ANALYTICS-*.md
 docs/ANALYTICS-REAL-ACCOUNT-*.md
 docs/RELEASE-REPORT.md
 .workbuddy/
+
+# Pages workflow staging output (tools/stage-site.mjs)
+_site/

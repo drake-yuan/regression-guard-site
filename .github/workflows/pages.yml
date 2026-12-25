@@ -1,0 +1,91 @@
+name: pages
+
+# Builds the static site from the tracked sources and deploys it to GitHub
+# Pages. This workflow is the only place where the production analytics
+# identifiers enter a build: Repository Secrets are passed to the build step
+# as environment variables and embedded into the generated HTML
+# (window.RG_ANALYTICS_CONFIG) exactly as a local `npm run build` with a
+# .env file would embed them. The committed HTML stays analytics-off.
+#
+# Triggers: push to main and manual workflow_dispatch only - never
+# pull_request, so a fork PR can never receive the secrets.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Static gate (analytics-off baseline)
+        run: npm run check
+
+      - name: Install the browser used by the analytics QA
+        run: npx playwright install --with-deps chromium
+
+      - name: Analytics QA (analytics-off baseline)
+        run: npm run analytics-qa
+
+      # The four secrets are passed as env only - never on a command line,
+      # never printed. tools/ci-analytics.mjs writes one flag (enabled=1|0)
+      # to GITHUB_OUTPUT: a missing secret keeps every provider off; a
+      # malformed value is not dropped there and makes the build fail.
+      - name: Resolve analytics switches from Repository Secrets
+        id: analytics
+        env:
+          RG_ANALYTICS_ENABLED: ${{ secrets.RG_ANALYTICS_ENABLED }}
+          RG_51LA_ID: ${{ secrets.RG_51LA_ID }}
+          RG_51LA_CK: ${{ secrets.RG_51LA_CK }}
+          RG_BAIDU_SITE_ID: ${{ secrets.RG_BAIDU_SITE_ID }}
+        run: node tools/ci-analytics.mjs
+
+      - name: Build the site
+        env:
+          RG_ANALYTICS_ENABLED: ${{ steps.analytics.outputs.enabled }}
+          RG_51LA_ENABLED: ${{ steps.analytics.outputs.enabled }}
+          RG_51LA_ID: ${{ secrets.RG_51LA_ID }}
+          RG_51LA_CK: ${{ secrets.RG_51LA_CK }}
+          RG_BAIDU_ENABLED: ${{ steps.analytics.outputs.enabled }}
+          RG_BAIDU_SITE_ID: ${{ secrets.RG_BAIDU_SITE_ID }}
+        run: npm run build
+
+      - name: Stage the published files
+        run: node tools/stage-site.mjs _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
