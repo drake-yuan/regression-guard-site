@@ -1405,6 +1405,9 @@ try {
     await context.close();
   });
 
+  /* ===================== 3.5 CI Repository Secrets contract ===================== */
+  await scenario('ci: Repository Secrets contract - missing, partial, complete, malformed', ciSecretsContract);
+
   /* ===================== 4. Static artifact privacy scan ===================== */
   await scenario('acceptance: default build artifacts leak no analytics identifiers or third-party tags', async () => {
     const builtPages = PAGES.map((p) => p.out);
@@ -1509,6 +1512,160 @@ async function buildValidation() {
     const html = await readBuilt(page);
     check(html.includes('assets/js/analytics.js') && !STATIC_TAG_RE.test(html),
       `build: ${page} must load analytics only at runtime through analytics.js`);
+  }
+}
+
+/* CI Repository Secrets contract (browser layer, runs before the scan).
+ *
+ * The Pages workflow passes Repository Secrets to the build as env through
+ * tools/ci-analytics.mjs. These checks exercise that exact contract on the
+ * built HTML itself (no config rewrite): missing secrets stay off, incomplete
+ * secrets stay off (never half enabled), a malformed value fails the build
+ * validation, and a complete set turns both pageview providers on with the
+ * same consent behaviour as any other enabled build. */
+async function ciSecretsContract() {
+  const mod = await import(pathToFileURL(join(ROOT, 'tools', 'ci-analytics.mjs')).href);
+  const resolve = mod.resolveAnalyticsSwitches;
+  const full = {
+    RG_ANALYTICS_ENABLED: '1',
+    RG_51LA_ID: LA_ID, RG_51LA_CK: LA_CK, RG_BAIDU_SITE_ID: BD_ID,
+  };
+  /* Exactly what the workflow does: the resolver's single flag drives every
+   * RG_*_ENABLED switch, the identifiers come straight from the secrets. */
+  const workflowEnv = (secrets) => {
+    const flag = resolve(secrets).enabled;
+    return {
+      RG_ANALYTICS_ENABLED: flag,
+      RG_51LA_ENABLED: flag,
+      RG_51LA_ID: secrets.RG_51LA_ID || '',
+      RG_51LA_CK: secrets.RG_51LA_CK || '',
+      RG_BAIDU_ENABLED: flag,
+      RG_BAIDU_SITE_ID: secrets.RG_BAIDU_SITE_ID || '',
+    };
+  };
+  const offHtml = (html) => html.includes('"enabled":false')
+    && !/"la51":\{"enabled":true/.test(html) && !/"baidu":\{"enabled":true/.test(html)
+    && !/"posthog":\{"enabled":true/.test(html) && !/"cloudflare":\{"enabled":true/.test(html);
+
+  /* unit: the switch rule - nothing turns on unless everything is in place */
+  check(resolve({}).enabled === '0', 'ci: no secrets must resolve to off');
+  check(resolve({ RG_ANALYTICS_ENABLED: '1' }).missing.length === 3,
+    'ci: the master switch alone must report all three identifiers as missing');
+  check(resolve({ RG_ANALYTICS_ENABLED: '1', RG_51LA_ID: LA_ID, RG_51LA_CK: LA_CK }).enabled === '0',
+    'ci: a missing Baidu site id must keep every provider off');
+  check(resolve({ RG_ANALYTICS_ENABLED: '1', RG_BAIDU_SITE_ID: BD_ID }).enabled === '0',
+    'ci: missing 51LA secrets must keep every provider off');
+  check(resolve({ RG_51LA_ID: LA_ID, RG_51LA_CK: LA_CK, RG_BAIDU_SITE_ID: BD_ID }).enabled === '0',
+    'ci: identifiers without the explicit master switch must stay off');
+  check(resolve(full).enabled === '1', 'ci: master switch plus all identifiers must resolve to on');
+
+  try {
+    /* A. no secrets: the build succeeds and stays analytics-off */
+    let r = buildWith(workflowEnv({}));
+    check(r.status === 0, `ci: a build without secrets must succeed (status ${r.status})`);
+    check(offHtml(await readBuilt('index.html')), 'ci: a build without secrets must embed an all-off analytics config');
+    check(offHtml(await readBuilt('zh/privacy.html')), 'ci: every page without secrets must embed an all-off config');
+    {
+      const { context, page, rec } = await open({});
+      await page.goto(BASE + '/privacy.html', { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      check(rec.vendorUrls.length === 0, 'ci: a build without secrets must load no analytics SDK');
+      check(await page.evaluate(() => document.querySelector('[data-rg-consent]')?.hidden === true),
+        'ci: the consent UI stays hidden while the build has analytics off');
+      await context.close();
+    }
+
+    /* C. incomplete secrets: still off, never a half-enabled config */
+    r = buildWith(workflowEnv({ ...full, RG_BAIDU_SITE_ID: '' }));
+    check(r.status === 0, 'ci: a build with incomplete secrets must still succeed');
+    check(offHtml(await readBuilt('index.html')),
+      'ci: incomplete secrets must keep every provider off (no half-enabled config)');
+    r = buildWith(workflowEnv({ RG_ANALYTICS_ENABLED: '1', RG_BAIDU_SITE_ID: BD_ID }));
+    check(r.status === 0 && offHtml(await readBuilt('index.html')),
+      'ci: a Baidu site id alone must not enable Baidu (no partial config)');
+
+    /* D. malformed identifiers: the existing build validation fails, no echo */
+    r = buildWith(workflowEnv({ ...full, RG_BAIDU_SITE_ID: 'not-hex-at-all' }));
+    check(r.status !== 0, 'ci: a malformed Baidu site id must fail the build');
+    check(!`${r.stdout}${r.stderr}`.includes('not-hex-at-all'), 'ci: the malformed value must not be echoed');
+    r = buildWith(workflowEnv({ ...full, RG_51LA_CK: 'x' }));
+    check(r.status !== 0, 'ci: a malformed 51LA ck must fail the build');
+    check(!`${r.stdout}${r.stderr}`.includes(LA_ID), 'ci: a failing build must not echo the identifiers it did get');
+
+    /* B + E. complete secrets: the built HTML itself is the enabled site */
+    r = buildWith(workflowEnv(full));
+    check(r.status === 0, `ci: a build with complete secrets must succeed (status ${r.status})`);
+    const log = `${r.stdout}${r.stderr}`;
+    for (const v of [LA_ID, LA_CK, BD_ID]) {
+      check(!log.includes(v), 'ci: the build log must never print a configured identifier');
+    }
+    let html = await readBuilt('index.html');
+    check(html.includes('"enabled":true') && html.includes(`"la51":{"enabled":true,"id":"${LA_ID}"`)
+      && html.includes(`"baidu":{"enabled":true,"siteId":"${BD_ID}"`),
+    'ci: a build with complete secrets must embed both enabled pageview providers');
+    check(html.includes('"posthog":{"enabled":false') && html.includes('"cloudflare":{"enabled":false'),
+      'ci: the CI build must never enable PostHog or Cloudflare');
+    check(html.includes('"sdkUrl":"https://sdk.51.la/js-sdk-pro.min.js"'),
+      'ci: the 51LA build must keep the official SDK URL');
+    html = await readBuilt('zh/privacy.html');
+    check(html.includes('"enabled":true') && html.includes(`"siteId":"${BD_ID}"`),
+      'ci: every built page (zh privacy) must carry the enabled config');
+    {
+      const { context, page, rec, errors } = await open({});
+      await page.goto(BASE + '/privacy.html', { waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      check(rec.vendorUrls.length === 0, 'ci: the enabled build must load nothing before the visitor allows analytics');
+      const s0 = await statesOf(page);
+      check(s0 && s0.la51 === 'UNINITIALIZED' && s0.baidu === 'UNINITIALIZED',
+        'ci: providers must stay UNINITIALIZED before consent');
+      check(await page.evaluate(() => document.querySelector('[data-rg-consent]')?.hidden === false),
+        'ci: the consent UI must be available on an enabled build');
+
+      await allowViaUi(page);
+      check(!!(await waitStates(page, { la51: 'INITIALIZED', baidu: 'INITIALIZED' })),
+        'ci: after consent both providers must initialise from the built config');
+      check(rec.laLoads === 1 && rec.bdLoads === 1
+        && rec.vendorUrls.includes(`https://hm.baidu.com/hm.js?${BD_ID}`),
+      'ci: after consent each SDK must load once with its site id');
+      const laInit = await page.evaluate(() => {
+        try { return JSON.parse(window.__RG_LA_INIT || 'null'); } catch { return null; }
+      });
+      check(laInit && laInit.id === LA_ID && laInit.ck === LA_CK,
+        'ci: LA.init must use the embedded id and ck');
+
+      /* repeated allow is idempotent */
+      await page.evaluate(() => window.RGAnalytics.setConsent('analytics_allowed'));
+      await page.waitForTimeout(600);
+      check(rec.laLoads === 1 && rec.bdLoads === 1, 'ci: a repeated allow must not reload either SDK');
+      const inits = await page.evaluate(() => window.__RG_LA_INITS || 0);
+      check(inits === 1, `ci: a repeated allow must not call LA.init again (got ${inits})`);
+
+      /* withdraw through the consent UI: no further request */
+      await chooseConsent(page, 'essential_only', false);
+      check(!!(await waitStates(page, { la51: 'DISABLED', baidu: 'DISABLED' })),
+        'ci: withdrawal must disable both providers');
+      const total = rec.vendorUrls.length;
+      await page.waitForTimeout(600);
+      check(rec.vendorUrls.length === total, 'ci: no analytics request may follow a withdrawal');
+
+      /* reload with the stored essential_only consent: nothing loads again */
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(600);
+      check(rec.vendorUrls.length === total, 'ci: a reload after withdrawal must load no SDK');
+
+      /* refuse: still nothing, and the refusal survives a reload */
+      await chooseConsent(page, 'analytics_denied');
+      await page.waitForTimeout(400);
+      check(rec.vendorUrls.length === total, 'ci: refusing must not load any SDK');
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      check(rec.vendorUrls.length === total, 'ci: a denied cold start (reload) must stay at zero requests');
+      check(errors.length === 0, 'ci: no page errors on the enabled build');
+      await context.close();
+    }
+  } finally {
+    /* Back to the analytics-off baseline for the scan scenario that follows. */
+    spawnSync(process.execPath, ['tools/build.mjs'], { cwd: ROOT, env: cleanEnv(), stdio: 'ignore' });
   }
 }
 
