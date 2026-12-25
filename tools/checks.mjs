@@ -12,7 +12,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, SITE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE } from './config.mjs';
+import { PAGES, SITE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -370,7 +370,7 @@ expect(blockRule && /box-sizing:border-box/.test(blockRule[0]),
   'site.css: .mk-btn.block must use border-box so width:100% includes its padding');
 
 const devFiles = readdirSync(join(ROOT, 'tools')).filter((f) => f.endsWith('.mjs')).map((f) => `tools/${f}`);
-devFiles.push('assets/css/site.css', 'assets/js/site.js');
+devFiles.push('assets/css/site.css', 'assets/js/site.js', 'assets/js/analytics.js');
 for (const f of devFiles) {
   // Product strings (page titles, demo data) may be Chinese in config.mjs / site.js;
   // only comments are held to the English language policy.
@@ -512,6 +512,187 @@ for (const [file, lang] of [['zh/privacy.html', 'zh'], ['privacy.html', 'en']]) 
   expect(html.includes('mk-docshell'), `${file}: privacy page is not on the shared shell layout`);
   expect(html.includes('class="mk-docside"'), `${file}: privacy page has no in-page directory`);
   expect(!/mk-doc-meta/.test(html), `${file}: the date/brand meta line is back`);
+}
+
+/* ---------------- growth analytics guards ----------------
+ * Third-party analytics stay off until explicitly configured AND the visitor
+ * has explicitly allowed them. These assertions keep the emitted pages free
+ * of accidental tags, keep PostHog secret keys out of browser code, keep the
+ * consent gate intact, and keep the whitelist-only event contract intact. */
+expect(ANALYTICS.enabled === false, 'config.mjs: analytics master switch must default to off');
+expect(ANALYTICS.cloudflare.enabled === false, 'config.mjs: Cloudflare analytics must default to off');
+expect(ANALYTICS.posthog.enabled === false, 'config.mjs: PostHog analytics must default to off');
+expect(ANALYTICS.consent && ANALYTICS.consent.default === 'essential_only',
+  'config.mjs: visitor consent must default to essential_only');
+expect(has('assets/js/analytics.js'), 'missing assets/js/analytics.js');
+expect(has('.env.example'), 'missing .env.example (no-secret configuration example)');
+const gitignore = read('.gitignore');
+expect(/^\.env$/m.test(gitignore), '.gitignore: the local .env file must never be committed');
+
+const analyticsJs = read('assets/js/analytics.js');
+for (const event of ['product_intro_clicked', 'download_entry_clicked', 'download_clicked',
+  'docs_opened', 'github_opened']) {
+  expect(analyticsJs.includes(event), `analytics.js: missing allowed event ${event}`);
+}
+for (const prop of ['platform', 'version', 'package_type', 'placement', 'page', 'language',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
+  'last_utm_source', 'last_utm_medium', 'last_utm_campaign']) {
+  expect(analyticsJs.includes(prop), `analytics.js: missing allowed property ${prop}`);
+}
+expect(ANALYTICS.la51 && ANALYTICS.la51.enabled === false,
+  'config.mjs: 51LA must default to off until a real site id is configured');
+expect(ANALYTICS.baidu && ANALYTICS.baidu.enabled === false,
+  'config.mjs: Baidu Analytics must default to off until a real site id is configured');
+expect(!/allowOptOut/.test(read('tools/config.mjs')),
+  'config.mjs: dead allowOptOut key must stay removed from the config');
+expect(/PH_SDK_VERSION = env\('RG_POSTHOG_SDK_VERSION'\) \|\| '\d+\.\d+\.\d+'/.test(read('tools/config.mjs')),
+  'config.mjs: the PostHog SDK version must be pinned to an exact semver');
+
+expect(/PH_KEY_RE\s*=\s*\/\^phc_/.test(analyticsJs), 'analytics.js: must reject non-public PostHog keys');
+expect(!/phx_/.test(analyticsJs), 'analytics.js: must not reference a PostHog secret key format');
+expect(/CF_TOKEN_RE\s*=\s*\/\^\[a-f0-9\]\{32\}/.test(analyticsJs),
+  'analytics.js: the Cloudflare beacon must only load for a valid hex Site Token');
+expect(analyticsJs.includes('PH_SDK_URL_RE = /^https:\\/\\/cdn\\.jsdelivr\\.net\\/npm\\/posthog-js@\\d+\\.\\d+\\.\\d+\\/dist\\/array\\.js$/'),
+  'analytics.js: the PostHog SDK URL must be pinned to a versioned jsDelivr path');
+expect(analyticsJs.includes('before_send: sanitizePostHogEvent'),
+  'analytics.js: every PostHog event must pass through the before_send rebuild filter');
+expect(analyticsJs.includes('property_denylist: PH_DENYLIST'),
+  'analytics.js: the SDK property denylist must stay configured');
+expect(analyticsJs.includes('advanced_disable_flags: true'),
+  'analytics.js: feature-flag /flags/ requests must be disabled');
+expect(analyticsJs.includes('opt_out_capturing_by_default: true'),
+  'analytics.js: the SDK must start opted out until the visitor allows analytics');
+expect(analyticsJs.includes('opt_in_capturing({ captureEventName: false })'),
+  'analytics.js: re-allowing analytics must re-enable the SDK without emitting $opt_in');
+expect(analyticsJs.includes("PH_CONSENT_KEY = 'rg_analytics_ph_consent'"),
+  'analytics.js: the SDK consent mirror key must be the documented one');
+expect(analyticsJs.includes('function sanitizePostHogEvent(cr)') && analyticsJs.includes('$process_person_profile'),
+  'analytics.js: the before_send filter must rebuild properties from the allowlist');
+expect(analyticsJs.includes('disable_session_recording: true'), 'analytics.js: session recording must be off');
+expect(analyticsJs.includes('autocapture: false'), 'analytics.js: autocapture must be off');
+expect(analyticsJs.includes('capture_pageview: false'), 'analytics.js: automatic pageviews must be off');
+expect(analyticsJs.includes('capture_pageleave: false'), 'analytics.js: automatic pageleave must be off');
+expect(analyticsJs.includes('person_profiles: \'never\''), 'analytics.js: person profiles must be off');
+expect(analyticsJs.includes('persistence: \'memory\''), 'analytics.js: must not persist PostHog cookies');
+expect(!/\.identify\s*\(/.test(analyticsJs), 'analytics.js: must never identify a person');
+expect(analyticsJs.includes("CONSENT_VALUES = ['essential_only', 'analytics_allowed', 'analytics_denied']"),
+  'analytics.js: the three-state visitor consent model is missing');
+expect(analyticsJs.includes("CONSENT_KEY = 'rg_analytics_consent'"),
+  'analytics.js: missing the visitor consent storage key');
+expect(analyticsJs.includes("LEGACY_OPT_OUT_KEY = 'rg_analytics_opt_out'"),
+  'analytics.js: the legacy opt-out switch must stay respected');
+expect(analyticsJs.includes("ATTR_STORE = 'rg_analytics_utm'"), 'analytics.js: missing attribution storage');
+expect(/ATTR_TTL\s*=\s*90 \* 24 \* 60 \* 60 \* 1000/.test(analyticsJs),
+  'analytics.js: attribution storage must expire after 90 days');
+expect(analyticsJs.includes('ATTR_VERSION = 2'), 'analytics.js: attribution record must use the v2 whole-record shape');
+expect(analyticsJs.includes("LA51_SDK_URL = 'https://sdk.51.la/js-sdk-pro.min.js'"),
+  'analytics.js: 51LA must use the official V6 SDK URL');
+expect(analyticsJs.includes("BAIDU_SDK_PREFIX = 'https://hm.baidu.com/hm.js?'"),
+  'analytics.js: Baidu Analytics must use the official hm.js loader');
+expect(analyticsJs.includes('function cfConfigured()') && analyticsJs.includes('function laConfigured()')
+  && analyticsJs.includes('function bdConfigured()'),
+  'analytics.js: each pageview provider must own its own configuration check');
+expect(analyticsJs.includes('getProviderStates: providerStates'),
+  'analytics.js: the public interface must expose provider lifecycle states');
+expect(!/_trackPageview\s*\(/.test(analyticsJs),
+  'analytics.js: must not push a manual Baidu pageview (it would double count with auto PV)');
+expect(analyticsJs.includes('window.RGAnalytics'), 'analytics.js: missing the public RGAnalytics interface');
+expect(analyticsJs.includes('opt_out_capturing'), 'analytics.js: withdrawal must stop an already-initialised SDK');
+expect(/getConsent\(\) !== 'analytics_allowed'/.test(analyticsJs),
+  'analytics.js: events must be gated on the current consent state at send time');
+expect(/window\.localStorage\.removeItem\(ATTR_STORE\)/.test(analyticsJs),
+  'analytics.js: withdrawal must delete stored attribution data');
+expect(/localStorage\.removeItem\(PH_CONSENT_KEY\)/.test(analyticsJs),
+  'analytics.js: withdrawal must delete the SDK consent mirror key');
+expect(!/document\.body\.innerText|location\.href/.test(analyticsJs),
+  'analytics.js: must not read page text or full URLs with query strings');
+
+const buildJs = read('tools/build.mjs');
+expect(/analytics config: cloudflare\.enabled requires a valid/.test(buildJs),
+  'build.mjs: an enabled Cloudflare provider with an invalid Site Token must fail the build');
+expect(/analytics config: posthog\.projectKey is a secret key/.test(buildJs),
+  'build.mjs: a secret-format PostHog key must fail the build');
+expect(/analytics config: posthog\.projectKey must be a public/.test(buildJs),
+  'build.mjs: a malformed PostHog project key must fail the build');
+expect(/analytics config: posthog\.sdkUrl must be the version-pinned URL/.test(buildJs),
+  'build.mjs: an unpinned PostHog SDK URL must fail the build');
+expect(/analytics config: la51\.enabled requires the public id and ck/.test(buildJs),
+  'build.mjs: an enabled 51LA provider with invalid id/ck must fail the build');
+expect(/analytics config: la51\.sdkUrl must be the official SDK URL/.test(buildJs),
+  'build.mjs: a non-official 51LA SDK URL must fail the build');
+expect(/analytics config: baidu\.enabled requires the hex site id/.test(buildJs),
+  'build.mjs: an enabled Baidu provider with an invalid site id must fail the build');
+expect(/analytics config: consent\.default must be "essential_only"/.test(buildJs),
+  'build.mjs: a pre-granted consent default must fail the build');
+expect(/the configured value is not echoed/.test(buildJs),
+  'build.mjs: config validation errors must never echo the configured value');
+expect(!/analyticsHead/.test(buildJs),
+  'build.mjs: the Cloudflare beacon must not be injected statically; it is consent-gated at runtime');
+
+for (const pg of PAGES) {
+  const html = read(pg.out);
+  expect(!html.includes('static.cloudflareinsights.com'), `${pg.out}: Cloudflare beacon emitted without consent gating`);
+  expect(!html.includes('static/array.js'), `${pg.out}: PostHog SDK emitted without consent gating`);
+  expect(html.includes('assets/js/analytics.js'), `${pg.out}: analytics module is not linked`);
+  expect(html.includes('RG_ANALYTICS_CONFIG'), `${pg.out}: runtime analytics config is missing`);
+}
+for (const file of ['download.html', 'zh/download.html']) {
+  const html = read(file);
+  const attrs = [...html.matchAll(/data-rg-event="([^"]+)"\s+data-rg-platform="([^"]+)"\s+data-rg-package-type="([^"]+)"\s+data-rg-version="([^"]+)"/g)];
+  expect(attrs.length === 3, `${file}: expected 3 download event attribute sets, got ${attrs.length}`);
+  const combos = attrs.map((m) => `${m[1]}:${m[2]}:${m[3]}:${m[4]}`).sort();
+  expect(combos.join('|') === [
+    `download_clicked:macos:cli_mcp:${MACOS_RELEASE.version}`,
+    `download_clicked:macos:dmg:${MACOS_RELEASE.version}`,
+    `download_clicked:windows:installer:${WINDOWS_RELEASE.version}`,
+  ].sort().join('|'), `${file}: download event attributes do not match the platform/package contract`);
+}
+for (const [file, en] of [['privacy.html', true], ['zh/privacy.html', false]]) {
+  const html = read(file);
+  const section = (html.match(/<h2 id="telemetry">[\s\S]*?(?=<h2 id="scope">)/) || [''])[0];
+  expect(section.length > 0, `${file}: missing #telemetry section`);
+  const needles = en
+    ? ['Cloudflare Web Analytics', 'PostHog Cloud', 'GitHub Releases', 'Session Replay',
+      'essential only', 'analytics_allowed', 'analytics_denied', 'rg_analytics_consent',
+      'rg_analytics_utm', '90 days', 'data-rg-consent', 'Cross-border', 'retention',
+      'Error diagnosis', 'product analysis', 'this page is updated before',
+      '51LA', 'Baidu Analytics', 'rg_analytics_ph_consent', '1.467.12',
+      'distinct_id', 'versioned URL', 'whole record', 'no client-side stop call',
+      'Third-party pageview SDKs', 'query string', 'Hm_lvt_', '__vtins__', 'sets no cookies']
+    : ['Cloudflare Web Analytics', 'PostHog Cloud', 'GitHub Releases', 'Session Replay',
+      '仅必要', 'analytics_allowed', 'analytics_denied', 'rg_analytics_consent',
+      'rg_analytics_utm', '90 天', 'data-rg-consent', '跨境传输', '保留期限',
+      '错误诊断', '产品分析', '本页会在对应功能上线之前先行更新',
+      '51LA', '百度统计', 'rg_analytics_ph_consent', '1.467.12',
+      'distinct_id', '带版本号', '整条记录', '未提供客户端停止调用',
+      '第三方页面访问 SDK', '查询参数', 'Hm_lvt_', '__vtins__', '不使用 Cookie'];
+  for (const needle of needles) {
+    expect(section.includes(needle), `${file}: #telemetry section is missing "${needle}"`);
+  }
+  expect(!/no analytics scripts|没有统计脚本/.test(html), `${file}: stale "no analytics scripts" claim`);
+  // The two language versions must expose the same consent contract.
+  expect(html.includes('data-rg-consent-option="analytics_allowed"'), `${file}: consent control missing the allow option`);
+  expect(html.includes('data-rg-consent-option="essential_only"'), `${file}: consent control missing the essential-only option`);
+  expect(html.includes('data-rg-consent-option="analytics_denied"'), `${file}: consent control missing the refuse option`);
+}
+
+/* The pageview SDKs are vendor scripts: once allowed they send the page address (with its query
+ * string) and write first-party cookies. The privacy text and the event dictionary must say so,
+ * and must not slide back to an absolute "no cookies / full URLs are never recorded" claim. */
+const privacyClaims = [
+  ['privacy.html', [/no accounts, no cookies/i, /full URLs and unknown query parameters are never recorded/i,
+    /\(Cloudflare Web Analytics and PostHog\)\./]],
+  ['zh/privacy.html', [/没有账号、没有 Cookie/, /完整 URL 与未知查询参数不会被记录/,
+    /已允许官网统计（Cloudflare Web Analytics 与 PostHog）/]],
+];
+for (const [file, banned] of privacyClaims) {
+  const html = read(file);
+  for (const re of banned) expect(!re.test(html), `${file}: absolute claim came back -> ${re}`);
+}
+const eventsDoc = read('docs/ANALYTICS-EVENTS.md');
+expect(eventsDoc.includes('### 5.1'), 'docs/ANALYTICS-EVENTS.md: missing the third-party SDK disclosure section');
+for (const needle of ['Hm_lvt_', 'Hm_lpvt_', 'HMACCOUNT', '__vtins__', 'collect-v6.51.la', '查询参数']) {
+  expect(eventsDoc.includes(needle), `docs/ANALYTICS-EVENTS.md: third-party SDK disclosure is missing "${needle}"`);
 }
 
 /* ---------------- report ---------------- */
