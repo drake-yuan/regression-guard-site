@@ -25,3 +25,14 @@ regression-guard-site-v3.0.zip
 docs/v3.1-evidence/
 docs/v3.1-screenshots/
 V3.1-IMPLEMENTATION-REPORT.md
+
+# Local analytics configuration (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Analytics session reports and local agent evidence (working notes, not site content)
+WEBSITE-ANALYTICS-*.md
+docs/ANALYTICS-REAL-ACCOUNT-*.md
+docs/RELEASE-REPORT.md
+.workbuddy/

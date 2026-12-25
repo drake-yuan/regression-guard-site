@@ -4,6 +4,26 @@
  * and rerun npm run build; canonical, og:url, sitemap and llms.txt update together.
  */
 
+/**
+ * Minimal untracked-config loader (no dependency). If a local `.env` file
+ * exists in the repository root, KEY=VALUE lines are read into the environment
+ * WITHOUT overriding variables that are already set in the real environment.
+ * `.env` is git-ignored; `.env.example` documents the supported keys. Secret
+ * keys (phx_...) are never valid here - the build rejects that format outright.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const envPath = join(ROOT, '.env');
+if (existsSync(envPath)) {
+  for (const line of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+
 export const SITE = {
   name: 'Regression Guard',
   tagline: 'Verify what changed. Protect what must not.',
@@ -59,6 +79,88 @@ export const MACOS_RELEASE = {
   cliSize: '43.5 MB',
   cliBytes: 45591897,
   cliSha256: '7458395013d16270c2a3ca259c826cf2fefd229ecb6271b13e64b5434f04b3f2',
+};
+
+/**
+ * Site growth analytics. Single source of truth, OFF by default.
+ *
+ * Two independent switches must both be true before anything ships:
+ *   1. the operator switch below (or the RG_* environment variables),
+ *   2. the visitor's explicit consent ('analytics_allowed'), which is the
+ *      only state that loads any provider - see assets/js/analytics.js.
+ *
+ * Every provider is configured and validated on its own: one provider being
+ * disabled, misconfigured or failing to load never blocks another.
+ *
+ * A null/empty id/key means that provider stays off; nothing is injected, no
+ * script is loaded and no request is made. Cloudflare Site Tokens, PostHog
+ * Project Keys and 51LA / Baidu site ids are public browser identifiers; a
+ * PostHog Secret API Key (phx_...) must NEVER be placed here - the build
+ * fails outright and analytics.js rejects that format.
+ *
+ * Environment overrides (checked after the local `.env` file):
+ *   RG_ANALYTICS_ENABLED=1
+ *   RG_CF_ENABLED=1 / RG_CF_TOKEN
+ *   RG_POSTHOG_ENABLED=1 / RG_POSTHOG_PROJECT_KEY / RG_POSTHOG_API_HOST
+ *   RG_POSTHOG_SDK_VERSION / RG_POSTHOG_SDK_URL   (pinned, never "latest")
+ *   RG_51LA_ENABLED=1 / RG_51LA_ID / RG_51LA_CK / RG_51LA_SDK_URL
+ *   RG_BAIDU_ENABLED=1 / RG_BAIDU_SITE_ID
+ */
+const env = (name) => (typeof process !== 'undefined' && process.env ? process.env[name] || '' : '');
+const envFlag = (name) => env(name) === '1';
+const phApiHost = env('RG_POSTHOG_API_HOST') || 'https://us.i.posthog.com';
+
+/* PostHog Web SDK version pin. The loader URL is versioned on purpose: an
+ * unpinned /static/array.js changes behaviour (auto properties, consent keys,
+ * request shape) under the site at any time. Upgrading means editing these two
+ * values together and re-running analytics-sdk-qa + analytics-qa. */
+const PH_SDK_VERSION = env('RG_POSTHOG_SDK_VERSION') || '1.467.12';
+const PH_SDK_URL = env('RG_POSTHOG_SDK_URL')
+  || `https://cdn.jsdelivr.net/npm/posthog-js@${PH_SDK_VERSION}/dist/array.js`;
+
+/* 51LA V6 and Baidu Analytics are pageview-only providers for the China
+ * market. Both use the official install code: a public site id from the
+ * vendor console and the vendor's documented script URL. No ids are guessed
+ * or prefilled here. */
+const LA51_SDK_URL = 'https://sdk.51.la/js-sdk-pro.min.js';
+
+export const ANALYTICS = {
+  enabled: envFlag('RG_ANALYTICS_ENABLED'),
+  cloudflare: {
+    enabled: envFlag('RG_CF_ENABLED'),
+    token: env('RG_CF_TOKEN') || null,
+  },
+  posthog: {
+    enabled: envFlag('RG_POSTHOG_ENABLED'),
+    projectKey: env('RG_POSTHOG_PROJECT_KEY') || null,
+    apiHost: phApiHost,
+    uiHost: phApiHost.replace('.i.posthog.com', '.posthog.com'),
+    sdkVersion: PH_SDK_VERSION,
+    sdkUrl: PH_SDK_URL,
+  },
+  la51: {
+    enabled: envFlag('RG_51LA_ENABLED'),
+    id: env('RG_51LA_ID') || null,
+    ck: env('RG_51LA_CK') || null,
+    sdkUrl: LA51_SDK_URL,
+  },
+  baidu: {
+    enabled: envFlag('RG_BAIDU_ENABLED'),
+    siteId: env('RG_BAIDU_SITE_ID') || null,
+  },
+  // Visitor consent model. 'essential_only' is the only valid default: the
+  // build rejects any other value, analytics only start after the visitor
+  // explicitly allows them on the privacy page, and they can be withdrawn at
+  // any time (immediately effective).
+  consent: {
+    default: 'essential_only',
+  },
+  // GitHub aggregates Release asset downloads itself; the site sends no event.
+  githubReleases: {
+    enabled: true,
+    repo: 'drake-yuan/regression-guard-site',
+    tag: 'rg-v0.3.1',
+  },
 };
 
 /**

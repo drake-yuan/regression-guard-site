@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE, PAGES, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE } from './config.mjs';
+import { SITE, PAGES, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -107,6 +107,86 @@ function structuredData(page) {
   return `<script type="application/ld+json">\n${json}\n</script>`;
 }
 
+/* Growth analytics: each provider stays off until its own valid public
+ * identifier is configured, and each is validated independently so one
+ * provider's misconfiguration never silently disables another. When a
+ * provider is switched ON with an invalid value the build FAILS - a silently
+ * dropped tag would look like analytics are running when they are not. Error
+ * messages describe the expected format and never echo the configured value.
+ * The visitor consent model is the single gate at runtime: nothing is
+ * injected statically for any provider. */
+const CF_TOKEN_RE = /^[a-f0-9]{32}$/i;
+const PH_KEY_RE = /^phc_[A-Za-z0-9]+$/;
+const PH_HOST_RE = /^https:\/\/[a-z0-9.-]+\.i\.posthog\.com$/;
+const LA51_ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
+const BAIDU_ID_RE = /^[a-f0-9]{16,64}$/i;
+const analyticsMaster = ANALYTICS.enabled === true;
+
+if (ANALYTICS.consent && ANALYTICS.consent.default !== 'essential_only') {
+  throw new Error('analytics config: consent.default must be "essential_only"; a pre-granted default would make browsing equal to consent');
+}
+
+if (analyticsMaster && ANALYTICS.cloudflare.enabled === true
+  && !CF_TOKEN_RE.test(ANALYTICS.cloudflare.token || '')) {
+  throw new Error('analytics config: cloudflare.enabled requires a valid 32-character hex Site Token in ANALYTICS.cloudflare.token (or RG_CF_TOKEN); the configured value is not echoed');
+}
+if (analyticsMaster && ANALYTICS.posthog.enabled === true) {
+  const key = ANALYTICS.posthog.projectKey || '';
+  if (/^phx_/.test(key)) {
+    throw new Error('analytics config: posthog.projectKey is a secret key (the phx_... format); only the public phc_... project key may appear in a browser build. The configured value is not echoed');
+  }
+  if (!PH_KEY_RE.test(key)) {
+    throw new Error('analytics config: posthog.projectKey must be a public phc_... project key (or RG_POSTHOG_PROJECT_KEY); the configured value is not echoed');
+  }
+  if (!PH_HOST_RE.test(String(ANALYTICS.posthog.apiHost || ''))) {
+    throw new Error('analytics config: posthog.apiHost must be an https PostHog ingest host such as https://us.i.posthog.com or https://eu.i.posthog.com');
+  }
+  const pinned = `https://cdn.jsdelivr.net/npm/posthog-js@${ANALYTICS.posthog.sdkVersion}/dist/array.js`;
+  if (!/^\d+\.\d+\.\d+$/.test(String(ANALYTICS.posthog.sdkVersion || ''))
+    || ANALYTICS.posthog.sdkUrl !== pinned) {
+    throw new Error(`analytics config: posthog.sdkUrl must be the version-pinned URL ${pinned} (RG_POSTHOG_SDK_VERSION / RG_POSTHOG_SDK_URL); an unpinned "latest" loader is not allowed`);
+  }
+}
+if (analyticsMaster && ANALYTICS.la51.enabled === true) {
+  if (!LA51_ID_RE.test(String(ANALYTICS.la51.id || '')) || !LA51_ID_RE.test(String(ANALYTICS.la51.ck || ''))) {
+    throw new Error('analytics config: la51.enabled requires the public id and ck copied from the 51LA V6 console (RG_51LA_ID / RG_51LA_CK); the configured values are not echoed');
+  }
+  if (ANALYTICS.la51.sdkUrl !== 'https://sdk.51.la/js-sdk-pro.min.js') {
+    throw new Error('analytics config: la51.sdkUrl must be the official SDK URL https://sdk.51.la/js-sdk-pro.min.js');
+  }
+}
+if (analyticsMaster && ANALYTICS.baidu.enabled === true) {
+  if (!BAIDU_ID_RE.test(String(ANALYTICS.baidu.siteId || ''))) {
+    throw new Error('analytics config: baidu.enabled requires the hex site id from the 百度统计 install code (RG_BAIDU_SITE_ID); the configured value is not echoed');
+  }
+}
+
+const cfToken = analyticsMaster && ANALYTICS.cloudflare.enabled === true ? ANALYTICS.cloudflare.token : null;
+const phKey = analyticsMaster && ANALYTICS.posthog.enabled === true ? ANALYTICS.posthog.projectKey : null;
+const la51Id = analyticsMaster && ANALYTICS.la51.enabled === true ? ANALYTICS.la51.id : null;
+const la51Ck = analyticsMaster && ANALYTICS.la51.enabled === true ? ANALYTICS.la51.ck : null;
+const baiduId = analyticsMaster && ANALYTICS.baidu.enabled === true ? ANALYTICS.baidu.siteId : null;
+/* Every provider is loaded at RUNTIME by assets/js/analytics.js, gated on the
+ * visitor's consent ('analytics_allowed'). The build only embeds the validated
+ * public configuration; no third-party tag is emitted statically. */
+const analyticsConfig = {
+  enabled: analyticsMaster,
+  consent: { default: 'essential_only' },
+  cloudflare: cfToken ? { enabled: true, token: cfToken } : { enabled: false },
+  posthog: phKey
+    ? {
+        enabled: true,
+        projectKey: phKey,
+        apiHost: ANALYTICS.posthog.apiHost,
+        uiHost: ANALYTICS.posthog.uiHost,
+        sdkUrl: ANALYTICS.posthog.sdkUrl,
+      }
+    : { enabled: false },
+  la51: la51Id ? { enabled: true, id: la51Id, ck: la51Ck, sdkUrl: ANALYTICS.la51.sdkUrl } : { enabled: false },
+  baidu: baiduId ? { enabled: true, siteId: baiduId } : { enabled: false },
+};
+const analyticsBoot = `<script>window.RG_ANALYTICS_CONFIG=${JSON.stringify(analyticsConfig)};</script>`;
+
 const built = [];
 for (const page of PAGES) {
   const depth = page.out.split('/').length - 1;
@@ -118,19 +198,24 @@ for (const page of PAGES) {
   const cur = (k) => (page.navKey === k ? ' aria-current="page"' : '');
   // Download URL is configured once in config.mjs: a real URL becomes a link,
   // null becomes an honest disabled button with a pending tag.
-  const dlButton = (href, label, liveHint, pendingHint, cls) =>
+  const dlButton = (href, label, liveHint, pendingHint, cls, meta) =>
     href
       ? {
-          cta: `<a class="mk-btn ${cls}" href="${href}" target="_blank" rel="noopener">${label}<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>`,
+          cta: `<a class="mk-btn ${cls}" href="${href}" target="_blank" rel="noopener"${meta}>${label}<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>`,
           hint: liveHint,
         }
       : {
           cta: `<span class="mk-btn ${cls} is-pending" aria-disabled="true">${label}</span>`,
           hint: pendingHint,
         };
-  const win = dlButton(RELEASES.windows, d.dl_win_btn, d.dl_win_hint_live, d.dl_win_hint_pending, 'primary lg');
-  const mac = dlButton(RELEASES.macos, d.dl_mac_btn, d.dl_mac_hint_live, d.dl_mac_hint_pending, 'ghost lg');
-  const macCli = dlButton(RELEASES.macosCli, d.dl_cli_btn, d.dl_cli_hint_live, d.dl_cli_hint_pending, 'ghost lg');
+  const dlMeta = (platform, packageType, version) =>
+    ` data-rg-event="download_clicked" data-rg-platform="${platform}" data-rg-package-type="${packageType}" data-rg-version="${version}"`;
+  const win = dlButton(RELEASES.windows, d.dl_win_btn, d.dl_win_hint_live, d.dl_win_hint_pending,
+    'primary lg', dlMeta('windows', 'installer', WINDOWS_RELEASE.version));
+  const mac = dlButton(RELEASES.macos, d.dl_mac_btn, d.dl_mac_hint_live, d.dl_mac_hint_pending,
+    'ghost lg', dlMeta('macos', 'dmg', MACOS_RELEASE.version));
+  const macCli = dlButton(RELEASES.macosCli, d.dl_cli_btn, d.dl_cli_hint_live, d.dl_cli_hint_pending,
+    'ghost lg', dlMeta('macos', 'cli_mcp', MACOS_RELEASE.version));
   const dlVars = {
     winCta: win.cta,
     winHint: win.hint,
@@ -231,6 +316,7 @@ ${cells.join('\n')}
     year: SITE.year,
     robots: page.noindex ? '<meta name="robots" content="noindex,follow">' : '',
     jsonld: structuredData(page),
+    analyticsBoot,
   };
   // Fill the page body first, then the layout: {{p}} / {{home}} inside the body must resolve too
   vars.body = fill(read('src/pages/' + page.src).trim(), vars, page.src);

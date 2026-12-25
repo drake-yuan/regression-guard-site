@@ -78,17 +78,19 @@ stale. `BASE=` overrides the origin, so the same script can check a local previe
 | `src/pages/*.html` | Page bodies (EN + ZH for `index` / `download` / `docs-*` / `access` / `privacy`, plus `404`) |
 | `src/ui.json` | Nav (product / download / docs / privacy + language), footer, download CTA and skip-link strings in both languages |
 | `src/sprite.svg` | 25 stroked icon symbols, referenced as `<use href="#mi-*">` |
-| `tools/config.mjs` | Single config source: domain, repository URLs, `RELEASES` download URLs (null until a public address exists), Windows/macOS release facts, page inventory, hreflang, JSON-LD types |
+| `tools/config.mjs` | Single config source: domain, repository URLs, `RELEASES` download URLs (null until a public address exists), `ANALYTICS` switches (off by default), Windows/macOS release facts, page inventory, hreflang, JSON-LD types |
 | `tools/build.mjs` | Build script, dependency-free |
 | `tools/checks.mjs` | Static release gate: links, anchors, assets, canonical/hreflang, JSON-LD, sitemap, claim guard |
 | `tools/shots.mjs` | Browser QA: 19 pages x 7 widths (desktop, tablet, mobile) plus keyboard/ARIA interaction and route assertions |
 | `tools/a11y.mjs` | Optional axe-core WCAG audit; skipped when the optional package is absent |
 | `tools/live.mjs` | Post-deploy verification against the live Pages origin |
+| `tools/analytics-qa.mjs` | Three-layer analytics QA: unit/API contract, real posthog-js SDK with network interception, browser acceptance (consent recovery, provider matrix, UTM expiry, build config validation, artifact privacy scan) |
 | `tools/serve.mjs` | Local preview server |
 | `tools/snap.mjs` | Section screenshots for visual inspection |
 | `tools/assets.mjs` | Generates `og.png` and the touch icon |
 | `assets/css/site.css` | Single source of truth for styles (dark brand surface + light product surface) |
 | `assets/js/site.js` | Dependency-free: sticky nav, mobile menu, tabs, FAQ, active-section highlight, sidebar TOC highlight, copy buttons |
+| `assets/js/analytics.js` | Dependency-free, off by default: three-state consent visitor manager shared by independent providers (PostHog events, Cloudflare / 51LA / Baidu pageviews), pinned PostHog SDK with `before_send` allowlist rebuild, whole-record UTM v2 attribution with 90-day physical expiry, per-provider lifecycle states, silent failure |
 | `assets/img/` | Workspace design storyboards, social image, brand mark pair — brand assets, not MIT |
 | `index.html` `zh/` `download.html` `docs.html` `docs/` `privacy.html` `access.html` `404.html` | **Generated** — do not edit |
 
@@ -155,14 +157,87 @@ inside `tools/config.mjs` and `assets/js/site.js`; `tools/checks.mjs` enforces t
   production credentials and customer data are never requested.
 - **Security copy states boundaries, not absolutes.** No "data never leaves the device under any
   circumstances"; the security page lists what the current version does and what it does not include.
-- **The site collects nothing automatically.** No analytics, no cookies, no font CDN — verifiable
-  request by request in the browser network panel. Hosting logs belong to GitHub.
+- **The site collects nothing automatically by default.** Analytics requires two independent gates:
+  the operator must configure at least one provider with a valid public value in `ANALYTICS`
+  (`tools/config.mjs`, or `RG_*` environment variables / an untracked `.env`; see `.env.example`),
+  AND the visitor must explicitly allow analytics on the privacy page
+  (`rg_analytics_consent = analytics_allowed`; default is essential_only, withdrawal is immediate).
+  Each provider is configured and validated on its own; one being off, misconfigured or failing never
+  blocks another. Invalid or secret-format values fail the build; no cookies, no font CDN, no
+  third-party request in the default build — verifiable request by request in the browser network
+  panel. Hosting logs belong to GitHub. Event dictionary and metric definitions:
+  `docs/ANALYTICS-EVENTS.md`. Local analytics behaviour QA: `npm run analytics-qa`.
+
+## Analytics
+
+Providers (all off until configured AND allowed by the visitor):
+
+| Provider | Role | Official loader | Default state |
+| --- | --- | --- | --- |
+| PostHog Web | 5 allowlisted conversion events | `cdn.jsdelivr.net/npm/posthog-js@<pinned>/dist/array.js` | off; `before_send` rebuilds each payload from the 13-property allowlist |
+| Cloudflare Web Analytics | pageviews | `static.cloudflareinsights.com/beacon.min.js` | off |
+| 51LA V6 | pageviews (China market candidate) | `sdk.51.la/js-sdk-pro.min.js` | **NOT CONFIGURED** (no id/ck in the repository; never loads) |
+| Baidu Analytics | pageviews (China market supplement) | `hm.baidu.com/hm.js?<siteId>` | **NOT CONFIGURED** (no site id in the repository; never loads) |
+
+Withdrawal is immediate for every started provider: PostHog is opted out and its mirrored consent
+keys (`rg_analytics_ph_consent`, `rg_analytics_ph_consent_out_at`) are deleted; Cloudflare, 51LA and
+Baidu script nodes are removed and future loads are blocked. Those three vendors publish no
+client-side stop call, so a pageview already sent during the current page load cannot be recalled
+(stated in the privacy policy and `docs/ANALYTICS-EVENTS.md`).
+
+**Vendor pageview SDKs disclose the page address and set cookies.** Cloudflare, 51LA and Baidu are
+the vendors' own official scripts. Once allowed, the Baidu and 51LA SDKs send the current page
+address (including its query string, e.g. UTM parameters in the link) to their servers and write
+first-party cookies / local storage on this site's domain (Baidu: `Hm_lvt_*`, `Hm_lpvt_*`,
+`HMACCOUNT`, `localStorage Hm_lvt_*`; 51LA: `__51uvsct__*`, `__51vcke__*`, `__51vuft__*`,
+`__vtins__*`). The site cannot rewrite that and does not delete vendor-written cookies on
+withdrawal. The privacy page and `docs/ANALYTICS-EVENTS.md` §5.1 state this; PostHog events are
+different — their payloads never carry the full URL.
+
+Cloudflare, 51LA and Baidu are pageview-only SDKs that count once per script execution, so each is
+loaded **at most one script per page load**: a repeated allow, a withdraw followed by a re-allow on
+the same page, or a withdraw while the script is still in flight never appends a second script
+(51LA's `LA.init` also runs at most once per page load); a re-allow reuses the SDK that already
+loaded and reports `INITIALIZED` again. A failed load is terminal for that page load. When the page
+already carries an SDK node from another source (a manual install), the provider reports `EXTERNAL`
+and nothing is appended. Rules and state table: `docs/ANALYTICS-EVENTS.md` §2.1.
+
+**PostHog SDK pin and upgrade process.** `ANALYTICS.posthog.sdkVersion` / `sdkUrl` in
+`tools/config.mjs` default to `1.467.12` and `https://cdn.jsdelivr.net/npm/posthog-js@1.467.12/dist/array.js`;
+`tools/build.mjs` rejects any `sdkUrl` that is not exactly that versioned URL, and
+`assets/js/analytics.js` re-checks the same shape at runtime. Upgrading:
+
+1. `npm install --save-dev --save-exact posthog-js@<new-version>` (updates `package.json` + lockfile).
+2. Set `RG_POSTHOG_SDK_VERSION=<new-version>` (or edit the default in `tools/config.mjs`); keep
+   `RG_POSTHOG_SDK_URL` empty so the versioned URL is derived, or set it to the exact derived URL.
+3. `npm run build` and `npm run analytics-qa` — the QA loads the real `node_modules/posthog-js`
+   bundle and fails if the SDK starts sending non-allowlisted properties or changes the payload shape.
+4. If the SDK's `before_send` contract or consent key behaviour changes, update `assets/js/analytics.js`
+   and the privacy page text in the same change.
+
+### Local real-account config (untracked)
+
+Real 51LA / Baidu ids live only in a local file that git ignores (`.env.*`, so
+`.env.accounts.local` works and `.env.example` stays tracked). Copy it to `.env`, switch on only
+what you are testing, build, and delete `.env` again:
+
+```bash
+cp .env.accounts.local .env            # then set RG_ANALYTICS_ENABLED=1 and the provider switch
+npm run build                          # embeds the public ids into window.RG_ANALYTICS_CONFIG
+rm .env && npm run build               # back to the analytics-off baseline
+```
+
+The default gates (`npm run check`, `npm run analytics-qa`) require an analytics-off build, so
+never run them while `.env` enables a provider — an enabled `.env` overrides the env vars the QA
+spawns the build with. `docs/ANALYTICS-REAL-ACCOUNT-INTEGRATION-REPORT.md` records the local
+verification done with the real accounts.
 
 ## QA
 
 ```bash
 npm run check          # static gate, no browser needed
 npx playwright install chromium   # once, for the browser checks
+npm run analytics-qa   # real SDK + network interception; no server needed
 npm run serve          # in another terminal
 npm run shots
 npm run a11y           # optional, needs npm i -D @axe-core/playwright
@@ -170,6 +245,7 @@ npm run a11y           # optional, needs npm i -D @axe-core/playwright
 
 | Layer | Assertions |
 | --- | --- |
+| `analytics-qa.mjs` | 18 scenario groups (unit/API consent contract, default-off isolation, essential_only zero requests, real-SDK allow flow with exact minimal payload, withdrawal, allowed→denied→allowed recovery on the same page / reload / legacy opt-out, races during SDK loading and init failure, PostHog × Cloudflare on/fail/off matrix, 51LA-only / Baidu-only / secret-key rejection, **Baidu lifecycle** (allow→withdraw→allow, repeated allow, denied cold start, withdraw while in flight, external hm.js node, terminal failure, reload), **51LA lifecycle** (one SDK, one `LA.init`, withdraw/re-allow, in-flight withdraw, external node, failure, reload), **Cloudflare beacon lifecycle**, **provider switches** (master switch off loads neither; both on stay independent), UTM v2 whole-record + 90-day physical expiry + legacy migration, default-build artifact privacy scan, build-time config validation without echoing values) |
 | `checks.mjs` | Every internal link and anchor resolves; every `src` / SVG symbol exists; canonical uses the directory form; self + reciprocal + x-default hreflang; JSON-LD parses, has the right type and **no `Offer`**; sitemap hreflang and directory-form URLs; no sub-12px font sizes; English code comments; banned capability/cost claims, internal release-management wording and absolute security promises cannot return; hero copy + buttons, unified nav (4 items + language switch, `aria-current="page"`), footer without the source-repo link, download facts (`v0.3.1` / `Setup.exe` / macOS `Experimental` / pending state), all seven security sections and the docs back-link guard |
 | `shots.mjs` | 19 pages x 7 widths (1440 / 1080 / 1024 / 820 / 768 / 390 / 320): status 200, zero horizontal overflow, rendered min font >= 12px, zero broken images, zero console errors, zero external requests, zero failed requests; skip link is the first Tab stop; demo tabs enforce a single `aria-selected`, `aria-labelledby`, roving tabindex and Arrow/Home/End keys; FAQ accordion keeps one item open; mobile menu `aria-expanded`, Escape and outside click; nav/download/privacy routing stays in the current language; hero buttons resolve; download cards, docs shell (left directory + right content, column/top alignment with a homepage anchor) verified |
 | `a11y.mjs` | Optional axe-core WCAG 2.0/2.1 A+AA scan. Not a required dependency, so the zero-dependency build is preserved; structural a11y is always covered by `shots.mjs` |
