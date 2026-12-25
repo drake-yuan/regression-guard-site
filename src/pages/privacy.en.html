@@ -10,6 +10,7 @@
 <a href="#access">Access protection</a>
 <a href="#limits">Current limits</a>
 <a href="#site">About this website</a>
+<a href="#telemetry">Product usage data &amp; telemetry</a>
 <a href="#scope">Scope of this page</a>
 </nav>
 </aside>
@@ -24,6 +25,7 @@
 <a href="#access">Access protection</a>
 <a href="#limits">Current limits</a>
 <a href="#site">About this website</a>
+<a href="#telemetry">Product usage data &amp; telemetry</a>
 <a href="#scope">Scope of this page</a>
 </nav>
 </details>
@@ -57,7 +59,7 @@
 <h2 id="no-upload">No default data upload</h2>
 <ul>
 <li>No account system.</li>
-<li>No telemetry.</li>
+<li>No telemetry in the local product.</li>
 <li>No usage reporting.</li>
 <li>No automatic upload.</li>
 <li>Workspace feedback stays local unless you explicitly export it or submit it yourself.</li>
@@ -82,9 +84,30 @@
 </ul>
 
 <h2 id="site">About this website</h2>
-<p>The sections above describe the local product. This website itself is static: no accounts, no cookies, no analytics scripts, no advertising pixels and no third-party font or icon CDNs.</p>
+<p>The sections above describe the local product. This website itself is static: no accounts, no advertising pixels and no third-party font or icon CDNs. Optional, privacy-first aggregate analytics may be enabled on the website; the exact boundaries are described below.</p>
 <p>The site is hosted on GitHub Pages. Like any web host, GitHub processes standard request logs under its own privacy statement; those logs are outside our control and we do not receive them.</p>
 <p>If you request early access or report a problem through a public GitHub issue, what you write there is public and indexed by search engines — never paste source code, tokens, API keys or customer data.</p>
+
+<h2 id="telemetry">Product usage data &amp; telemetry</h2>
+<p>The local desktop product ships with no telemetry today. If diagnostic or usage telemetry is introduced later, its sole purpose would be error diagnosis and product analysis, enabled only by explicit opt-in per installation and described here before it goes live. The website and the desktop product are separate: website analytics never reads files, projects, runs or verification evidence on your machine.</p>
+<p><b>Services used on this website.</b> Cloudflare Web Analytics may be used for aggregate traffic and page performance; PostHog Cloud may be used for a small set of explicitly named conversion events; 51LA V6 (China market) and Baidu Analytics (China market) may be enabled as independent pageview-only providers; GitHub Releases aggregates installer downloads on GitHub's side, and the website does not collect download counts itself. Each service is switched off until a valid public configuration value is supplied, and each can be disabled or fail independently without affecting the others. With no configuration, no third-party script is loaded and no event is sent; the repository ships with no analytics ids.</p>
+<p><b>Your consent decides everything.</b> Even when the site operator has enabled analytics in the build configuration, the website still starts in the "essential only" state: no provider is loaded and no event is sent. Only after you explicitly choose "allow analytics" below do the configured services start collecting — and they share a single consent state, so one provider can never be running while another is refused. Continuing to browse is never treated as consent. You can switch back to "essential only" or choose "refuse" at any time; withdrawal takes effect immediately: further events stop, an already-initialised PostHog SDK is opted out, the Cloudflare / 51LA / Baidu script nodes are removed and blocked from loading again (these vendors publish no client-side stop call, so a pageview already sent during the current page load cannot be recalled), and attribution data stored in your browser by this site is deleted.</p>
+<details class="mk-details" data-rg-consent hidden>
+<summary>Analytics settings (this website only)</summary>
+<p>This setting only affects the anonymous analytics of this website; it never affects anything the Regression Guard desktop product does. Your choice is stored in this site's <code>localStorage</code> under <code>rg_analytics_consent</code> and is only read by this site. While analytics are allowed, the PostHog SDK mirrors the choice in <code>rg_analytics_ph_consent</code>; both keys, together with the SDK's <code>_out_at</code> timestamp, are deleted on withdrawal.</p>
+<p><button class="mk-btn ghost" type="button" data-rg-consent-option="essential_only" aria-pressed="false">Essential only (default)</button> <button class="mk-btn ghost" type="button" data-rg-consent-option="analytics_allowed" aria-pressed="false">Allow analytics</button> <button class="mk-btn ghost" type="button" data-rg-consent-option="analytics_denied" aria-pressed="false">Refuse</button></p>
+<p data-rg-consent-status aria-live="polite" data-rg-consent-text-essential_only="Current state: essential only — no third-party analytics are loaded." data-rg-consent-text-analytics_allowed="Current state: analytics allowed — the configured analytics services load while this stays on." data-rg-consent-text-analytics_denied="Current state: analytics refused — no third-party analytics are loaded and attribution data stored by this site has been deleted."></p>
+</details>
+<p><b>Data categories collected.</b> Aggregate page views and performance measurements; the five named conversion events (product introduction, download entry, download click, docs opened, GitHub opened); and only these event properties: <code>platform</code>, <code>version</code>, <code>package_type</code>, <code>placement</code>, <code>page</code>, <code>language</code>, <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>, <code>last_utm_source</code>, <code>last_utm_medium</code> and <code>last_utm_campaign</code>. Standard <code>utm_term</code> is accepted as an original landing attribute but is not sent with events. Before any PostHog request leaves the browser, the payload is rebuilt from that allowlist: page URL, referrer, user agent, screen size, timezone, session and all other automatic SDK properties are stripped, and only four non-identifying transport fields are kept (the public project token, a random per-page-load <code>distinct_id</code>, a random event id and a "never create a person profile" flag). Session Replay, automatic interaction capture, automatic pageviews and feature-flag requests are off; no person profile is built and an email address is never used as an anonymous identifier.</p>
+<p><b>Data categories never collected.</b> Source code, business contract content, project paths, browser page text, prompts or agent conversations, tokens, secrets, environment variables, form bodies, email addresses, passwords and sensitive URL parameters. Event properties for events this site sends come from a fixed allowlist and never include the full URL or unknown query parameters; the next paragraph covers the third-party pageview SDKs.</p>
+<p><b>Third-party pageview SDKs: page address and cookies.</b> Once loaded, the Baidu Analytics and 51LA pageview SDKs run with their own official default behaviour and this site cannot rewrite what they report: they send the current page address — including the query string of that page, such as UTM parameters carried in the link — to their own servers, and they write first-party cookies and local storage on this site's domain (Baidu Analytics: <code>Hm_lvt_*</code>, <code>Hm_lpvt_*</code>, <code>HMACCOUNT</code> and a <code>localStorage</code> key <code>Hm_lvt_*</code>; 51LA: <code>__51uvsct__*</code>, <code>__51vcke__*</code>, <code>__51vuft__*</code>, <code>__vtins__*</code>). Avoid putting sensitive query parameters in links to this site; the site's pages work without any. Cloudflare Web Analytics sets no cookies. After withdrawal the SDK script nodes are removed and this site makes no further analytics requests, but cookies already written by those vendors' SDKs are not deleted by this site — clear this site's cookies in your browser if you want them gone.</p>
+<p><b>Local storage of attribution data.</b> Only while you have allowed analytics, this site stores the standard UTM parameter values from your landing URL (never the full URL, never unknown parameters) in this site's <code>localStorage</code> under <code>rg_analytics_utm</code>. First-touch is written once as a whole record; last-touch is replaced as a whole record on each landing URL that carries at least one valid UTM parameter, and a landing without UTM parameters overwrites nothing. First-touch and last-touch each expire 90 days after their own write timestamp, and expired parts are removed from storage when the record is next read. These values are not personal identifiers and are not used for cross-site tracking. The moment you refuse or withdraw consent, this data is deleted immediately.</p>
+<p><b>How to change or withdraw consent.</b> Use the analytics settings above at any time; withdrawal takes effect immediately. You can also block third-party scripts and requests through your browser or network filter. The older manual switch (setting <code>rg_analytics_opt_out=1</code> in <code>localStorage</code>) is still respected and is treated as "refuse". The site maintainer can independently disable each provider in the build configuration; disabling one never affects another, and disabling PostHog stops all conversion events. The PostHog SDK is pinned to version 1.467.12 and loaded from a versioned URL, never an unversioned "latest" bundle. GitHub Releases download counts are provided by GitHub and are not controlled by website scripts.</p>
+<p><b>Cross-border transfers and retention.</b> Where Cloudflare, PostHog, 51LA and Baidu Analytics process data depends on each provider's account configuration (PostHog defaults to a US region, with an EU region available; the China-market providers process data in mainland China when enabled); data may be processed outside your country. All of them are aggregate, anonymous-level analytics. Retention periods follow each provider's actual dashboard configuration; this site adds no long-lived person identifier to events. When the analytics configuration changes, this page is updated before the corresponding change goes live.</p>
+<details class="mk-details">
+<summary>Diagnostic errors vs. product analysis</summary>
+<p>Error diagnosis and product analysis are different purposes and require separate authorization. Error diagnosis would mean technical failure details needed to fix a broken flow; product analysis means aggregate counts of which entry points or download packages are used. Neither is enabled by default. If either is introduced in the future, this page will state exactly which data it uses and ask for explicit opt-in before collection starts.</p>
+</details>
 
 <h2 id="scope">Scope of this page</h2>
 <p>This page describes the actual behavior of the current version. It is not a legal contract and makes no absolute security guarantee. If accounts, cloud services or new data flows are added later, this page will be updated before the feature goes live.</p>
