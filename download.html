@@ -130,7 +130,7 @@
 <h3>Windows<span class="mk-osbadge">v0.3.1 preview</span></h3>
 <p class="mk-osname">Windows client</p>
 <p class="mk-osreq">Windows 10 / 11 on x64</p>
-<div class="mk-osact"><a class="mk-btn primary lg" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-Setup.exe" target="_blank" rel="noopener">Download the Windows installer<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
+<div class="mk-osact"><a class="mk-btn primary lg" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-Setup.exe" target="_blank" rel="noopener" data-rg-event="download_clicked" data-rg-platform="windows" data-rg-package-type="installer" data-rg-version="0.3.1">Download the Windows installer<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
 <p class="mk-hint">Use the button to download the installer, then run Setup.exe.</p>
 </article>
 
@@ -139,7 +139,7 @@
 <h3>macOS<span class="mk-osbadge">v0.3.1 experimental</span></h3>
 <p class="mk-osname">macOS client</p>
 <p class="mk-osreq">Apple Silicon (M series) Macs</p>
-<div class="mk-osact"><a class="mk-btn ghost lg" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-0.3.1-macOS-arm64.dmg" target="_blank" rel="noopener">Download for macOS<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
+<div class="mk-osact"><a class="mk-btn ghost lg" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-0.3.1-macOS-arm64.dmg" target="_blank" rel="noopener" data-rg-event="download_clicked" data-rg-platform="macos" data-rg-package-type="dmg" data-rg-version="0.3.1">Download for macOS<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
 <p class="mk-hint">Use the button to download the DMG, then drag Regression Guard into Applications.</p>
 </article>
 
@@ -151,7 +151,7 @@
 <section class="mk-dlsec mk-osalt" id="macos-cli">
 <h2>CLI / MCP edition</h2>
 <p>For macOS users who deploy the CLI / MCP runtime on its own.</p>
-<div class="mk-osact"><a class="mk-btn ghost lg" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/regression-guard-macos-arm64-v0.3.1.tar.gz" target="_blank" rel="noopener">Download CLI / MCP<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
+<div class="mk-osact"><a class="mk-btn ghost lg" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/regression-guard-macos-arm64-v0.3.1.tar.gz" target="_blank" rel="noopener" data-rg-event="download_clicked" data-rg-platform="macos" data-rg-package-type="cli_mcp" data-rg-version="0.3.1">Download CLI / MCP<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
 <p class="mk-hint">Use the button to download the standalone CLI / MCP package.</p>
 </section>
 
@@ -175,5 +175,7 @@
 </div></footer>
 
 <script src="assets/js/site.js" defer></script>
+<script>window.RG_ANALYTICS_CONFIG={"enabled":false,"consent":{"default":"essential_only"},"cloudflare":{"enabled":false},"posthog":{"enabled":false},"la51":{"enabled":false},"baidu":{"enabled":false}};</script>
+<script src="assets/js/analytics.js" defer></script>
 </body>
 </html>
