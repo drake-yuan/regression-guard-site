@@ -15,11 +15,23 @@ No bundler, no runtime framework, no third-party requests.
 
 | Platform | URL | Status |
 | --- | --- | --- |
-| GitHub Pages | `https://drake-yuan.github.io/regression-guard-site/` | **Canonical address**; published from the `main` branch root |
+| GitHub Pages | `https://drake-yuan.github.io/regression-guard-site/` | **Canonical address**; built and deployed by `.github/workflows/pages.yml` (Actions artifact) from `main` |
 | Other mirrors | — | Not enabled. If one is added, the URL above stays the only public address |
 
-There is no `gh-pages` branch. Build output lands in the repository root, so `main` is the
-deployed content — there is no source/published pair that can drift out of sync.
+There is no `gh-pages` branch. The generated pages stay committed in the repository root, so the
+source and the published tree never drift. On every `push` to `main` (or a manual
+`workflow_dispatch`) `.github/workflows/pages.yml` re-runs `npm ci`, `npm run check`,
+`npm run analytics-qa` and `npm run build`, stages the published files with
+`tools/stage-site.mjs` into `_site/`, uploads the Pages artifact and deploys it with
+`actions/deploy-pages`. Repository **Settings → Pages → Source** must be **GitHub Actions**.
+
+That workflow is also the only place where the production analytics identifiers enter a build:
+it passes the Repository Secrets `RG_ANALYTICS_ENABLED`, `RG_51LA_ID`, `RG_51LA_CK` and
+`RG_BAIDU_SITE_ID` to the build step as environment variables (through
+`tools/ci-analytics.mjs`, which only emits an `enabled=1|0` flag). The deployed HTML can carry
+them while the repository and its history never do; without the secrets analytics simply stays
+off. The workflow runs on `push: main` and `workflow_dispatch` only — never on `pull_request`,
+so a fork PR cannot see the secrets. Operator's manual: `docs/ANALYTICS-PRODUCTION.md`.
 
 ## Product status
 
@@ -176,8 +188,8 @@ Providers (all off until configured AND allowed by the visitor):
 | --- | --- | --- | --- |
 | PostHog Web | 5 allowlisted conversion events | `cdn.jsdelivr.net/npm/posthog-js@<pinned>/dist/array.js` | off; `before_send` rebuilds each payload from the 13-property allowlist |
 | Cloudflare Web Analytics | pageviews | `static.cloudflareinsights.com/beacon.min.js` | off |
-| 51LA V6 | pageviews (China market candidate) | `sdk.51.la/js-sdk-pro.min.js` | **NOT CONFIGURED** (no id/ck in the repository; never loads) |
-| Baidu Analytics | pageviews (China market supplement) | `hm.baidu.com/hm.js?<siteId>` | **NOT CONFIGURED** (no site id in the repository; never loads) |
+| 51LA V6 | pageviews (China market candidate) | `sdk.51.la/js-sdk-pro.min.js` | off by default; no id/ck in the repository. Production can enable it through Repository Secrets at build time (`docs/ANALYTICS-PRODUCTION.md`) |
+| Baidu Analytics | pageviews (China market supplement) | `hm.baidu.com/hm.js?<siteId>` | off by default; no site id in the repository. Production can enable it through Repository Secrets at build time (`docs/ANALYTICS-PRODUCTION.md`) |
 
 Withdrawal is immediate for every started provider: PostHog is opted out and its mirrored consent
 keys (`rg_analytics_ph_consent`, `rg_analytics_ph_consent_out_at`) are deleted; Cloudflare, 51LA and
@@ -232,6 +244,25 @@ never run them while `.env` enables a provider — an enabled `.env` overrides t
 spawns the build with. `docs/ANALYTICS-REAL-ACCOUNT-INTEGRATION-REPORT.md` records the local
 verification done with the real accounts.
 
+### Production: Repository Secrets (build-time, never committed)
+
+`.github/workflows/pages.yml` reads four Repository Secrets in one step and hands the build the
+same `RG_*` variables a local `.env` would set:
+
+| Secret | Meaning |
+| --- | --- |
+| `RG_ANALYTICS_ENABLED` | explicit master switch; must be exactly `1` |
+| `RG_51LA_ID` | 51LA console app id |
+| `RG_51LA_CK` | 51LA console ck (browser-side init value, public once live) |
+| `RG_BAIDU_SITE_ID` | hex site id after `hm.js?` in the Baidu install code |
+
+`tools/ci-analytics.mjs` turns them into one `enabled=1|0` flag: on only when the master switch is
+`1` **and** all three identifiers are present; anything missing keeps every provider off (never a
+half-enabled config); a malformed identifier fails the build validation with no echo. Secrets are
+passed as `env:` only — never on a command line, never printed, and the workflow has no
+`pull_request` trigger. The ids are public browser identifiers: the deployed HTML carries them in
+`window.RG_ANALYTICS_CONFIG`. Step-by-step operator's manual: `docs/ANALYTICS-PRODUCTION.md`.
+
 ## QA
 
 ```bash
@@ -245,7 +276,7 @@ npm run a11y           # optional, needs npm i -D @axe-core/playwright
 
 | Layer | Assertions |
 | --- | --- |
-| `analytics-qa.mjs` | 18 scenario groups (unit/API consent contract, default-off isolation, essential_only zero requests, real-SDK allow flow with exact minimal payload, withdrawal, allowed→denied→allowed recovery on the same page / reload / legacy opt-out, races during SDK loading and init failure, PostHog × Cloudflare on/fail/off matrix, 51LA-only / Baidu-only / secret-key rejection, **Baidu lifecycle** (allow→withdraw→allow, repeated allow, denied cold start, withdraw while in flight, external hm.js node, terminal failure, reload), **51LA lifecycle** (one SDK, one `LA.init`, withdraw/re-allow, in-flight withdraw, external node, failure, reload), **Cloudflare beacon lifecycle**, **provider switches** (master switch off loads neither; both on stay independent), UTM v2 whole-record + 90-day physical expiry + legacy migration, default-build artifact privacy scan, build-time config validation without echoing values) |
+| `analytics-qa.mjs` | 19 scenario groups (adds the Repository Secrets contract: missing / partial / complete / malformed) (unit/API consent contract, default-off isolation, essential_only zero requests, real-SDK allow flow with exact minimal payload, withdrawal, allowed→denied→allowed recovery on the same page / reload / legacy opt-out, races during SDK loading and init failure, PostHog × Cloudflare on/fail/off matrix, 51LA-only / Baidu-only / secret-key rejection, **Baidu lifecycle** (allow→withdraw→allow, repeated allow, denied cold start, withdraw while in flight, external hm.js node, terminal failure, reload), **51LA lifecycle** (one SDK, one `LA.init`, withdraw/re-allow, in-flight withdraw, external node, failure, reload), **Cloudflare beacon lifecycle**, **provider switches** (master switch off loads neither; both on stay independent), UTM v2 whole-record + 90-day physical expiry + legacy migration, default-build artifact privacy scan, build-time config validation without echoing values) |
 | `checks.mjs` | Every internal link and anchor resolves; every `src` / SVG symbol exists; canonical uses the directory form; self + reciprocal + x-default hreflang; JSON-LD parses, has the right type and **no `Offer`**; sitemap hreflang and directory-form URLs; no sub-12px font sizes; English code comments; banned capability/cost claims, internal release-management wording and absolute security promises cannot return; hero copy + buttons, unified nav (4 items + language switch, `aria-current="page"`), footer without the source-repo link, download facts (`v0.3.1` / `Setup.exe` / macOS `Experimental` / pending state), all seven security sections and the docs back-link guard |
 | `shots.mjs` | 19 pages x 7 widths (1440 / 1080 / 1024 / 820 / 768 / 390 / 320): status 200, zero horizontal overflow, rendered min font >= 12px, zero broken images, zero console errors, zero external requests, zero failed requests; skip link is the first Tab stop; demo tabs enforce a single `aria-selected`, `aria-labelledby`, roving tabindex and Arrow/Home/End keys; FAQ accordion keeps one item open; mobile menu `aria-expanded`, Escape and outside click; nav/download/privacy routing stays in the current language; hero buttons resolve; download cards, docs shell (left directory + right content, column/top alignment with a homepage anchor) verified |
 | `a11y.mjs` | Optional axe-core WCAG 2.0/2.1 A+AA scan. Not a required dependency, so the zero-dependency build is preserved; structural a11y is always covered by `shots.mjs` |

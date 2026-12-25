@@ -227,4 +227,72 @@ Cloudflare beacon、51LA V6、百度统计 `hm.js` 都是「脚本一执行就�
 
 ## 7. 配置与部署
 
-配置说明见 `.env.example` 与 README「Analytics」小节；隐私承诺见隐私页 `#telemetry` 章节（中英文）。统计配置变化时，隐私页先于功能上线更新。QA 覆盖见 README「QA」小节与 `tools/analytics-qa.mjs`（12 组场景，真实 SDK + 网络拦截 + 构建校验）。
+配置说明见 `.env.example` 与 README「Analytics」小节；隐私承诺见隐私页 `#telemetry` 章节（中英文）。统计配置变化时，隐私页先于功能上线更新。QA 覆盖见 README「QA」小节与 `tools/analytics-qa.mjs`（19 组场景，真实 SDK + 网络拦截 + 构建校验 + CI Secrets 合同）。
+
+### 7.1 本地（`D:\Code\regression-guard-site`，不提交）
+
+`cp .env.accounts.local .env`（或自建 `.env`，已被 `.gitignore` 的 `.env` / `.env.*` 排除），按需打开：
+
+```dotenv
+RG_ANALYTICS_ENABLED=1
+RG_51LA_ENABLED=1
+RG_51LA_ID=<51LA 控制台 app id>
+RG_51LA_CK=<51LA 控制台 ck>
+RG_BAIDU_ENABLED=1
+RG_BAIDU_SITE_ID=<百度统计 hm.js? 后的 hex site id>
+```
+
+`npm run build` 后 `.env` 的现象：产物 `window.RG_ANALYTICS_CONFIG` 变成启用态；`npm run check` / `npm run analytics-qa` 的默认关闭基线会被 `.env` 覆盖而失败 —— 所以测完 `rm .env && npm run build` 回到关闭态再跑门禁。真实 ID 不支持也不允许出现在 Git 跟踪文件 / 提交历史里。
+
+### 7.2 生产：GitHub Actions Repository Secrets 注入
+
+生产**不**通过提交启用态产物来启用统计（那会把 ID 写进 Git 历史）。链路是：
+
+```
+push main / workflow_dispatch
+  → .github/workflows/pages.yml
+      1. npm ci
+      2. npm run check            （默认关闭基线，无 RG_* 环境变量）
+      3. npx playwright install --with-deps chromium
+      4. npm run analytics-qa     （默认关闭基线）
+      5. node tools/ci-analytics.mjs   ← 只在这一步读 Secrets，只输出 enabled=1|0
+      6. npm run build            ← env 注入（Secrets 仅作 env，不进命令行、不打印）
+      7. node tools/stage-site.mjs _site
+      8. actions/configure-pages + upload-pages-artifact (_site)
+  → deploy job: actions/deploy-pages
+```
+
+Repository Secrets（Settings → Secrets and variables → Actions → **Repository secrets** 或同名 **Environment secrets** 配在 `github-pages` 环境上）：
+
+| Secret | 含义 | 是否必填 |
+|---|---|---|
+| `RG_ANALYTICS_ENABLED` | 显式总开关；仅当值恰好为 `1` 才可能启用 | 必填（要启用就填 `1`） |
+| `RG_51LA_ID` | 51LA 控制台 app id | 启用 51LA 所需 |
+| `RG_51LA_CK` | 51LA 控制台 ck（浏览器端初始化参数，等同公开） | 启用 51LA 所需 |
+| `RG_BAIDU_SITE_ID` | 百度统计 `hm.js?` 后的站点 id | 启用百度统计所需 |
+
+规则（`tools/ci-analytics.mjs` 的 `resolveAnalyticsSwitches`，与本地同一套 `tools/config.mjs` + `tools/build.mjs` 校验）：
+
+| 情况 | 结果 |
+|---|---|
+| 四个全无 / 总开关不是 `1` | `enabled=0`，构建成功，所有 Provider 关闭（无半启用） |
+| 总开关 `1` 但三个 ID 缺任一 | `enabled=0`，构建成功，**全部**保持关闭（不会只开一个） |
+| 总开关 `1` 且三个 ID 齐全 | `enabled=1`，build 用现有校验校验值：合法 → 嵌入 `la51` + `baidu`（其余 Provider 仍关闭）；格式错 → **构建失败**，错误信息不回显值 |
+| 两个开关（`RG_51LA_ENABLED` / `RG_BAIDU_ENABLED`） | 不由人工配，工作流把 `enabled` 原样传给两者 |
+
+**注意：这些 Secrets 不是秘密**。它们最终会出现在部署出来的 HTML（`window.RG_ANALYTICS_CONFIG`）里，属于浏览器可见的公开标识；Secrets 保护的只是「仓库里/提交历史里不出现配置」与「谁能在仓库设置里改它」。任何能看网页的人都能读到 ID。
+
+Pages 亦需把 **Settings → Pages → Build and deployment → Source** 设为 **GitHub Actions**（`configure-pages` 在旧版「从分支部署」下会失败并给出该提示）；切换后由本工作流独占部署，旧的 `pages build and deployment` 动态任务不再跑。工作流**只在 `push: main` 与 `workflow_dispatch` 触发，没有 `pull_request`**，因此 fork PR 拿不到 Secrets。
+
+### 7.3 生产验证（跑完 `run` 之后）
+
+1. 看 Actions run：`build` 与 `deploy` 两个 job 都 success，`deploy` 输出的页面 URL；`pages` 环境的 deployment sha = 当次 `main` 的 SHA。
+2. 打开 `https://drake-yuan.github.io/regression-guard-site/` → 查看源码里 `window.RG_ANALYTICS_CONFIG`：`enabled:true` 且 `la51.enabled` / `baidu.enabled` 为 `true` 才代表启用态上线（否则是关闭态，检查 Secrets 名与 Pages Source）。
+3. 用真实浏览器（无痕窗口）先在隐私页**不点允许**：Network 里不应出现 `sdk.51.la` / `hm.baidu.com`；再点「允许统计」：应看到 `https://sdk.51.la/js-sdk-pro.min.js` 与 `https://hm.baidu.com/hm.js?<siteId>`（以及 `collect-v6.51.la` / `hm.gif`），每页各 1 次；再点「仅必要」：不再出现新请求；刷新后按 `rg_analytics_consent` 存储的值生效。
+4. 看后台：51LA 控制台「实时/趋势」与百度统计「实时访客/今日趋势」是否出现 `drake-yuan.github.io` 的访问。**SDK 200 ≠ 后台入库**；51LA `collect` 返回 HTTP 212 的语义未获官方确认，只能以后台是否有数据判定。平台统计有分钟级延迟，等几分钟再刷。两者各自计数，不要相加。
+
+### 7.4 关闭 / 回滚
+
+- 关闭：删 `RG_ANALYTICS_ENABLED` 或改成非 `1`（或删掉任一 ID）→ **重跑 workflow**（改一个无关文件并 push，或 Actions → pages → Run workflow）→ 重新部署的产物是关闭态。
+- 回滚：Actions → 选上一次成功的 pages run → Re-run；或 `git revert` 对应提交后推 `main`。已部署的 artifact 可重复部署，不需要强推。
+- 本地恢复关闭态：`rm .env && npm run build`。
