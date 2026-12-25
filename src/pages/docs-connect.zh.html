@@ -1,0 +1,62 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">指南 2 / 4</span>
+<h1>接入你的项目</h1>
+<p>这一步做三件事：在你的项目里初始化稳改（Regression Guard），让 Coding Agent 在真实页面上找到一条业务功能，然后由你检查它找到的结果。</p>
+
+<h2>开始之前</h2>
+<ul>
+<li>已按<a href="{{docsQuick}}">快速开始</a>装好稳改，项目本身是一个 Git 仓库。</li>
+<li>你的应用能用一条命令在本机启动（例如 <code>npm run dev</code>）。请用测试数据，不要连接生产库。</li>
+<li>一个已经配好稳改 MCP Server 的 Coding Agent。<b>Claude Code</b> 是已经过真实宿主验证的宿主。</li>
+</ul>
+
+<h2>第一步：初始化项目</h2>
+<p>在项目根目录执行：</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;安装目录&gt;\resources\app\bin\rg.cmd"
+&amp; $rg init</code></pre></div>
+<div class="mk-doc-note"><strong>成功的话：</strong>仓库里只会多出 <code>.rg/config.json</code> 和 <code>.rg/.gitignore</code>。运行数据存在本机的数据目录里，不会进你的仓库。</div>
+<p>说明：不在 Git 仓库里会被拒绝；已有的有效配置不会被覆盖。</p>
+
+<h2>第二步：把稳改接到 Coding Agent</h2>
+<p>稳改通过 MCP（stdio）和 Agent 协作。下面是 Claude Code 的 MCP 配置写法：把 <code>&lt;安装目录&gt;</code> 换成你的安装路径，数据目录用默认的 <code>%USERPROFILE%\.regression-guard</code> 即可。</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>{
+  "mcpServers": {
+    "regressionguard": {
+      "command": "&lt;安装目录&gt;\\resources\\app\\bin\\mcp.cmd",
+      "args": [],
+      "cwd": "&lt;安装目录&gt;\\resources\\app",
+      "env": { "RG_DATA_DIR": "C:\\Users\\&lt;you&gt;\\.regression-guard" },
+      "description": "Regression Guard 0.3.1"
+    }
+  }
+}</code></pre></div>
+<p><b>成功的话：</b>在 Claude Code 里能看到稳改提供的工具，例如 <code>rg_project_context</code>。看不到的话，重启宿主，或在它的 MCP 设置里确认这个服务器已经启用。</p>
+<p>说明：用 WorkBuddy 的话，在稳改桌面应用里点击「接入 WorkBuddy」就会写入连接器配置（需要时在 WorkBuddy 中确认新的 MCP 工具信任）；WorkBuddy 目前仍是实验性的。</p>
+
+<h2>第三步：启动你的应用</h2>
+<p>在另一个终端把应用跑起来，记下本机地址，例如 <code>http://127.0.0.1:3000</code>。</p>
+
+<h2>第四步：让 Agent 识别一条业务功能</h2>
+<p>在 Agent 对话里给它一个业务目标，例如：「理解库存调整流程：把 A 的库存减掉几个之后，A 的变化量是多少，B、C 会不会被影响。」</p>
+<p>Agent 会在你授权的边界内自己做事：打开页面并观察、点击或输入、记录每一步前后的状态，最后把发现写成<strong>候选</strong>——业务对象、行为、操作前后状态，以及支撑它的证据。它用的是稳改提供的探索工具：<code>rg_explore_start</code>、<code>rg_explore_observe</code>、<code>rg_explore_act</code>、<code>rg_explore_discover</code>、<code>rg_explore_finish</code>。</p>
+<p>探索只产出候选和证据，不会替你批准任何东西。</p>
+
+<h2>第五步：检查识别结果</h2>
+<p>每条候选都有一份审查包，写清了它看到的、推断的和还不知道的。怎么做决定由你定：</p>
+<ul>
+<li><b>批准（APPROVE）</b>— 这条业务规则是真的，以后要守住它。</li>
+<li><b>修改（EDIT）</b>— 方向对，但措辞或预期值要改。</li>
+<li><b>否决（REJECT）</b>— 不是一条真实规则，或者不重要。</li>
+<li><b>需要更多证据（NEED MORE EVIDENCE）</b>— 让 Agent 回去再探索。</li>
+</ul>
+<p>在宿主里，稳改会弹出表单请你确认；Agent 转述的「用户说可以」不会被当作批准。如果宿主弹不出表单（例如无头模式），在你的交互终端里完成同一次审批：</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>&amp; $rg explore review open --session &lt;sessionId&gt; --candidate &lt;候选 ID&gt;
+&amp; $rg explore review challenge --session &lt;sessionId&gt; --review &lt;RVR-…&gt;
+&amp; $rg explore review decide --session &lt;sessionId&gt; --review &lt;RVR-…&gt; ^
+    --decision approve --confirm "&lt;审查包给出的确认短语&gt;" ^
+    --actor "&lt;你的名字&gt;" --attest "&lt;你的原话&gt;" --challenge &lt;挑战码&gt;</code></pre></div>
+
+{{docsPager}}
+</article></div>

@@ -10,3 +10,29 @@ shots/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Per-round delivery reports, design references and evidence screenshots (working notes, not site content)
+docs/website-*.md
+docs/website-screenshots/
+docs/v3.0-screenshots/
+docs/v3.0-evidence/
+design/
+V3.0-IMPLEMENTATION-REPORT.md
+regression-guard-site-v3.0.zip
+
+# V3.1 download staging (real installers) and round evidence
+.release-staging/
+docs/v3.1-evidence/
+docs/v3.1-screenshots/
+V3.1-IMPLEMENTATION-REPORT.md
+
+# Local analytics configuration (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Analytics session reports and local agent evidence (working notes, not site content)
+WEBSITE-ANALYTICS-*.md
+docs/ANALYTICS-REAL-ACCOUNT-*.md
+docs/RELEASE-REPORT.md
+.workbuddy/

@@ -11,10 +11,12 @@
     "snap": "node tools/snap.mjs",
     "a11y": "node tools/a11y.mjs",
     "live": "node tools/live.mjs",
+    "analytics-qa": "node tools/analytics-qa.mjs",
     "qa": "npm run check && npm run shots && npm run a11y"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
-    "playwright": "^1.64.0"
+    "playwright": "^1.64.0",
+    "posthog-js": "1.467.12"
   }
 }

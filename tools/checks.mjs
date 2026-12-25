@@ -12,7 +12,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, SITE } from './config.mjs';
+import { PAGES, SITE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -79,8 +79,8 @@ for (const pg of PAGES) {
     const target = normalize(join(dir, file)).split('\\').join('/');
     const resolved = target === '.' ? 'index.html' : target;
     const escaped = pg.lang === 'zh'
-      ? /^(index|access|privacy)\.html$/.test(resolved)
-      : /^zh\/(index|access|privacy)\.html$/.test(resolved);
+      ? /^(index|access|privacy|download|docs)\.html$/.test(resolved)
+      : /^zh\/(index|access|privacy|download|docs)\.html$/.test(resolved);
     expect(!escaped, `${label}: link "${href}" escapes the ${pg.lang.toUpperCase()} site -> ${resolved}`);
   }
   expect(!/href=""/.test(html), `${label}: empty href (language switch would go nowhere)`);
@@ -159,6 +159,22 @@ const BANNED_CLAIMS = [
   '已完成真实用户验收',
   'workspace prototype',
   '工作区原型',
+  // V3: internal release-management wording must never become the download page story.
+  '安装、升级和卸载流程完成验收后开放',
+  '尚未完成干净环境验收',
+  '尚未完成完整宿主验收',
+  '暂不开放公开 Setup.exe 下载',
+  '受限试用',
+  'limited trial',
+  'Stage 3A',
+  'OP-1',
+  'KI-06',
+  // V3: absolute security promises the implementation cannot make.
+  '任何情况下数据都不会离开设备',
+  '绝对安全',
+  '永远不会上传',
+  '不可能泄漏',
+  '100% 本地安全',
 ];
 const allPages = PAGES.map((p) => p.out);
 for (const page of allPages) {
@@ -354,12 +370,329 @@ expect(blockRule && /box-sizing:border-box/.test(blockRule[0]),
   'site.css: .mk-btn.block must use border-box so width:100% includes its padding');
 
 const devFiles = readdirSync(join(ROOT, 'tools')).filter((f) => f.endsWith('.mjs')).map((f) => `tools/${f}`);
-devFiles.push('assets/css/site.css', 'assets/js/site.js');
+devFiles.push('assets/css/site.css', 'assets/js/site.js', 'assets/js/analytics.js');
 for (const f of devFiles) {
   // Product strings (page titles, demo data) may be Chinese in config.mjs / site.js;
   // only comments are held to the English language policy.
   const comments = [...read(f).matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)].map((m) => m[0]).join('\n');
   expect(!/[\u4e00-\u9fff]/.test(comments), `${f}: code comments must be English`);
+}
+
+/* ---------------- V3.0 product-site guards -------------
+ * Keep the hero limited to the approved copy/buttons, the unified nav, the
+ * productised download centre, the rewritten security page and the cleaned-up
+ * docs pages from drifting back. */
+
+// 1) Homepage hero copy and buttons (the rest of the home page is guarded above).
+const heroZh = (read('zh/index.html').match(/<section class="mk-hero"[\s\S]*?<\/section>/) || [''])[0];
+const heroEn = (read('index.html').match(/<section class="mk-hero"[\s\S]*?<\/section>/) || [''])[0];
+expect(heroZh.includes('稳改 · 面向 AI 开发的业务变更保护'), 'zh hero: eyebrow copy is missing');
+expect(heroZh.includes('Agent 改了代码。') && heroZh.includes('业务真的按预期工作了吗？'), 'zh hero: headline copy is missing');
+expect(heroZh.includes('这次改动要实现的业务结果是否达成；原本正常工作的业务行为有没有受到非预期影响。每个结论都对应实际运行证据。'), 'zh hero: body copy is missing');
+expect(/href="#capability">了解产品/.test(heroZh), 'zh hero: primary button must jump to #capability');
+expect(/class="mk-btn ghost lg" href="download\.html">获取体验版/.test(heroZh), 'zh hero: secondary button must point at the download page');
+expect(/href="#capability">Explore the product/.test(heroEn), 'en hero: primary button must jump to #capability');
+expect(/class="mk-btn ghost lg" href="download\.html">Get the preview build/.test(heroEn), 'en hero: secondary button must point at the download page');
+expect(!/申请内测|Request early access/.test(heroZh + heroEn), 'hero: the old early-access button came back');
+
+// 2) Unified navigation on every page: product / download / docs / privacy + language switch.
+for (const pg of PAGES) {
+  const html = read(pg.out);
+  const header = (html.match(/<header class="mk-nav"[\s\S]*?<\/header>/) || [''])[0];
+  expect(header.length > 0, `${pg.out}: header is missing`);
+  expect(/href="[^"]*#capability"/.test(header), `${pg.out}: nav is missing the product link`);
+  expect(/href="[^"]*download\.html"/.test(header), `${pg.out}: nav is missing the download link`);
+  expect(/href="[^"]*docs\.html"/.test(header), `${pg.out}: nav is missing the docs link`);
+  expect(/href="[^"]*privacy\.html"/.test(header), `${pg.out}: nav is missing the privacy link`);
+  const headerPlain = header.replace(/<a[^>]*hreflang=[^>]*>[\s\S]*?<\/a>/g, '');
+  expect(!/href="[^"]*access\.html"/.test(headerPlain), `${pg.out}: nav still links to the access page`);
+  expect((header.match(/class="mk-btn/g) || []).length === 1, `${pg.out}: nav must carry only the language switch, no extra CTA button`);
+  expect(!/申请内测|Request early access/.test(header), `${pg.out}: nav reintroduced an early-access item`);
+  if (pg.navKey) {
+    expect((header.match(/aria-current="page"/g) || []).length === 1, `${pg.out}: the current nav item must carry aria-current="page"`);
+  } else {
+    expect(!/aria-current="page"/.test(header), `${pg.out}: a nav item is marked current on a page outside the nav`);
+  }
+
+  // 3) Footer: no source-repo entry, no duplicated relative links.
+  const footer = (html.match(/<footer class="mk-foot"[\s\S]*?<\/footer>/) || [''])[0];
+  expect(footer.length > 0, `${pg.out}: footer is missing`);
+  expect(!footer.includes(`href="${SITE.repo}"`), `${pg.out}: footer still links to the source repository`);
+  expect(!/GitHub 源码|Source on GitHub/.test(footer), `${pg.out}: footer still carries the GitHub source label`);
+  expect(/href="[^"]*privacy\.html"/.test(footer), `${pg.out}: footer is missing the privacy link`);
+  const footerHrefs = [...footer.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
+  expect(new Set(footerHrefs).size === footerHrefs.length, `${pg.out}: footer repeats the same relative link`);
+}
+
+// 4) Download centre: simple choose-your-OS page for the v0.3.1 preview. Customer-facing
+// page stays free of engineering detail (no hashes, sizes or package file names) and no invented URL.
+for (const [file, lang] of [['zh/download.html', 'zh'], ['download.html', 'en']]) {
+  const html = read(file);
+  const zh = lang === 'zh';
+  expect(html.includes('v0.3.1'), `${file}: version v0.3.1 is missing`);
+  expect(html.includes('Windows 10 / 11') && html.includes('x64'), `${file}: Windows 10 / 11 x64 requirement is missing`);
+  expect(html.includes('Apple Silicon'), `${file}: Apple Silicon requirement is missing`);
+  expect(zh ? html.includes('实验版') : html.includes('experimental'), `${file}: macOS must be marked experimental`);
+  expect(zh ? html.includes('体验版') : html.includes('preview'), `${file}: preview wording is missing`);
+  expect(html.includes(zh ? '选择你的操作系统' : 'Choose your operating system'), `${file}: OS chooser heading is missing`);
+  expect(html.includes(zh ? '下载客户端' : 'Download the desktop client'), `${file}: page title is not “下载客户端” / “Download the desktop client”`);
+  expect(html.includes(zh ? '下载 Windows 安装版' : 'Download the Windows installer'), `${file}: Windows card has no download button`);
+  expect(html.includes(zh ? '下载 macOS 版' : 'Download for macOS'), `${file}: macOS card has no download button`);
+  expect(html.includes(zh ? '下载 CLI / MCP 版' : 'Download CLI / MCP'), `${file}: CLI / MCP download button is missing`);
+  // Customer-facing page: engineering detail from the release pipeline must not leak back in.
+  // Checked on visible text only — the configured download URLs legitimately end in the file name.
+  const visible = html.replace(/<[^>]*>/g, ' ');
+  expect(!/SHA-?256/i.test(visible), `${file}: shows SHA-256 details on the customer download page`);
+  expect(!/\d+(\.\d+)?\s?MB/.test(visible), `${file}: shows package sizes on the customer download page`);
+  expect(!/(RegressionGuard-Setup\.exe|macOS-arm64\.dmg|macos-arm64-v0\.3\.1\.tar\.gz)/.test(visible), `${file}: shows package file names on the customer download page`);
+  if (RELEASES.windows === null && RELEASES.macos === null && RELEASES.macosCli === null) {
+    expect(!/href="[^"]*\.(exe|zip|msi|dmg|pkg|tar\.gz)(\?|#|")/i.test(html), `${file}: links directly to a package file`);
+  }
+  if (RELEASES.windows === null) {
+    expect(html.includes(zh ? '即将开放' : 'opening soon'), `${file}: pending download state is missing`);
+    expect(!/class="mk-btn primary[^"]*"[^>]*href=/.test(html), `${file}: a primary button links somewhere while no release URL is configured`);
+  } else {
+    expect(html.includes(`href="${RELEASES.windows}"`), `${file}: configured Windows release URL is not linked`);
+  }
+  if (RELEASES.macos === null) {
+    expect(!/class="mk-btn[^"]*"[^>]*href="[^"]*macos/i.test(html), `${file}: a macOS button links somewhere while no release URL is configured`);
+  } else {
+    expect(html.includes(`href="${RELEASES.macos}"`), `${file}: configured macOS release URL is not linked`);
+  }
+  if (RELEASES.macosCli === null) {
+    expect(!/class="mk-btn[^"]*"[^>]*href="[^"]*tar\.gz/i.test(html), `${file}: a CLI button links somewhere while no release URL is configured`);
+  } else {
+    expect(html.includes(`href="${RELEASES.macosCli}"`), `${file}: configured macOS CLI release URL is not linked`);
+  }
+  // While no release URL is configured, nothing may point at a Release asset URL.
+  if (RELEASES.windows === null && RELEASES.macos === null && RELEASES.macosCli === null) {
+    expect(!/github\.com\/[^"]*releases\/download/i.test(html), `${file}: page links to a Release asset URL`);
+  }
+}
+
+// 5) Security & privacy: the seven sections, honest boundaries, no absolute promises.
+const pvZh = read('zh/privacy.html');
+const pvEn = read('privacy.html');
+for (const needle of ['你的代码与验证证据，留在本地。', '稳改以本地运行和本地数据存储为基础',
+  '本地运行，数据由你掌控', '融入现有开发工作流，而不是再增加一个 AI 网站', '常规验证不调用模型',
+  '验证数据保存在你指定的本地目录', '没有默认的数据上传', '本地服务的访问保护', '当前版本的能力边界',
+  '显式选择加入']) {
+  expect(pvZh.includes(needle), `zh/privacy.html: missing required security section copy "${needle}"`);
+}
+for (const needle of ['Your code and verification evidence stay local.', 'local execution and local data storage',
+  'Runs locally, data stays under your control', 'Fits into your existing workflow, not another AI website',
+  'No model calls in a normal verification run', 'Verification data is stored in a local directory you choose',
+  'No default data upload', 'Access protection for local services', 'What the current version does not include',
+  'opt-in per project']) {
+  expect(pvEn.includes(needle), `privacy.html: missing required security section copy "${needle}"`);
+}
+
+// 6) Docs: internal navigation kept, repeated end-of-article CTA stack removed.
+const DOC_PAGES = PAGES.filter((p) => p.key && p.key.startsWith('docs-'));
+for (const d of DOC_PAGES) {
+  const html = read(d.out);
+  expect(html.includes('mk-docshell'), `${d.out}: docs shell (left directory, right content) is missing`);
+  expect(html.includes('class="mk-docside"'), `${d.out}: docs sidebar is missing`);
+  expect((html.match(/class="mk-docside-nav"/g) || []).length >= 2, `${d.out}: docs sidebar needs the desktop and mobile listings`);
+  expect((html.match(/aria-current="page"/g) || []).length === 3, `${d.out}: top-nav + desktop/mobile sidebar must each carry one current entry`);
+  expect(/<details class="mk-docmenu"/.test(html), `${d.out}: mobile docs menu is missing`);
+  expect(!/mk-docnav|mk-docfoot/.test(html), `${d.out}: old pill nav / footer CTA is back`);
+  expect(!/mk-doc-meta/.test(html), `${d.out}: the “更新于 …” meta line is back`);
+  if (d.key !== 'docs-index') {
+    expect(html.includes('class="mk-docpager"'), `${d.out}: previous/next pager is missing`);
+  }
+  for (const banned of ['返回产品首页', '下载与版本信息', '下一步：探索业务与确认规则',
+    'Back to the homepage', 'Download and version information']) {
+    expect(!html.includes(banned), `${d.out}: duplicated end-of-doc CTA reappeared -> "${banned}"`);
+  }
+}
+// Security & privacy must use the same shell and must not repeat a date/brand meta line.
+for (const [file, lang] of [['zh/privacy.html', 'zh'], ['privacy.html', 'en']]) {
+  const html = read(file);
+  expect(html.includes('mk-docshell'), `${file}: privacy page is not on the shared shell layout`);
+  expect(html.includes('class="mk-docside"'), `${file}: privacy page has no in-page directory`);
+  expect(!/mk-doc-meta/.test(html), `${file}: the date/brand meta line is back`);
+}
+
+/* ---------------- growth analytics guards ----------------
+ * Third-party analytics stay off until explicitly configured AND the visitor
+ * has explicitly allowed them. These assertions keep the emitted pages free
+ * of accidental tags, keep PostHog secret keys out of browser code, keep the
+ * consent gate intact, and keep the whitelist-only event contract intact. */
+expect(ANALYTICS.enabled === false, 'config.mjs: analytics master switch must default to off');
+expect(ANALYTICS.cloudflare.enabled === false, 'config.mjs: Cloudflare analytics must default to off');
+expect(ANALYTICS.posthog.enabled === false, 'config.mjs: PostHog analytics must default to off');
+expect(ANALYTICS.consent && ANALYTICS.consent.default === 'essential_only',
+  'config.mjs: visitor consent must default to essential_only');
+expect(has('assets/js/analytics.js'), 'missing assets/js/analytics.js');
+expect(has('.env.example'), 'missing .env.example (no-secret configuration example)');
+const gitignore = read('.gitignore');
+expect(/^\.env$/m.test(gitignore), '.gitignore: the local .env file must never be committed');
+
+const analyticsJs = read('assets/js/analytics.js');
+for (const event of ['product_intro_clicked', 'download_entry_clicked', 'download_clicked',
+  'docs_opened', 'github_opened']) {
+  expect(analyticsJs.includes(event), `analytics.js: missing allowed event ${event}`);
+}
+for (const prop of ['platform', 'version', 'package_type', 'placement', 'page', 'language',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
+  'last_utm_source', 'last_utm_medium', 'last_utm_campaign']) {
+  expect(analyticsJs.includes(prop), `analytics.js: missing allowed property ${prop}`);
+}
+expect(ANALYTICS.la51 && ANALYTICS.la51.enabled === false,
+  'config.mjs: 51LA must default to off until a real site id is configured');
+expect(ANALYTICS.baidu && ANALYTICS.baidu.enabled === false,
+  'config.mjs: Baidu Analytics must default to off until a real site id is configured');
+expect(!/allowOptOut/.test(read('tools/config.mjs')),
+  'config.mjs: dead allowOptOut key must stay removed from the config');
+expect(/PH_SDK_VERSION = env\('RG_POSTHOG_SDK_VERSION'\) \|\| '\d+\.\d+\.\d+'/.test(read('tools/config.mjs')),
+  'config.mjs: the PostHog SDK version must be pinned to an exact semver');
+
+expect(/PH_KEY_RE\s*=\s*\/\^phc_/.test(analyticsJs), 'analytics.js: must reject non-public PostHog keys');
+expect(!/phx_/.test(analyticsJs), 'analytics.js: must not reference a PostHog secret key format');
+expect(/CF_TOKEN_RE\s*=\s*\/\^\[a-f0-9\]\{32\}/.test(analyticsJs),
+  'analytics.js: the Cloudflare beacon must only load for a valid hex Site Token');
+expect(analyticsJs.includes('PH_SDK_URL_RE = /^https:\\/\\/cdn\\.jsdelivr\\.net\\/npm\\/posthog-js@\\d+\\.\\d+\\.\\d+\\/dist\\/array\\.js$/'),
+  'analytics.js: the PostHog SDK URL must be pinned to a versioned jsDelivr path');
+expect(analyticsJs.includes('before_send: sanitizePostHogEvent'),
+  'analytics.js: every PostHog event must pass through the before_send rebuild filter');
+expect(analyticsJs.includes('property_denylist: PH_DENYLIST'),
+  'analytics.js: the SDK property denylist must stay configured');
+expect(analyticsJs.includes('advanced_disable_flags: true'),
+  'analytics.js: feature-flag /flags/ requests must be disabled');
+expect(analyticsJs.includes('opt_out_capturing_by_default: true'),
+  'analytics.js: the SDK must start opted out until the visitor allows analytics');
+expect(analyticsJs.includes('opt_in_capturing({ captureEventName: false })'),
+  'analytics.js: re-allowing analytics must re-enable the SDK without emitting $opt_in');
+expect(analyticsJs.includes("PH_CONSENT_KEY = 'rg_analytics_ph_consent'"),
+  'analytics.js: the SDK consent mirror key must be the documented one');
+expect(analyticsJs.includes('function sanitizePostHogEvent(cr)') && analyticsJs.includes('$process_person_profile'),
+  'analytics.js: the before_send filter must rebuild properties from the allowlist');
+expect(analyticsJs.includes('disable_session_recording: true'), 'analytics.js: session recording must be off');
+expect(analyticsJs.includes('autocapture: false'), 'analytics.js: autocapture must be off');
+expect(analyticsJs.includes('capture_pageview: false'), 'analytics.js: automatic pageviews must be off');
+expect(analyticsJs.includes('capture_pageleave: false'), 'analytics.js: automatic pageleave must be off');
+expect(analyticsJs.includes('person_profiles: \'never\''), 'analytics.js: person profiles must be off');
+expect(analyticsJs.includes('persistence: \'memory\''), 'analytics.js: must not persist PostHog cookies');
+expect(!/\.identify\s*\(/.test(analyticsJs), 'analytics.js: must never identify a person');
+expect(analyticsJs.includes("CONSENT_VALUES = ['essential_only', 'analytics_allowed', 'analytics_denied']"),
+  'analytics.js: the three-state visitor consent model is missing');
+expect(analyticsJs.includes("CONSENT_KEY = 'rg_analytics_consent'"),
+  'analytics.js: missing the visitor consent storage key');
+expect(analyticsJs.includes("LEGACY_OPT_OUT_KEY = 'rg_analytics_opt_out'"),
+  'analytics.js: the legacy opt-out switch must stay respected');
+expect(analyticsJs.includes("ATTR_STORE = 'rg_analytics_utm'"), 'analytics.js: missing attribution storage');
+expect(/ATTR_TTL\s*=\s*90 \* 24 \* 60 \* 60 \* 1000/.test(analyticsJs),
+  'analytics.js: attribution storage must expire after 90 days');
+expect(analyticsJs.includes('ATTR_VERSION = 2'), 'analytics.js: attribution record must use the v2 whole-record shape');
+expect(analyticsJs.includes("LA51_SDK_URL = 'https://sdk.51.la/js-sdk-pro.min.js'"),
+  'analytics.js: 51LA must use the official V6 SDK URL');
+expect(analyticsJs.includes("BAIDU_SDK_PREFIX = 'https://hm.baidu.com/hm.js?'"),
+  'analytics.js: Baidu Analytics must use the official hm.js loader');
+expect(analyticsJs.includes('function cfConfigured()') && analyticsJs.includes('function laConfigured()')
+  && analyticsJs.includes('function bdConfigured()'),
+  'analytics.js: each pageview provider must own its own configuration check');
+expect(analyticsJs.includes('getProviderStates: providerStates'),
+  'analytics.js: the public interface must expose provider lifecycle states');
+expect(!/_trackPageview\s*\(/.test(analyticsJs),
+  'analytics.js: must not push a manual Baidu pageview (it would double count with auto PV)');
+expect(analyticsJs.includes('window.RGAnalytics'), 'analytics.js: missing the public RGAnalytics interface');
+expect(analyticsJs.includes('opt_out_capturing'), 'analytics.js: withdrawal must stop an already-initialised SDK');
+expect(/getConsent\(\) !== 'analytics_allowed'/.test(analyticsJs),
+  'analytics.js: events must be gated on the current consent state at send time');
+expect(/window\.localStorage\.removeItem\(ATTR_STORE\)/.test(analyticsJs),
+  'analytics.js: withdrawal must delete stored attribution data');
+expect(/localStorage\.removeItem\(PH_CONSENT_KEY\)/.test(analyticsJs),
+  'analytics.js: withdrawal must delete the SDK consent mirror key');
+expect(!/document\.body\.innerText|location\.href/.test(analyticsJs),
+  'analytics.js: must not read page text or full URLs with query strings');
+
+const buildJs = read('tools/build.mjs');
+expect(/analytics config: cloudflare\.enabled requires a valid/.test(buildJs),
+  'build.mjs: an enabled Cloudflare provider with an invalid Site Token must fail the build');
+expect(/analytics config: posthog\.projectKey is a secret key/.test(buildJs),
+  'build.mjs: a secret-format PostHog key must fail the build');
+expect(/analytics config: posthog\.projectKey must be a public/.test(buildJs),
+  'build.mjs: a malformed PostHog project key must fail the build');
+expect(/analytics config: posthog\.sdkUrl must be the version-pinned URL/.test(buildJs),
+  'build.mjs: an unpinned PostHog SDK URL must fail the build');
+expect(/analytics config: la51\.enabled requires the public id and ck/.test(buildJs),
+  'build.mjs: an enabled 51LA provider with invalid id/ck must fail the build');
+expect(/analytics config: la51\.sdkUrl must be the official SDK URL/.test(buildJs),
+  'build.mjs: a non-official 51LA SDK URL must fail the build');
+expect(/analytics config: baidu\.enabled requires the hex site id/.test(buildJs),
+  'build.mjs: an enabled Baidu provider with an invalid site id must fail the build');
+expect(/analytics config: consent\.default must be "essential_only"/.test(buildJs),
+  'build.mjs: a pre-granted consent default must fail the build');
+expect(/the configured value is not echoed/.test(buildJs),
+  'build.mjs: config validation errors must never echo the configured value');
+expect(!/analyticsHead/.test(buildJs),
+  'build.mjs: the Cloudflare beacon must not be injected statically; it is consent-gated at runtime');
+
+for (const pg of PAGES) {
+  const html = read(pg.out);
+  expect(!html.includes('static.cloudflareinsights.com'), `${pg.out}: Cloudflare beacon emitted without consent gating`);
+  expect(!html.includes('static/array.js'), `${pg.out}: PostHog SDK emitted without consent gating`);
+  expect(html.includes('assets/js/analytics.js'), `${pg.out}: analytics module is not linked`);
+  expect(html.includes('RG_ANALYTICS_CONFIG'), `${pg.out}: runtime analytics config is missing`);
+}
+for (const file of ['download.html', 'zh/download.html']) {
+  const html = read(file);
+  const attrs = [...html.matchAll(/data-rg-event="([^"]+)"\s+data-rg-platform="([^"]+)"\s+data-rg-package-type="([^"]+)"\s+data-rg-version="([^"]+)"/g)];
+  expect(attrs.length === 3, `${file}: expected 3 download event attribute sets, got ${attrs.length}`);
+  const combos = attrs.map((m) => `${m[1]}:${m[2]}:${m[3]}:${m[4]}`).sort();
+  expect(combos.join('|') === [
+    `download_clicked:macos:cli_mcp:${MACOS_RELEASE.version}`,
+    `download_clicked:macos:dmg:${MACOS_RELEASE.version}`,
+    `download_clicked:windows:installer:${WINDOWS_RELEASE.version}`,
+  ].sort().join('|'), `${file}: download event attributes do not match the platform/package contract`);
+}
+for (const [file, en] of [['privacy.html', true], ['zh/privacy.html', false]]) {
+  const html = read(file);
+  const section = (html.match(/<h2 id="telemetry">[\s\S]*?(?=<h2 id="scope">)/) || [''])[0];
+  expect(section.length > 0, `${file}: missing #telemetry section`);
+  const needles = en
+    ? ['Cloudflare Web Analytics', 'PostHog Cloud', 'GitHub Releases', 'Session Replay',
+      'essential only', 'analytics_allowed', 'analytics_denied', 'rg_analytics_consent',
+      'rg_analytics_utm', '90 days', 'data-rg-consent', 'Cross-border', 'retention',
+      'Error diagnosis', 'product analysis', 'this page is updated before',
+      '51LA', 'Baidu Analytics', 'rg_analytics_ph_consent', '1.467.12',
+      'distinct_id', 'versioned URL', 'whole record', 'no client-side stop call',
+      'Third-party pageview SDKs', 'query string', 'Hm_lvt_', '__vtins__', 'sets no cookies']
+    : ['Cloudflare Web Analytics', 'PostHog Cloud', 'GitHub Releases', 'Session Replay',
+      '仅必要', 'analytics_allowed', 'analytics_denied', 'rg_analytics_consent',
+      'rg_analytics_utm', '90 天', 'data-rg-consent', '跨境传输', '保留期限',
+      '错误诊断', '产品分析', '本页会在对应功能上线之前先行更新',
+      '51LA', '百度统计', 'rg_analytics_ph_consent', '1.467.12',
+      'distinct_id', '带版本号', '整条记录', '未提供客户端停止调用',
+      '第三方页面访问 SDK', '查询参数', 'Hm_lvt_', '__vtins__', '不使用 Cookie'];
+  for (const needle of needles) {
+    expect(section.includes(needle), `${file}: #telemetry section is missing "${needle}"`);
+  }
+  expect(!/no analytics scripts|没有统计脚本/.test(html), `${file}: stale "no analytics scripts" claim`);
+  // The two language versions must expose the same consent contract.
+  expect(html.includes('data-rg-consent-option="analytics_allowed"'), `${file}: consent control missing the allow option`);
+  expect(html.includes('data-rg-consent-option="essential_only"'), `${file}: consent control missing the essential-only option`);
+  expect(html.includes('data-rg-consent-option="analytics_denied"'), `${file}: consent control missing the refuse option`);
+}
+
+/* The pageview SDKs are vendor scripts: once allowed they send the page address (with its query
+ * string) and write first-party cookies. The privacy text and the event dictionary must say so,
+ * and must not slide back to an absolute "no cookies / full URLs are never recorded" claim. */
+const privacyClaims = [
+  ['privacy.html', [/no accounts, no cookies/i, /full URLs and unknown query parameters are never recorded/i,
+    /\(Cloudflare Web Analytics and PostHog\)\./]],
+  ['zh/privacy.html', [/没有账号、没有 Cookie/, /完整 URL 与未知查询参数不会被记录/,
+    /已允许官网统计（Cloudflare Web Analytics 与 PostHog）/]],
+];
+for (const [file, banned] of privacyClaims) {
+  const html = read(file);
+  for (const re of banned) expect(!re.test(html), `${file}: absolute claim came back -> ${re}`);
+}
+const eventsDoc = read('docs/ANALYTICS-EVENTS.md');
+expect(eventsDoc.includes('### 5.1'), 'docs/ANALYTICS-EVENTS.md: missing the third-party SDK disclosure section');
+for (const needle of ['Hm_lvt_', 'Hm_lpvt_', 'HMACCOUNT', '__vtins__', 'collect-v6.51.la', '查询参数']) {
+  expect(eventsDoc.includes(needle), `docs/ANALYTICS-EVENTS.md: third-party SDK disclosure is missing "${needle}"`);
 }
 
 /* ---------------- report ---------------- */

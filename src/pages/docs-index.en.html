@@ -1,0 +1,26 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">Docs · User guides</span>
+<h1>How to use Regression Guard</h1>
+<p>Four short Regression Guard guides, from installing to verifying one code change. Each answers a single question; reading them in order is the fastest path.</p>
+
+<div class="mk-doclist">
+<a href="{{docsQuick}}"><span class="mk-docnum">1</span><div><b>Quickstart</b><p>What Regression Guard is, what you need, how to install and start it, and what to do first.</p></div></a>
+<a href="{{docsConnect}}"><span class="mk-docnum">2</span><div><b>Connect your project</b><p>Initialise the project, let a coding agent find a business behavior, and review what it found.</p></div></a>
+<a href="{{docsBaseline}}"><span class="mk-docnum">3</span><div><b>Build a business baseline</b><p>What a baseline is, why you need one, and how to turn an approved rule into one.</p></div></a>
+<a href="{{docsVerify}}"><span class="mk-docnum">4</span><div><b>Verify a code change</b><p>How to start a verification after code changed, how to read the result, and what PASS, FAIL and UNKNOWN mean.</p></div></a>
+</div>
+
+<h2 id="faq">FAQ</h2>
+<div class="mk-faq mk-faq-solo"><div class="mk-faq-list">
+<details open><summary>Where do I get the installer?</summary><p>The Windows installer is <code>{{winFile}}</code>, offered on the <a href="{{downloadUrl}}">download page</a>. Until the download entry opens, that page states the current status and never redirects elsewhere.</p></details>
+<details><summary>Which systems are supported?</summary><p>Windows 10 / 11 x64 (v0.3.1). macOS is an Experimental Apple Silicon build, also offered as a preview build; Intel Macs and Linux are not supported.</p></details>
+<details><summary>Which coding agents are supported?</summary><p>Claude Code has passed a real host end-to-end run. WorkBuddy is still experimental. Other agents that speak MCP can try it, but we do not list them as supported until they have been verified end to end.</p></details>
+<details><summary>Do I have to write test code?</summary><p>No test scripts. What you confirm is a business rule — which object, which action, what the state should be before and after — and Regression Guard compiles it into an executable check that every later change can reuse.</p></details>
+<details><summary>How do I run a verification again?</summary><p>Every run needs a fresh one-time authorization: run <code>rg authorize grant</code> and <code>rg check</code> again. The approved baseline is reused directly; no new exploration or approval is needed.</p></details>
+<details><summary>Something is not working. What now?</summary><p>Check the "if it worked" lines in the <a href="{{docsQuick}}">quickstart</a> first. If that does not help, open an issue on the <a href="{{issues}}" target="_blank" rel="noopener">GitHub repository</a> with your OS version and the error text (never paste keys or customer data).</p></details>
+</div></div>
+
+<p class="mk-doc-footnote">The installer is on the <a class="mk-link" href="{{downloadUrl}}">download page</a>; more questions are answered in the <a class="mk-link" href="{{home}}#faq">homepage FAQ</a>.</p>
+</article></div>

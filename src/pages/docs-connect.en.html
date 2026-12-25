@@ -1,0 +1,62 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">Guide 2 / 4</span>
+<h1>Connect your project</h1>
+<p>This step does three things: initialise Regression Guard in your project, let a coding agent find a business behavior on a real page, and have you check what it found.</p>
+
+<h2>Before you start</h2>
+<ul>
+<li>Regression Guard is installed (<a href="{{docsQuick}}">quickstart</a>) and your project is a Git repository.</li>
+<li>Your app starts locally with one command (for example <code>npm run dev</code>). Use test data, not production.</li>
+<li>A coding agent wired to the Regression Guard MCP server. <b>Claude Code</b> is the host that has passed a real host run.</li>
+</ul>
+
+<h2>Step 1: Initialise the project</h2>
+<p>Run this in the project root:</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;install dir&gt;\resources\app\bin\rg.cmd"
+&amp; $rg init</code></pre></div>
+<div class="mk-doc-note"><strong>If it worked:</strong> the only new files in the repository are <code>.rg/config.json</code> and <code>.rg/.gitignore</code>. Run data lives in the local data directory, not in your repository.</div>
+<p>Outside a Git repository it refuses to run; an existing valid config is never overwritten.</p>
+
+<h2>Step 2: Wire Regression Guard into your coding agent</h2>
+<p>Regression Guard works with agents over MCP (stdio). This is the Claude Code MCP configuration shape: replace <code>&lt;install dir&gt;</code> with your installation path and keep the default data directory <code>%USERPROFILE%\.regression-guard</code>.</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>{
+  "mcpServers": {
+    "regressionguard": {
+      "command": "&lt;install dir&gt;\\resources\\app\\bin\\mcp.cmd",
+      "args": [],
+      "cwd": "&lt;install dir&gt;\\resources\\app",
+      "env": { "RG_DATA_DIR": "C:\\Users\\&lt;you&gt;\\.regression-guard" },
+      "description": "Regression Guard 0.3.1"
+    }
+  }
+}</code></pre></div>
+<p><b>If it worked:</b> Claude Code can see the tools Regression Guard offers, such as <code>rg_project_context</code>. If not, restart the host or confirm in its MCP settings that the server is enabled.</p>
+<p>Using WorkBuddy? Click “Connect WorkBuddy” in the Regression Guard desktop app to write the connector configuration (confirm the new MCP tool trust in WorkBuddy if asked); WorkBuddy is still experimental.</p>
+
+<h2>Step 3: Start your app</h2>
+<p>In another terminal, start your app and note the local address, for example <code>http://127.0.0.1:3000</code>.</p>
+
+<h2>Step 4: Let the agent find one business behavior</h2>
+<p>Give the agent a business goal, for example: “Understand the stock adjustment flow: after reducing A's stock by a few units, what is A's delta, and are B and C affected?”</p>
+<p>Within the boundary you authorized, the agent opens the page, observes, clicks or types, records the state before and after each step, and writes what it found as a <strong>candidate</strong> — business object, behavior, before and after state, and the evidence behind it. It uses the exploration tools Regression Guard provides: <code>rg_explore_start</code>, <code>rg_explore_observe</code>, <code>rg_explore_act</code>, <code>rg_explore_discover</code>, <code>rg_explore_finish</code>.</p>
+<p>Exploration only produces candidates and evidence; it never approves anything for you.</p>
+
+<h2>Step 5: Review what it found</h2>
+<p>Each candidate comes with a review package that separates what was seen, what was inferred and what is still unknown. The decision is yours:</p>
+<ul>
+<li><b>APPROVE</b> — this business rule is real and worth protecting.</li>
+<li><b>EDIT</b> — right idea, but the wording or expected value needs fixing.</li>
+<li><b>REJECT</b> — not a real rule, or not important.</li>
+<li><b>NEED MORE EVIDENCE</b> — send the agent back to explore.</li>
+</ul>
+<p>In the host, Regression Guard shows you a form to confirm; a “the user said yes” relayed by the agent is not an approval. If the host cannot show a form (headless mode, for instance), do the same approval in your own terminal:</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>&amp; $rg explore review open --session &lt;sessionId&gt; --candidate &lt;candidate id&gt;
+&amp; $rg explore review challenge --session &lt;sessionId&gt; --review &lt;RVR-…&gt;
+&amp; $rg explore review decide --session &lt;sessionId&gt; --review &lt;RVR-…&gt; `
+    --decision approve --confirm "&lt;the confirmation phrase from the review package&gt;" `
+    --actor "&lt;your name&gt;" --attest "&lt;your own words&gt;" --challenge &lt;challenge&gt;</code></pre></div>
+
+{{docsPager}}
+</article></div>

@@ -7,6 +7,8 @@
    4) FAQ accordion (only one panel open at a time)
    5) Active-section nav highlight (IntersectionObserver, silently skipped
       when unsupported)
+   6) Copy buttons on documentation snippets
+   7) Sidebar table-of-contents highlight on long pages (security & privacy)
 
    Demo copy (RG_DEMO) lives here rather than in the templates: the markup in
    the templates is a static fallback for JS-disabled browsers, while the
@@ -250,4 +252,64 @@ var RG_DEMO = {
       sections.forEach(function (s) { io.observe(s); });
     }
   }
+  /* ---------- 5b. Sidebar table-of-contents highlight (long pages) ---------- */
+  if ('IntersectionObserver' in window) {
+    var sideAnchors = [].slice.call(doc.querySelectorAll('.mk-docside a[href^="#"]'));
+    var sideById = {};
+    sideAnchors.forEach(function (a) {
+      var id = (a.getAttribute('href') || '').slice(1);
+      if (id) sideById[id] = a;
+    });
+    var sideSections = Object.keys(sideById).map(function (id) { return doc.getElementById(id); }).filter(Boolean);
+    if (sideSections.length) {
+      var sideIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          sideAnchors.forEach(function (a) { a.removeAttribute('aria-current'); });
+          var a = sideById[entry.target.id];
+          if (a) a.setAttribute('aria-current', 'location');
+        });
+      }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+      sideSections.forEach(function (s) { sideIo.observe(s); });
+    }
+  }
+
+  /* ---------- 6. Copy buttons: code snippets and SHA-256 values ---------- */
+  var copyBtns = [].slice.call(doc.querySelectorAll('.mk-copybtn'));
+  copyBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      if (!text) {
+        var wrap = btn.closest('.mk-snippet') || btn.parentElement;
+        var pre = wrap ? wrap.querySelector('pre') : null;
+        if (!pre) return;
+        text = pre.textContent || '';
+      }
+      var label = btn.getAttribute('data-label-copied') || 'Copied';
+      var done = function () {
+        btn.textContent = label;
+        btn.setAttribute('data-copied', 'true');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.removeAttribute('data-copied');
+        }, 1600);
+      };
+      var original = btn.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {
+          /* Clipboard can be blocked on insecure origins; leave the button as is */
+        });
+      } else {
+        var ta = doc.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        doc.body.appendChild(ta);
+        ta.select();
+        try { doc.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+        doc.body.removeChild(ta);
+      }
+    });
+  });
 })();

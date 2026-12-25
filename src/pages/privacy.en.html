@@ -1,56 +1,115 @@
-<div class="mk-wrap"><article class="mk-doc">
-<h1>Privacy</h1>
-<p class="mk-doc-meta">LAST UPDATED · 15 DECEMBER 2026 · THIS WEBSITE AND THE LOCAL PRODUCT</p>
+<div class="mk-wrap mk-docshell">
+<aside class="mk-docside" aria-label="On this page">
+<div class="mk-docside-title">On this page</div>
+<nav class="mk-docside-nav">
+<a href="#local">Runs locally</a>
+<a href="#workflow">Fits your workflow</a>
+<a href="#no-model">No model calls</a>
+<a href="#local-data">Local data storage</a>
+<a href="#no-upload">No default upload</a>
+<a href="#access">Access protection</a>
+<a href="#limits">Current limits</a>
+<a href="#site">About this website</a>
+<a href="#telemetry">Product usage data &amp; telemetry</a>
+<a href="#scope">Scope of this page</a>
+</nav>
+</aside>
+<details class="mk-docmenu">
+<summary>On this page</summary>
+<nav class="mk-docside-nav">
+<a href="#local">Runs locally</a>
+<a href="#workflow">Fits your workflow</a>
+<a href="#no-model">No model calls</a>
+<a href="#local-data">Local data storage</a>
+<a href="#no-upload">No default upload</a>
+<a href="#access">Access protection</a>
+<a href="#limits">Current limits</a>
+<a href="#site">About this website</a>
+<a href="#telemetry">Product usage data &amp; telemetry</a>
+<a href="#scope">Scope of this page</a>
+</nav>
+</details>
+<article class="mk-doc">
+<span class="mk-eyebrow">Security &amp; privacy</span>
+<h1>Your code and verification evidence stay local.</h1>
+<p class="mk-doc-lede">Regression Guard is built on local execution and local data storage. A normal verification run does not depend on a model call and needs no model API key.</p>
 
-<p>This page describes what happens when you visit <strong>this website</strong>. It is deliberately short, because the site does very little: it is a static set of HTML, CSS and JavaScript files with no backend, no accounts and no analytics.</p>
+<h2 id="local">Runs locally, data stays under your control</h2>
+<p>Regression Guard runs on your machine. The verification engine, the MCP server and the Local Workspace are separate processes that share the local data directory.</p>
+<p>You do not need to upload source code, verification records or business data to a cloud platform to complete a normal verification.</p>
 
-<div class="mk-doc-note"><strong>In one sentence:</strong> this site does not collect anything automatically. The only information that leaves your browser is what you choose to type into a public GitHub issue when you request an early pilot.</div>
+<h2 id="workflow">Fits into your existing workflow, not another AI website</h2>
+<p>Regression Guard connects to the coding agent you already use through an MCP server, skills and other integrations.</p>
+<p>You keep making code changes in the tools you know. After a change, Regression Guard independently verifies the business behavior: whether the intended outcome was achieved, and whether business behavior that already worked was unintentionally affected.</p>
+<p>It is not another AI chat site you have to open separately.</p>
 
-<h2>What this site does not do</h2>
+<h2 id="no-model">No model calls in a normal verification run</h2>
+<p>A normal verification run today makes no large-model calls, so there is no model API key to configure and no prompts or source code are sent to a model provider while a run executes.</p>
+<p>Model-assisted drafting is an optional capability planned for the future; it is not part of the current verification path.</p>
+
+<h2 id="local-data">Verification data is stored in a local directory you choose</h2>
 <ul>
-<li>No cookies, no local storage, no fingerprinting.</li>
-<li>No analytics, no session recording, no advertising pixels.</li>
-<li>No third-party fonts, icon CDNs or script tags. Open the network panel and you will only see requests to this domain.</li>
-<li>No sign-up form: there is no field on this site that sends your email address to a server we control.</li>
+<li>Run records are stored locally.</li>
+<li>Verification evidence is stored locally.</li>
+<li>Snapshots are stored locally.</li>
+<li>Reports are stored locally.</li>
+<li>Reports are single-file HTML documents that open offline.</li>
 </ul>
 
-<h2>Hosting logs</h2>
-<p>The site is served by GitHub Pages. Like any web host, GitHub processes standard request data (IP address, user agent, requested path) to deliver the page and to protect the service. That processing is governed by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>, not by us, and we do not receive those logs.</p>
-
-<h2>Early pilot requests</h2>
-<p>Requesting an early pilot opens a <strong>public issue</strong> in the project's GitHub repository. That means:</p>
+<h2 id="no-upload">No default data upload</h2>
 <ul>
-<li>Your GitHub username and everything you write are visible to anyone, and are indexed by search engines.</li>
-<li>GitHub stores it under its own terms; deleting your account or the issue removes it from public view.</li>
-<li>We ask only for project type, coding agent and the behavior you want protected. Please do not paste source code, credentials, customer data or anything you would not publish.</li>
+<li>No account system.</li>
+<li>No telemetry in the local product.</li>
+<li>No usage reporting.</li>
+<li>No automatic upload.</li>
+<li>Workspace feedback stays local unless you explicitly export it or submit it yourself.</li>
+</ul>
+<p>A pre-send checklist is shown before copying or exporting. The workspace never submits feedback on your behalf.</p>
+<p>This is not an absolute guarantee: the list above describes the default behavior of the current version. Anything you copy, export or submit yourself goes where you choose to send it.</p>
+
+<h2 id="access">Access protection for local services</h2>
+<p>The workspace and the MCP server accept local access only and check where a request comes from, reducing the risk that another device or web page reaches the local service without authorization.</p>
+<details class="mk-details">
+<summary>Technical details</summary>
+<p>The Local Workspace and the MCP server bind to the loopback address only and are not exposed to the network; incoming requests are checked so that Host and Origin come from the local machine. The Local Workspace is also bound to a local session token. Approval is read-only in the workspace: candidate approval stays in the coding-agent session that started the exploration, and the workspace exposes no route through which an approval could be forged.</p>
+</details>
+
+<h2 id="limits">What the current version does not include</h2>
+<ul>
+<li>Team-hosted capabilities are not part of the current version.</li>
+<li>If cloud or team collaboration is offered later, it will be opt-in per project, never enabled by default.</li>
+<li>Model-assisted drafting is an optional capability planned for the future.</li>
+<li>If model-assisted drafting is enabled later, you choose the model provider yourself and its terms apply.</li>
+<li>If evidence sharing for colleague review is offered later, it will also be enabled explicitly per project.</li>
 </ul>
 
-<h2>What this site does not claim about the product</h2>
-<p>This site is a static page and cannot describe your machine. The paragraphs below describe the local product as implemented in its public repository; they are not a guarantee that every deployment, host or future release behaves identically.</p>
+<h2 id="site">About this website</h2>
+<p>The sections above describe the local product. This website itself is static: no accounts, no advertising pixels and no third-party font or icon CDNs. Optional, privacy-first aggregate analytics may be enabled on the website; the exact boundaries are described below.</p>
+<p>The site is hosted on GitHub Pages. Like any web host, GitHub processes standard request logs under its own privacy statement; those logs are outside our control and we do not receive them.</p>
+<p>If you request early access or report a problem through a public GitHub issue, what you write there is public and indexed by search engines — never paste source code, tokens, API keys or customer data.</p>
 
-<h2>The local product: what stays on your machine</h2>
-<p>Regression Guard runs on your machine. The verification engine, the MCP server and the Local Workspace are separate processes that read the same local data directory; the workspace and the MCP server listen on loopback only, with host and origin checks. As implemented:</p>
-<ul>
-<li>A verification run makes no model calls, so there is no key to configure and no prompt or source file leaves the machine as part of a run.</li>
-<li>Runs, evidence, snapshots and reports are written to a local data directory you choose. Reports are single HTML files you can open offline.</li>
-<li>There is no account, no telemetry, no usage reporting and no automatic upload. Nothing is sent anywhere unless you export or copy it yourself.</li>
-<li>Feedback you write in the workspace stays local until you explicitly export it or post it yourself; the workspace shows a pre-send checklist and will not submit for you.</li>
-</ul>
+<h2 id="telemetry">Product usage data &amp; telemetry</h2>
+<p>The local desktop product ships with no telemetry today. If diagnostic or usage telemetry is introduced later, its sole purpose would be error diagnosis and product analysis, enabled only by explicit opt-in per installation and described here before it goes live. The website and the desktop product are separate: website analytics never reads files, projects, runs or verification evidence on your machine.</p>
+<p><b>Services used on this website.</b> Cloudflare Web Analytics may be used for aggregate traffic and page performance; PostHog Cloud may be used for a small set of explicitly named conversion events; 51LA V6 (China market) and Baidu Analytics (China market) may be enabled as independent pageview-only providers; GitHub Releases aggregates installer downloads on GitHub's side, and the website does not collect download counts itself. Each service is switched off until a valid public configuration value is supplied, and each can be disabled or fail independently without affecting the others. With no configuration, no third-party script is loaded and no event is sent; the repository ships with no analytics ids.</p>
+<p><b>Your consent decides everything.</b> Even when the site operator has enabled analytics in the build configuration, the website still starts in the "essential only" state: no provider is loaded and no event is sent. Only after you explicitly choose "allow analytics" below do the configured services start collecting — and they share a single consent state, so one provider can never be running while another is refused. Continuing to browse is never treated as consent. You can switch back to "essential only" or choose "refuse" at any time; withdrawal takes effect immediately: further events stop, an already-initialised PostHog SDK is opted out, the Cloudflare / 51LA / Baidu script nodes are removed and blocked from loading again (these vendors publish no client-side stop call, so a pageview already sent during the current page load cannot be recalled), and attribution data stored in your browser by this site is deleted.</p>
+<details class="mk-details" data-rg-consent hidden>
+<summary>Analytics settings (this website only)</summary>
+<p>This setting only affects the anonymous analytics of this website; it never affects anything the Regression Guard desktop product does. Your choice is stored in this site's <code>localStorage</code> under <code>rg_analytics_consent</code> and is only read by this site. While analytics are allowed, the PostHog SDK mirrors the choice in <code>rg_analytics_ph_consent</code>; both keys, together with the SDK's <code>_out_at</code> timestamp, are deleted on withdrawal.</p>
+<p><button class="mk-btn ghost" type="button" data-rg-consent-option="essential_only" aria-pressed="false">Essential only (default)</button> <button class="mk-btn ghost" type="button" data-rg-consent-option="analytics_allowed" aria-pressed="false">Allow analytics</button> <button class="mk-btn ghost" type="button" data-rg-consent-option="analytics_denied" aria-pressed="false">Refuse</button></p>
+<p data-rg-consent-status aria-live="polite" data-rg-consent-text-essential_only="Current state: essential only — no third-party analytics are loaded." data-rg-consent-text-analytics_allowed="Current state: analytics allowed — the configured analytics services load while this stays on." data-rg-consent-text-analytics_denied="Current state: analytics refused — no third-party analytics are loaded and attribution data stored by this site has been deleted."></p>
+</details>
+<p><b>Data categories collected.</b> Aggregate page views and performance measurements; the five named conversion events (product introduction, download entry, download click, docs opened, GitHub opened); and only these event properties: <code>platform</code>, <code>version</code>, <code>package_type</code>, <code>placement</code>, <code>page</code>, <code>language</code>, <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>, <code>last_utm_source</code>, <code>last_utm_medium</code> and <code>last_utm_campaign</code>. Standard <code>utm_term</code> is accepted as an original landing attribute but is not sent with events. Before any PostHog request leaves the browser, the payload is rebuilt from that allowlist: page URL, referrer, user agent, screen size, timezone, session and all other automatic SDK properties are stripped, and only four non-identifying transport fields are kept (the public project token, a random per-page-load <code>distinct_id</code>, a random event id and a "never create a person profile" flag). Session Replay, automatic interaction capture, automatic pageviews and feature-flag requests are off; no person profile is built and an email address is never used as an anonymous identifier.</p>
+<p><b>Data categories never collected.</b> Source code, business contract content, project paths, browser page text, prompts or agent conversations, tokens, secrets, environment variables, form bodies, email addresses, passwords and sensitive URL parameters. Event properties for events this site sends come from a fixed allowlist and never include the full URL or unknown query parameters; the next paragraph covers the third-party pageview SDKs.</p>
+<p><b>Third-party pageview SDKs: page address and cookies.</b> Once loaded, the Baidu Analytics and 51LA pageview SDKs run with their own official default behaviour and this site cannot rewrite what they report: they send the current page address — including the query string of that page, such as UTM parameters carried in the link — to their own servers, and they write first-party cookies and local storage on this site's domain (Baidu Analytics: <code>Hm_lvt_*</code>, <code>Hm_lpvt_*</code>, <code>HMACCOUNT</code> and a <code>localStorage</code> key <code>Hm_lvt_*</code>; 51LA: <code>__51uvsct__*</code>, <code>__51vcke__*</code>, <code>__51vuft__*</code>, <code>__vtins__*</code>). Avoid putting sensitive query parameters in links to this site; the site's pages work without any. Cloudflare Web Analytics sets no cookies. After withdrawal the SDK script nodes are removed and this site makes no further analytics requests, but cookies already written by those vendors' SDKs are not deleted by this site — clear this site's cookies in your browser if you want them gone.</p>
+<p><b>Local storage of attribution data.</b> Only while you have allowed analytics, this site stores the standard UTM parameter values from your landing URL (never the full URL, never unknown parameters) in this site's <code>localStorage</code> under <code>rg_analytics_utm</code>. First-touch is written once as a whole record; last-touch is replaced as a whole record on each landing URL that carries at least one valid UTM parameter, and a landing without UTM parameters overwrites nothing. First-touch and last-touch each expire 90 days after their own write timestamp, and expired parts are removed from storage when the record is next read. These values are not personal identifiers and are not used for cross-site tracking. The moment you refuse or withdraw consent, this data is deleted immediately.</p>
+<p><b>How to change or withdraw consent.</b> Use the analytics settings above at any time; withdrawal takes effect immediately. You can also block third-party scripts and requests through your browser or network filter. The older manual switch (setting <code>rg_analytics_opt_out=1</code> in <code>localStorage</code>) is still respected and is treated as "refuse". The site maintainer can independently disable each provider in the build configuration; disabling one never affects another, and disabling PostHog stops all conversion events. The PostHog SDK is pinned to version 1.467.12 and loaded from a versioned URL, never an unversioned "latest" bundle. GitHub Releases download counts are provided by GitHub and are not controlled by website scripts.</p>
+<p><b>Cross-border transfers and retention.</b> Where Cloudflare, PostHog, 51LA and Baidu Analytics process data depends on each provider's account configuration (PostHog defaults to a US region, with an EU region available; the China-market providers process data in mainland China when enabled); data may be processed outside your country. All of them are aggregate, anonymous-level analytics. Retention periods follow each provider's actual dashboard configuration; this site adds no long-lived person identifier to events. When the analytics configuration changes, this page is updated before the corresponding change goes live.</p>
+<details class="mk-details">
+<summary>Diagnostic errors vs. product analysis</summary>
+<p>Error diagnosis and product analysis are different purposes and require separate authorization. Error diagnosis would mean technical failure details needed to fix a broken flow; product analysis means aggregate counts of which entry points or download packages are used. Neither is enabled by default. If either is introduced in the future, this page will state exactly which data it uses and ask for explicit opt-in before collection starts.</p>
+</details>
 
-<h2>What is not yet guaranteed</h2>
-<p>Do not read the list above as "no data can ever leave a machine". Future team or hosted features do not exist yet, and if one ships it will be opt-in per project and described here first. Model-assisted drafting (planned, bring-your-own-key) would send prompts to a provider you choose, under that provider's terms — it is not part of the current run path.</p>
-
-<h2>Model keys and source code</h2>
-<p>This website never asks for an API key or source code. The current engine makes zero model calls, so there is no key to hand over; if a bring-your-own-key option is added later, it stays on your machine. If a future version offers to upload evidence so a teammate can review it, that will be an explicit, per-project opt-in — not a default.</p>
-
-<h2>Children, tracking, profiling</h2>
-<p>This is a developer tool. It is not directed at children, and there is nothing here to profile: no account, no behavioural data, no third-party tags.</p>
-
-<h2>Questions or removal</h2>
-<p>Open an issue in the <a href="{{repo}}" target="_blank" rel="noopener">repository</a> — the same place the early pilot requests live. If you have already posted something you want removed, say so in that thread and it will be deleted.</p>
-
-<h2>Changes to this note</h2>
-<p>If the site later adds a real account system, analytics or a hosted backend, this page will be updated <em>before</em> that change ships, and the date at the top will change with it.</p>
-
-<div class="mk-doc-note">This note describes current behaviour, not a legal contract. It is written to be checkable: every claim above can be verified with the browser's network panel and the public repository.</div>
-</article></div>
+<h2 id="scope">Scope of this page</h2>
+<p>This page describes the actual behavior of the current version. It is not a legal contract and makes no absolute security guarantee. If accounts, cloud services or new data flows are added later, this page will be updated before the feature goes live.</p>
+</article>
+</div>

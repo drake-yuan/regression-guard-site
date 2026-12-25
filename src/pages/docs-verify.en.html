@@ -1,0 +1,67 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">Guide 4 / 4</span>
+<h1>Verify a code change</h1>
+<p>After a coding agent changes code, Regression Guard confirms two things: did the change deliver the feature it was meant to, and is the business behavior that already worked still working?</p>
+
+<h2>Before you start</h2>
+<ul>
+<li>The project has a live baseline (<a href="{{docsBaseline}}">Build a business baseline</a>).</li>
+<li>There is a code change to verify.</li>
+<li>An interactive terminal: before a run, you issue a one-time authorization for it.</li>
+</ul>
+
+<h2>Option 1: Let the coding agent run it</h2>
+<ol>
+<li>The agent checks for a reusable baseline: it calls <code>rg_project_context</code> and gets the <code>assetId</code>.</li>
+<li>The agent calls <code>rg_authorize_business_run</code> to ask you for authorization. The host shows a form; approving it yields a one-time Grant. Cancelling, or a host without forms, creates no authorization — the agent can only report “not verified”.</li>
+<li>The agent calls <code>rg_check_business</code> to run the check. Regression Guard starts your app itself and runs the approved check in a real browser.</li>
+<li>The agent calls <code>rg_get_business_run</code> to read back the verdict, the reason and the evidence references.</li>
+</ol>
+
+<h2>Option 2: Run it from the command line yourself</h2>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="Copied">Copy</button><pre class="mk-cmd" tabindex="0"><code>$rg = "&lt;install dir&gt;\resources\app\bin\rg.cmd"
+
+# 1. Issue a one-time authorization for this run
+&amp; $rg authorize grant --business &lt;assetId&gt; --actor "&lt;your name&gt;" --attest "&lt;what you want to verify&gt;"
+# prints a Grant id (BRG-…); it works for exactly one run
+
+# 2. Run
+&amp; $rg check --business &lt;assetId&gt; --grant &lt;grantId&gt; --json
+
+# 3. Read the result
+&amp; $rg run show &lt;runId&gt; --json
+&amp; $rg report &lt;runId&gt; --format markdown</code></pre></div>
+
+<h2>How to read the result</h2>
+<div class="mk-tablewrap"><table class="mk-doctable">
+<thead><tr><th>Result</th><th>What it means</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td><b class="mk-vok">PASS</b></td><td>The approved checks ran, and the evidence shows the observed behavior matches the expectation</td><td>This is the verdict for this run and this code version. After more changes, authorize a new run</td></tr>
+<tr><td><b class="mk-vfail">FAIL</b></td><td>At least one approved expectation was violated</td><td>Read which expectation failed, the expected and observed values; fix the code and run again with a new authorization</td></tr>
+<tr><td><b class="mk-vunk">UNKNOWN</b></td><td>Not enough evidence: incomplete run, missing observation, unstable environment</td><td>Not a pass. Check the coverage gap: a broken page or observation means fix the code; if the business rule itself changed, re-explore, re-approve and re-compile</td></tr>
+<tr><td><b>BLOCKED</b></td><td>A run status: the gate refused to execute (no authorization, authorization already used, precondition missing)</td><td>This is not FAIL. Add the authorization or fix the environment, then retry</td></tr>
+</tbody>
+</table></div>
+<p>“The run finished” and “it passed” are two different things: only the verdict counts.</p>
+
+<h2>Where to see the result</h2>
+<ul>
+<li>The verdict, reason, failures, coverage gaps and evidence are all in <code>rg_get_business_run</code> or <code>rg run show</code>.</li>
+<li>The report is written to the local data directory; <code>&amp; $rg console --open</code> opens the Local Workspace where the run and its evidence are listed too.</li>
+</ul>
+
+<h2>When something fails</h2>
+<ul>
+<li><b>FAIL</b>: read the failing expectation, expected vs observed; fix the business code and run again with a new authorization.</li>
+<li><b>UNKNOWN</b>: do not treat it as a pass. Check whether the page or the observation broke, or whether the contract no longer matches reality — fix the code in the first case, re-explore, approve and compile in the second.</li>
+<li><b>BLOCKED</b>: the run never executed. Add the authorization or clear the precondition.</li>
+<li>Do not “fix” a failure by editing an approved check; if the rule really changed, go through approval again.</li>
+</ul>
+
+<h2>Running it again</h2>
+<p>Every run needs a new authorization: run <code>rg authorize grant</code> and <code>rg check</code> again. The same baseline is reused; no new exploration or approval is needed.</p>
+
+{{docsPager}}
+</article></div>

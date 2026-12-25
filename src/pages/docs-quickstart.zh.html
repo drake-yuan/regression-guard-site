@@ -1,0 +1,43 @@
+<div class="mk-wrap mk-docshell">
+{{docsSide}}
+<article class="mk-doc">
+<span class="mk-eyebrow">指南 1 / 4</span>
+<h1>快速开始</h1>
+<p>稳改（Regression Guard）在代码改动之后回答两个问题：这次改动想做的功能到底做对了没有？原本正常工作的业务有没有被改坏？答案只有 PASS、FAIL 或 UNKNOWN，并且带着证据。</p>
+<p>这份指南带你装好稳改、确认它一切正常，然后进入自己的项目。</p>
+
+<h2>开始之前</h2>
+<ul>
+<li>64 位 Windows 10 或 Windows 11。</li>
+<li>稳改 Windows 版安装包：见<a href="{{downloadUrl}}">下载页</a>。</li>
+<li>本机装有 Chrome 或 Edge。识别业务功能时，稳改会驱动浏览器打开你的应用。</li>
+</ul>
+
+<h2>第一步：运行安装程序</h2>
+<p>双击安装包 <code>{{winFile}}</code>，按向导选择安装目录并完成安装。</p>
+<p>安装按当前用户进行，不需要管理员权限，也不要求另外安装 Node.js——应用、命令行和 MCP 入口会一起装好。</p>
+<div class="mk-doc-note"><strong>成功的话：</strong>安装结束后应用启动并进入就绪状态；之后可以在开始菜单或桌面快捷方式里再次打开它。</div>
+
+<h2>第二步：确认安装与命令行入口</h2>
+<p>命令行入口是安装目录下的 <code>resources\app\bin\rg.cmd</code>。把 <code>&lt;安装目录&gt;</code> 换成安装时选择的路径，在 PowerShell 里执行：</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>&amp; "&lt;安装目录&gt;\resources\app\bin\rg.cmd" --version</code></pre></div>
+<p>看到 <code>0.3.1</code> 就对了。还想确认环境，把 <code>--version</code> 换成 <code>doctor --json</code>，它会打印环境检查结果与数据目录。</p>
+
+<h2>第三步：打开本地工作区</h2>
+<p>启动桌面应用即可进入本地工作区；也可以直接用命令行打开：</p>
+<div class="mk-snippet"><button class="mk-copybtn" type="button" data-label-copied="已复制">复制</button><pre class="mk-cmd" tabindex="0"><code>&amp; "&lt;安装目录&gt;\resources\app\bin\rg.cmd" console --open</code></pre></div>
+<p>它会在浏览器打开一个本机地址（<code>http://127.0.0.1:&lt;端口&gt;/</code>）。这个地址只监听本机回环，重复执行会复用已经打开的实例。</p>
+
+<h2>第四步：接入你的项目</h2>
+<p>接下来在自己的项目里用起来：初始化仓库、让 Coding Agent 找到第一条业务功能、由你确认。继续看<a href="{{docsConnect}}">接入你的项目</a>。</p>
+
+<h2>遇到问题</h2>
+<ul>
+<li><b>Windows 弹出 SmartScreen 提示</b>：当前安装包尚未做代码签名。确认安装包来源无误后，选择「更多信息 → 仍要运行」。</li>
+<li><b>应用停在错误状态</b>：查看 <code>%APPDATA%\Regression Guard\logs\main.log</code>；如果设置了 <code>RG_DATA_DIR</code>，确认它是合法的绝对路径。</li>
+<li><b>命令行提示找不到路径</b>：核对路径里的安装目录与安装时选择的一致。</li>
+<li><b>其他问题</b>：先看<a href="{{docsUrl}}#faq">常见问题</a>，或到 <a href="{{issues}}" target="_blank" rel="noopener">GitHub 仓库</a> 提一个 issue。</li>
+</ul>
+
+{{docsPager}}
+</article></div>

@@ -35,7 +35,17 @@ const mod = await loadPlaywright();
 const chromium = (mod.chromium ? mod : mod.default).chromium;
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
-const PAGES = ['/', '/zh/', '/access.html', '/zh/access.html', '/privacy.html', '/zh/privacy.html'];
+const PAGES = [
+  '/', '/zh/',
+  '/download.html', '/zh/download.html',
+  '/docs.html', '/zh/docs.html',
+  '/docs/quickstart.html', '/zh/docs/quickstart.html',
+  '/docs/connect-project.html', '/zh/docs/connect-project.html',
+  '/docs/baseline.html', '/zh/docs/baseline.html',
+  '/docs/verify.html', '/zh/docs/verify.html',
+  '/access.html', '/zh/access.html',
+  '/privacy.html', '/zh/privacy.html',
+];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 const browser = await chromium.launch();
