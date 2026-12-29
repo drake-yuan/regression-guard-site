@@ -1,43 +1,201 @@
 <div class="mk-wrap mk-dlpage">
 <header class="mk-dl-head">
-<span class="mk-eyebrow">下载 · Windows 与 macOS 体验版</span>
-<h1>下载客户端</h1>
-<p class="mk-dl-lede">Windows 与 macOS 体验版现已提供。选择你的操作系统，开始体验稳改的业务变更保护。</p>
+<span class="mk-eyebrow">下载 · Windows · macOS · Linux</span>
+<h1>下载稳改，让代码修改更有把握。</h1>
+<p class="mk-dl-lede">选择适合你的操作系统，安装稳改，让 AI 写代码之后的业务验证成为日常流程。</p>
+<ul class="mk-dl-meta">
+<li><span>当前版本</span><b>v{{relVersion}}</b></li>
+<li><span>发布状态</span><b>{{relState}}</b></li>
+<li><span>构建日期</span><b>{{relDate}}</b></li>
+<li><span>支持平台</span><b>Windows 10/11 x64 · macOS Apple Silicon · Ubuntu 24.04 x64</b></li>
+</ul>
+<p class="mk-dl-links"><a class="mk-link" href="{{relTagUrl}}">Release Notes</a><span>·</span><a class="mk-link" href="#verify">校验值</a><span>·</span><a class="mk-link" href="#notes">版本说明</a><span>·</span><a class="mk-link" href="{{relReleasesUrl}}">全部发布记录</a></p>
+<p class="mk-dl-detect" id="dlDetect" role="status" aria-live="polite" data-unknown="{{dl_detect_unknown}}" data-mobile="{{dl_detect_mobile}}" data-matched="{{dl_detect_matched}}">正在识别你的系统…</p>
 </header>
+
+{{dlPendingNote}}
 
 <section class="mk-os" aria-labelledby="os-title">
 <h2 id="os-title">选择你的操作系统</h2>
-<div class="mk-osgrid">
+<div class="mk-platgrid">
 
-<article class="mk-oscard primary" id="windows">
+<article class="mk-platcard" id="windows" data-os="windows">
+<header class="mk-plathead">
 <span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 4.9 11 3.7v7.6H2.5V4.9Zm9.5-1.35L21.5 2.3v9h-9.5V3.55ZM2.5 12.3H11v7.6l-8.5-1.2v-6.4Zm9.5 0h9.5v9l-9.5-1.35v-7.65Z"/></svg></span>
-<h3>Windows<span class="mk-osbadge">v{{winVersion}} 体验版</span></h3>
-<p class="mk-osname">Windows 客户端</p>
-<p class="mk-osreq">Windows 10 / 11 的 x64 设备</p>
-<div class="mk-osact">{{winCta}}</div>
-<p class="mk-hint">{{winHint}}</p>
+<div>
+<h3>Windows</h3>
+<p class="mk-platstate">v{{relVersion}} · {{dl_state_pending}}</p>
+</div>
+</header>
+<dl class="mk-platspec">
+<dt>系统</dt><dd>Windows 10 / 11</dd>
+<dt>架构</dt><dd>x64</dd>
+<dt>安装方式</dt><dd>Setup.exe 交互式安装向导；当前用户安装，无需管理员权限</dd>
+<dt>安装位置</dt><dd>默认 %LOCALAPPDATA%\Programs\Regression Guard，可自选目录</dd>
+<dt>用户数据</dt><dd>固定在 %LOCALAPPDATA%\RegressionGuard\data，升级与卸载都不会删除</dd>
+<dt>文件</dt><dd class="mk-mono">{{winMeta}}</dd>
+</dl>
+<div class="mk-platact">{{winCta}}</div>
+<p class="mk-hint">下载后运行安装程序：欢迎 → 选择安装位置 → 安装选项 → 确认 → 安装 → 完成。</p>
 </article>
 
-<article class="mk-oscard" id="macos">
+<article class="mk-platcard" id="macos" data-os="macos">
+<header class="mk-plathead">
 <span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.79c-.02-2.15 1.76-3.18 1.84-3.23-1-1.47-2.57-1.67-3.12-1.69-1.33-.13-2.59.78-3.26.78-.67 0-1.71-.76-2.81-.74-1.45.02-2.78.84-3.53 2.13-1.5 2.6-.38 6.45 1.08 8.56.72 1.04 1.57 2.21 2.7 2.17 1.08-.04 1.49-.7 2.8-.7 1.3 0 1.67.7 2.81.68 1.16-.02 1.9-1.06 2.61-2.1.82-1.2 1.16-2.36 1.18-2.42-.03-.01-2.26-.87-2.29-3.45ZM14.02 6.44c.6-.72 1-1.72.89-2.72-.86.04-1.9.57-2.52 1.29-.55.63-1.03 1.65-.9 2.62.96.08 1.94-.49 2.53-1.19Z"/></svg></span>
-<h3>macOS<span class="mk-osbadge">v{{macVersion}} 实验版</span></h3>
-<p class="mk-osname">macOS 客户端</p>
-<p class="mk-osreq">Apple Silicon（M 系列）芯片的 Mac</p>
-<div class="mk-osact">{{macCta}}</div>
-<p class="mk-hint">{{macHint}}</p>
+<div>
+<h3>macOS</h3>
+<p class="mk-platstate">v{{relVersion}} · 实验版（Apple Silicon）</p>
+</div>
+</header>
+<dl class="mk-platspec">
+<dt>系统</dt><dd>macOS 14 及以上</dd>
+<dt>架构</dt><dd>Apple Silicon（M 系列），不提供 Intel / Universal</dd>
+<dt>安装方式</dt><dd>DMG 拖拽安装：打开镜像 → 拖入 Applications → 从应用程序启动</dd>
+<dt>用户数据</dt><dd>固定在 ~/.regression-guard，升级与卸载都不会删除</dd>
+<dt>签名</dt><dd>未签名、未公证；首次启动可能被 Gatekeeper 拦截，需在“系统设置 → 隐私与安全性”中放行</dd>
+<dt>文件</dt><dd class="mk-mono">{{macMeta}}</dd>
+</dl>
+<div class="mk-platact">{{macCta}}</div>
+<p class="mk-hint">不需要安装 Node、pnpm 或任何开发工具；DMG 内已包含运行时。</p>
+</article>
+
+<article class="mk-platcard" id="linux" data-os="linux">
+<header class="mk-plathead">
+<span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c2.2 0 3.6 1.8 3.6 4.2 0 1.4-.4 2.4-.4 3.3 0 1.4 2.6 3 2.6 6.1 0 2.3-2.2 4.4-5.8 4.4s-5.8-2.1-5.8-4.4c0-3.1 2.6-4.7 2.6-6.1 0-.9-.4-1.9-.4-3.3C8.4 4.8 9.8 3 12 3Z"/><path d="M10 9.5h.01M14 9.5h.01"/></svg></span>
+<div>
+<h3>Linux</h3>
+<p class="mk-platstate">v{{relVersion}} · 新增平台</p>
+</div>
+</header>
+<dl class="mk-platspec">
+<dt>系统</dt><dd>Ubuntu 24.04 LTS（其他发行版本轮不声明支持）</dd>
+<dt>架构</dt><dd>x86_64 / amd64</dd>
+<dt>安装方式</dt><dd>AppImage：下载后赋予执行权限直接运行；DEB：用系统包管理器安装</dd>
+<dt>用户数据</dt><dd>固定在 ~/.regression-guard，卸载软件包不会删除</dd>
+<dt>AppImage</dt><dd class="mk-mono">{{linuxAppMeta}}</dd>
+<dt>DEB</dt><dd class="mk-mono">{{linuxDebMeta}}</dd>
+</dl>
+<div class="mk-platact">{{linuxAppCta}}{{linuxDebCta}}</div>
+<p class="mk-hint">两种格式任选其一即可，不需要同时安装。</p>
 </article>
 
 </div>
 </section>
 
-<p class="mk-osnote">安装包尚未签名：Windows 首次安装可能出现 SmartScreen 提示，macOS 首次启动可能受 Gatekeeper 限制。</p>
+<section class="mk-dlsec" id="install" aria-labelledby="install-title">
+<h2 id="install-title">安装步骤</h2>
+<div class="mk-guides">
 
-<section class="mk-dlsec mk-osalt" id="macos-cli">
-<h2>CLI / MCP 版</h2>
-<p>适用于需要单独部署 CLI / MCP 的 macOS 用户。</p>
-<div class="mk-osact">{{macCliCta}}</div>
-<p class="mk-hint">{{macCliHint}}</p>
+<div class="mk-guide" data-guide="windows">
+<h3>Windows</h3>
+<ol class="mk-dlsteps">
+<li><b>下载 EXE</b><p>点击上方 Windows 卡片中的下载按钮，保存 <code>RegressionGuard-Setup-{{relVersion}}-x64.exe</code>。</p></li>
+<li><b>运行安装程序</b><p>双击安装包。若出现 SmartScreen 提示，选择“更多信息 → 仍要运行”。</p></li>
+<li><b>选择安装目录</b><p>默认目录为 <code>%LOCALAPPDATA%\Programs\Regression Guard</code>；可以手动输入、浏览到其他磁盘，或点击“恢复默认路径”。路径支持中文和空格。</p></li>
+<li><b>选择快捷方式</b><p>桌面快捷方式、开始菜单快捷方式、安装完成后启动稳改，三项默认勾选。</p></li>
+<li><b>完成安装</b><p>安装完成后从开始菜单或桌面启动稳改；<code>rg</code> 与 <code>mcp</code> 命令已加入当前用户 PATH，新开终端即可使用。</p></li>
+</ol>
+</div>
+
+<div class="mk-guide" data-guide="macos">
+<h3>macOS</h3>
+<ol class="mk-dlsteps">
+<li><b>下载 DMG</b><p>保存 <code>RegressionGuard-{{relVersion}}-macOS-arm64.dmg</code> 并双击打开。</p></li>
+<li><b>拖入 Applications</b><p>把 Regression Guard 图标拖到右侧的 Applications 文件夹。</p></li>
+<li><b>首次启动</b><p>该构建尚未签名与公证，首次打开需在“系统设置 → 隐私与安全性”中确认来源后放行。</p></li>
+<li><b>启动稳改</b><p>从“应用程序”启动。命令行工具可在应用菜单中安装。</p></li>
+</ol>
+</div>
+
+<div class="mk-guide" data-guide="linux">
+<h3>Linux（Ubuntu 24.04 x64）</h3>
+<h4>AppImage</h4>
+<ol class="mk-dlsteps">
+<li><b>下载并授权</b><p>保存 <code>RegressionGuard-{{relVersion}}-linux-x64.AppImage</code>，执行 <code>chmod +x RegressionGuard-{{relVersion}}-linux-x64.AppImage</code>。</p></li>
+<li><b>直接运行</b><p>双击或在终端执行 <code>./RegressionGuard-{{relVersion}}-linux-x64.AppImage</code>；不需要管理员权限。</p></li>
+</ol>
+<h4>DEB</h4>
+<ol class="mk-dlsteps">
+<li><b>安装软件包</b><p>执行 <code>sudo apt install ./regression-guard_{{relVersion}}_amd64.deb</code>。</p></li>
+<li><b>启动</b><p>在应用菜单中找到 Regression Guard；卸载用 <code>sudo apt remove regression-guard</code>。</p></li>
+</ol>
+<p class="mk-hint">DEB 安装位置为 <code>/opt/Regression Guard</code>，AppImage 为单文件、不需要安装。两者都会把用户数据放在 <code>~/.regression-guard</code>。</p>
+</div>
+
+</div>
 </section>
 
-<p class="mk-dlhelp">安装步骤见<a class="mk-link" href="{{docsQuick}}">快速开始</a>，更多说明见<a class="mk-link" href="{{docsUrl}}">使用文档</a>与<a class="mk-link" href="{{privacyUrl}}">安全与隐私</a>。</p>
+<section class="mk-dlsec" id="verify" aria-labelledby="verify-title">
+<h2 id="verify-title">安全与校验</h2>
+<p>每个安装包都附带 SHA-256 校验值；下载后可用 <code>certutil -hashfile &lt;文件&gt; SHA256</code>（Windows）或 <code>shasum -a 256 &lt;文件&gt;</code>（macOS / Linux）核对。</p>
+<div class="mk-tablewrap">
+<table class="mk-shatable">
+<caption>v{{relVersion}} 发布文件与校验值</caption>
+<thead><tr><th scope="col">文件</th><th scope="col">平台</th><th scope="col">大小</th><th scope="col">SHA-256</th></tr></thead>
+<tbody>
+{{shaRows}}
+</tbody>
+</table>
+</div>
+<ul class="mk-dlnotes">
+<li><b>Windows</b>：未做 Authenticode 代码签名，首次运行可能出现 SmartScreen 提示。</li>
+<li><b>macOS</b>：未签名、未公证（signed:false / notarized:false），首次启动受 Gatekeeper 限制。</li>
+<li><b>Linux</b>：未签名，仅通过 SHA-256 校验完整性。</li>
+<li><b>文件来源</b>：全部安装包由 GitHub Actions 在各自原生 runner 上构建（Windows / macOS / Linux），并发布到 <a class="mk-link" href="{{relReleasesUrl}}">GitHub Release</a>。</li>
+<li><b>校验清单</b>：<code>SHA256SUMS.txt</code> 与 <code>release-manifest.json</code> 随每个 Release 一起提供。</li>
+<li><b>隐私</b>：安装包不包含遥测；数据默认留在本地，详见 <a class="mk-link" href="{{privacyUrl}}">安全与隐私</a>。</li>
+</ul>
+</section>
+
+<section class="mk-dlsec" id="notes" aria-labelledby="notes-title">
+<h2 id="notes-title">版本说明 · v{{relVersion}}</h2>
+<div class="mk-relnotes">
+<div class="mk-relcol">
+<h3>主要更新</h3>
+<ul class="mk-dlnotes">
+<li>Windows 安装向导重做：欢迎页（品牌 / 版本 / 简介）、安装位置页（默认目录、浏览、恢复默认路径、路径校验、磁盘空间检查）、安装选项页、确认页、带百分比的安装进度、完成页。</li>
+<li>程序安装目录与用户数据目录彻底分离：改安装位置不会移动项目、基线与证据；卸载程序默认保留用户数据。</li>
+<li>macOS DMG 增加拖拽安装窗口布局与 Applications 链接；未签名状态如实标注。</li>
+<li>新增 Linux 交付：Ubuntu 24.04 x64 的 AppImage 与 DEB，包含同一套运行时与 MCP 工具。</li>
+<li>三平台统一资产命名、统一 release-manifest.json 与 SHA256SUMS.txt。</li>
+<li>GitHub Actions 改为三平台原生构建（windows-2025 / macos-15 arm64 / ubuntu-24.04），支持仅构建与 Draft Release 两种模式。</li>
+</ul>
+</div>
+<div class="mk-relcol">
+<h3>兼容性变化</h3>
+<ul class="mk-dlnotes">
+<li>Windows 默认安装目录改为 <code>%LOCALAPPDATA%\Programs\Regression Guard</code>；从 v0.3.1 升级时会沿用原安装目录与原有数据目录。</li>
+<li>安装包文件名统一为 <code>RegressionGuard-Setup-{{relVersion}}-x64.exe</code>。</li>
+<li>CLI / MCP 仍共用同一套运行时与同一数据根。</li>
+</ul>
+<h3>已知限制</h3>
+<ul class="mk-dlnotes">
+<li>Windows 与 Linux 安装包未签名；macOS 未签名、未公证。</li>
+<li>macOS 仅支持 Apple Silicon，不提供 Intel 或 Universal 版本。</li>
+<li>Linux 仅声明 Ubuntu 24.04 LTS x86_64 支持，其他发行版与 ARM64 未验证。</li>
+<li>真实桌面人工验收结果单独记录在仓库的 V0.3.2-PLATFORM-VALIDATION.md；自动化通过不等于人工验收通过。</li>
+</ul>
+</div>
+</div>
+<p class="mk-dlhelp">完整变更见 <a class="mk-link" href="{{relTagUrl}}">GitHub Release 说明</a>。</p>
+</section>
+
+<section class="mk-dlsec" id="cli" aria-labelledby="cli-title">
+<h2 id="cli-title">CLI / MCP 独立包（进阶）</h2>
+<p>桌面客户端已包含普通使用所需的运行时；CLI / MCP 独立包只面向需要单独集成 Coding Agent、或只想要命令行工具的用户。</p>
+<div class="mk-clirow">
+<div class="mk-clicell"><b>Windows x64</b>{{cliWinCta}}<span class="mk-mono">{{cliWinMeta}}</span></div>
+<div class="mk-clicell"><b>macOS arm64</b>{{cliMacCta}}<span class="mk-mono">{{cliMacMeta}}</span></div>
+<div class="mk-clicell"><b>Linux x64</b>{{cliLinuxCta}}<span class="mk-mono">{{cliLinuxMeta}}</span></div>
+</div>
+</section>
+
+<section class="mk-dlsec" id="previous" aria-labelledby="prev-title">
+<h2 id="prev-title">{{dl_prev_title}}</h2>
+<p>v{{relVersion}} 发布前，下面这些文件可直接下载（已通过链接校验）：</p>
+<div class="mk-osaltrow">{{prevWinCta}}{{prevMacCta}}{{prevCliCta}}</div>
+<p class="mk-hint">{{prevWinHint}}</p>
+</section>
+
+<p class="mk-dlhelp">安装与首次使用见<a class="mk-link" href="{{docsQuick}}">快速开始</a>，更多说明见<a class="mk-link" href="{{docsUrl}}">使用文档</a>与<a class="mk-link" href="{{privacyUrl}}">安全与隐私</a>。</p>
 </div>

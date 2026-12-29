@@ -22,10 +22,15 @@ no account, no telemetry, and a normal verification run makes no model calls and
   evidence and a single-file HTML report bound to a code version; a human approval gate; a Local
   Workspace (loopback only) with workbench, projects, change verification, assets, runs, evidence,
   diagnostics and feedback; CLI and MCP interfaces over the same application services.
-- Windows 10 / 11 x64, version 0.3.1: a native Setup.exe installer (per-user install, no admin
-  rights) is built and is the primary platform. The public download address is not open yet; the
-  download page explains the current state without pointing at an invented address.
-- macOS: experimental (Apple Silicon), no public package available.
+- Version 0.3.2 is the current candidate build: Windows 10 / 11 x64 (Inno Setup 7 per-user
+  installer, no admin rights), macOS 14+ Apple Silicon (DMG, unsigned and not notarized, marked
+  experimental) and Ubuntu 24.04 LTS x86_64 (AppImage and DEB). The v0.3.2 Release assets are not
+  published yet; the download page states that and keeps the last published stable build (v0.3.1,
+  Windows and macOS) downloadable, without pointing at a missing file.
+- All three packages are unsigned; macOS is not notarized. Linux support is claimed for Ubuntu
+  24.04 LTS x86_64 only. User data lives outside the program folder (Windows
+  %LOCALAPPDATA%\RegressionGuard\data; macOS/Linux ~/.regression-guard) and is kept on upgrade and
+  uninstall.
 - Coding agents: Claude Code has passed a real host end-to-end run; WorkBuddy is experimental; other
   hosts are not verified yet.
 - Planned, no date: additional agent hosts, shared expectation libraries, hosted runners,
@@ -56,7 +61,7 @@ exports it, and the workspace shows a pre-send checklist instead of submitting a
 ## Pages
 - https://drake-yuan.github.io/regression-guard-site/ — product overview (English)
 - https://drake-yuan.github.io/regression-guard-site/zh/ — product overview (Chinese)
-- https://drake-yuan.github.io/regression-guard-site/download.html — download centre: Windows v0.3.1 and the experimental macOS preview build, install notes
+- https://drake-yuan.github.io/regression-guard-site/download.html — download centre: Windows, macOS (experimental) and Linux v0.3.2 candidate builds, install steps, checksums, signing status and release notes
 - https://drake-yuan.github.io/regression-guard-site/zh/download.html — 下载客户端（中文）
 - https://drake-yuan.github.io/regression-guard-site/docs.html — user guides index and FAQ (English)
 - https://drake-yuan.github.io/regression-guard-site/zh/docs.html — 使用文档（中文）

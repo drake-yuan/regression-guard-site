@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE, PAGES, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
+import { SITE, PAGES, RELEASE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -80,7 +80,7 @@ function structuredData(page) {
         '@type': 'SoftwareApplication',
         name: SITE.name,
         applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Windows, macOS',
+        operatingSystem: 'Windows 10, Windows 11, macOS (Apple Silicon), Ubuntu 24.04',
         description: page.desc,
         url: abs(page.out),
         // Intentionally no `offers`. Search engines read Offer as a live price;
@@ -210,19 +210,66 @@ for (const page of PAGES) {
         };
   const dlMeta = (platform, packageType, version) =>
     ` data-rg-event="download_clicked" data-rg-platform="${platform}" data-rg-package-type="${packageType}" data-rg-version="${version}"`;
-  const win = dlButton(RELEASES.windows, d.dl_win_btn, d.dl_win_hint_live, d.dl_win_hint_pending,
-    'primary lg', dlMeta('windows', 'installer', WINDOWS_RELEASE.version));
-  const mac = dlButton(RELEASES.macos, d.dl_mac_btn, d.dl_mac_hint_live, d.dl_mac_hint_pending,
-    'ghost lg', dlMeta('macos', 'dmg', MACOS_RELEASE.version));
-  const macCli = dlButton(RELEASES.macosCli, d.dl_cli_btn, d.dl_cli_hint_live, d.dl_cli_hint_pending,
-    'ghost lg', dlMeta('macos', 'cli_mcp', MACOS_RELEASE.version));
+  // ── v0.3.2 download centre ────────────────────────────────────────────────
+  // Every link comes from RELEASE in config.mjs. While `published` is false the
+  // v0.3.2 buttons are honest pending controls (no dead URLs) and the last
+  // published stable build (v0.3.1) stays downloadable.
+  const relCfg = RELEASE;
+  const relHref = (key) => (relCfg.published ? relCfg.platforms[key].url : null);
+  const relMeta = (key) => {
+    const p = relCfg.platforms[key];
+    return [p.file, p.size || null, p.sha256 ? `SHA-256 ${p.sha256}` : null].filter(Boolean).join(' · ');
+  };
+  const meta = (platform, packageType, version) => ` data-rg-event="download_clicked" data-rg-platform="${platform}" data-rg-package-type="${packageType}" data-rg-version="${version}"`;
+  const btn = (href, label, cls, attrs) =>
+    href
+      ? `<a class="mk-btn ${cls}" href="${href}" target="_blank" rel="noopener"${attrs}>${label}<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>`
+      : `<span class="mk-btn ${cls} is-pending" aria-disabled="true">${label}<span class="mk-pending-tag">${d.dl_pending_tag}</span></span>`;
+  const v032 = relCfg.version;
+  const win = btn(relHref('windows'), d.dl_win_btn, 'primary lg', meta('windows', 'installer', v032));
+  const mac = btn(relHref('macos'), d.dl_mac_btn, 'ghost lg', meta('macos', 'dmg', v032));
+  const linApp = btn(relHref('linuxAppImage'), d.dl_linux_appimage_btn, 'primary lg', meta('linux', 'appimage', v032));
+  const linDeb = btn(relHref('linuxDeb'), d.dl_linux_deb_btn, 'ghost lg', meta('linux', 'deb', v032));
+  const cliWin = btn(relHref('cliWindows'), d.dl_cli_btn, 'ghost', meta('windows', 'cli_mcp', v032));
+  const cliMac = btn(relHref('cliMacos'), d.dl_cli_btn, 'ghost', meta('macos', 'cli_mcp', v032));
+  const cliLin = btn(relHref('cliLinux'), d.dl_cli_btn, 'ghost', meta('linux', 'cli_mcp', v032));
+  const prevWin = dlButton(RELEASES.windows, d.dl_prev_win_btn, d.dl_win_hint_live, d.dl_win_hint_pending,
+    'ghost', dlMeta('windows', 'installer', WINDOWS_RELEASE.version));
+  const prevMac = dlButton(RELEASES.macos, d.dl_prev_mac_btn, d.dl_mac_hint_live, d.dl_mac_hint_pending,
+    'ghost', dlMeta('macos', 'dmg', MACOS_RELEASE.version));
+  const prevCli = dlButton(RELEASES.macosCli, d.dl_cli_btn, d.dl_cli_hint_live, d.dl_cli_hint_pending,
+    'ghost', dlMeta('macos', 'cli_mcp', MACOS_RELEASE.version));
+  const shaRows = Object.entries(relCfg.platforms)
+    .map(([key, p]) => `<tr><td><code>${p.file}</code></td><td>${d.dl_platform_names[key] || key}</td><td>${p.size || d.dl_pending_value}</td><td><code class="mk-sha-cell">${p.sha256 || d.dl_pending_value}</code></td></tr>`)
+    .join(String.fromCharCode(10));
   const dlVars = {
-    winCta: win.cta,
-    winHint: win.hint,
-    macCta: mac.cta,
-    macHint: mac.hint,
-    macCliCta: macCli.cta,
-    macCliHint: macCli.hint,
+    relVersion: relCfg.version,
+    relDate: relCfg.releaseDate,
+    relState: relCfg.published ? d.dl_state_published : d.dl_state_pending,
+    // While the Release does not exist yet, point at the releases index (no 404 link).
+    relTagUrl: relCfg.published ? `${relCfg.repo}/releases/tag/${relCfg.tag}` : `${relCfg.repo}/releases`,
+    relReleasesUrl: `${relCfg.repo}/releases`,
+    winCta: win,
+    macCta: mac,
+    linuxAppCta: linApp,
+    linuxDebCta: linDeb,
+    cliWinCta: cliWin,
+    cliMacCta: cliMac,
+    cliLinuxCta: cliLin,
+    prevWinCta: prevWin.cta,
+    prevMacCta: prevMac.cta,
+    prevCliCta: prevCli.cta,
+    prevWinHint: prevWin.hint,
+    prevMacHint: prevMac.hint,
+    winMeta: relMeta('windows'),
+    macMeta: relMeta('macos'),
+    linuxAppMeta: relMeta('linuxAppImage'),
+    linuxDebMeta: relMeta('linuxDeb'),
+    cliWinMeta: relMeta('cliWindows'),
+    cliMacMeta: relMeta('cliMacos'),
+    cliLinuxMeta: relMeta('cliLinux'),
+    shaRows,
+    dlPendingNote: relCfg.published ? '' : d.dl_pending_note,
   };
 
   // Docs shell: one sidebar per language, rendered for the current page so the
@@ -394,10 +441,15 @@ no account, no telemetry, and a normal verification run makes no model calls and
   evidence and a single-file HTML report bound to a code version; a human approval gate; a Local
   Workspace (loopback only) with workbench, projects, change verification, assets, runs, evidence,
   diagnostics and feedback; CLI and MCP interfaces over the same application services.
-- Windows 10 / 11 x64, version 0.3.1: a native Setup.exe installer (per-user install, no admin
-  rights) is built and is the primary platform. The public download address is not open yet; the
-  download page explains the current state without pointing at an invented address.
-- macOS: experimental (Apple Silicon), no public package available.
+- Version 0.3.2 is the current candidate build: Windows 10 / 11 x64 (Inno Setup 7 per-user
+  installer, no admin rights), macOS 14+ Apple Silicon (DMG, unsigned and not notarized, marked
+  experimental) and Ubuntu 24.04 LTS x86_64 (AppImage and DEB). The v0.3.2 Release assets are not
+  published yet; the download page states that and keeps the last published stable build (v0.3.1,
+  Windows and macOS) downloadable, without pointing at a missing file.
+- All three packages are unsigned; macOS is not notarized. Linux support is claimed for Ubuntu
+  24.04 LTS x86_64 only. User data lives outside the program folder (Windows
+  %LOCALAPPDATA%\\RegressionGuard\\data; macOS/Linux ~/.regression-guard) and is kept on upgrade and
+  uninstall.
 - Coding agents: Claude Code has passed a real host end-to-end run; WorkBuddy is experimental; other
   hosts are not verified yet.
 - Planned, no date: additional agent hosts, shared expectation libraries, hosted runners,
@@ -428,7 +480,7 @@ exports it, and the workspace shows a pre-send checklist instead of submitting a
 ## Pages
 - ${abs('index.html')} — product overview (English)
 - ${abs('zh/index.html')} — product overview (Chinese)
-- ${abs('download.html')} — download centre: Windows v0.3.1 and the experimental macOS preview build, install notes
+- ${abs('download.html')} — download centre: Windows, macOS (experimental) and Linux v0.3.2 candidate builds, install steps, checksums, signing status and release notes
 - ${abs('zh/download.html')} — 下载客户端（中文）
 - ${abs('docs.html')} — user guides index and FAQ (English)
 - ${abs('zh/docs.html')} — 使用文档（中文）

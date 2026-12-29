@@ -15,7 +15,7 @@
     "nav_menu_open": "Open menu",
     "nav_menu_close": "Close menu",
     "dl_win_btn": "Download the Windows installer",
-    "dl_pending_tag": "Preview opening soon",
+    "dl_pending_tag": "publishing soon",
     "dl_win_hint_pending": "Preview opening soon · no public download yet",
     "dl_win_hint_live": "Use the button to download the installer, then run Setup.exe.",
     "ft_tagline": "Regression Guard — verify what changed, protect what must not. Local-first, evidence-backed PASS / FAIL / UNKNOWN.",
@@ -74,7 +74,29 @@
     "dl_badge_mac": "Experimental · controlled preview",
     "dl_copy": "Copy",
     "dl_copied": "Copied",
-    "dl_ok_label": "Preview · opening soon"
+    "dl_ok_label": "Preview · opening soon",
+    "dl_pending_note": "The v0.3.2 candidate build is waiting for its Release: these buttons switch on automatically once the assets are uploaded and link-checked. Until then the last published stable build (v0.3.1) stays available below.",
+    "dl_state_pending": "candidate build · not published yet",
+    "dl_state_published": "published",
+    "dl_linux_appimage_btn": "Download AppImage",
+    "dl_linux_deb_btn": "Download DEB",
+    "dl_prev_win_btn": "Download Windows v0.3.1",
+    "dl_prev_mac_btn": "Download macOS v0.3.1",
+    "dl_prev_title": "Currently downloadable stable build (v0.3.1)",
+    "dl_pending_value": "listed in the release",
+    "dl_platform_names": {
+      "windows": "Windows x64",
+      "macos": "macOS Apple Silicon",
+      "linuxAppImage": "Linux x64 AppImage",
+      "linuxDeb": "Linux x64 DEB",
+      "cliWindows": "Windows CLI / MCP",
+      "cliMacos": "macOS CLI / MCP",
+      "cliLinux": "Linux CLI / MCP"
+    },
+    "dl_detect_unknown": "Your operating system could not be detected automatically. Pick the card that matches your machine.",
+    "dl_detect_mobile": "This page is for desktop computers. Regression Guard runs on Windows, macOS and Ubuntu Linux, not on phones or tablets.",
+    "dl_detect_matched": "Detected your system:",
+    "dl_detect_manual": "Not your system? Choose another card below."
   },
   "zh": {
     "htmlLang": "zh-CN",
@@ -92,7 +114,7 @@
     "nav_menu_open": "展开菜单",
     "nav_menu_close": "收起菜单",
     "dl_win_btn": "下载 Windows 安装版",
-    "dl_pending_tag": "体验版即将开放",
+    "dl_pending_tag": "发布准备中",
     "dl_win_hint_pending": "体验版即将开放 · 暂未提供公开下载",
     "dl_win_hint_live": "点击按钮即可下载安装包，保存后运行安装程序。",
     "ft_tagline": "稳改（Regression Guard）— 验证这次改动，守住原本正确。本地优先，判定 PASS / FAIL / UNKNOWN 皆有证据。",
@@ -151,6 +173,28 @@
     "dl_badge_mac": "实验版本 · 受控体验",
     "dl_copy": "复制",
     "dl_copied": "已复制",
-    "dl_ok_label": "体验版 · 即将开放"
+    "dl_ok_label": "体验版 · 即将开放",
+    "dl_pending_note": "v0.3.2 的候选构建正在等待发布：资产上传并通过链接校验后，这些按钮会自动启用。在此之前，下方仍可下载上一个已发布的稳定版本（v0.3.1）。",
+    "dl_state_pending": "候选构建 · 尚未发布",
+    "dl_state_published": "已发布",
+    "dl_linux_appimage_btn": "下载 AppImage",
+    "dl_linux_deb_btn": "下载 DEB",
+    "dl_prev_win_btn": "下载 Windows v0.3.1",
+    "dl_prev_mac_btn": "下载 macOS v0.3.1",
+    "dl_prev_title": "当前可下载的稳定版本（v0.3.1）",
+    "dl_pending_value": "随 Release 提供",
+    "dl_platform_names": {
+      "windows": "Windows x64",
+      "macos": "macOS Apple Silicon",
+      "linuxAppImage": "Linux x64 AppImage",
+      "linuxDeb": "Linux x64 DEB",
+      "cliWindows": "Windows CLI / MCP",
+      "cliMacos": "macOS CLI / MCP",
+      "cliLinux": "Linux CLI / MCP"
+    },
+    "dl_detect_unknown": "未能自动识别你的操作系统，请在下方选择与你电脑匹配的卡片。",
+    "dl_detect_mobile": "本页面向桌面电脑。稳改运行在 Windows、macOS 与 Ubuntu Linux 上，不支持手机或平板。",
+    "dl_detect_matched": "已识别你的系统：",
+    "dl_detect_manual": "不是你的系统？在下方手动选择其他卡片。"
   }
 }

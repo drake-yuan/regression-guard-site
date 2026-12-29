@@ -36,13 +36,82 @@ export const SITE = {
 };
 
 /**
- * Download configuration. This is the ONLY place a package URL is written.
+ * Release configuration — ONE place for every download fact.
  *
- * When a stable public download address exists (for example a GitHub Release asset),
- * put it here and rerun `npm run build`: the Windows card switches from the honest
- * "opening soon" state to a real download button, and `tools/checks.mjs` flips its
- * assertion to require the URL. Until then both values stay null - the pages never
- * point at an invented address.
+ * `published: false` means the v0.3.2 Release assets do not exist on GitHub yet:
+ * the page then renders the candidate state (no dead links) and keeps the last
+ * published stable build (v0.3.1) as the only active download. Flip it to true
+ * after the Release `rg-v0.3.2` exists and every asset URL has been verified.
+ */
+export const RELEASE = {
+  version: '0.3.2',
+  tag: 'rg-v0.3.2',
+  published: false,
+  releaseDate: '2026-12-29',
+  repo: 'https://github.com/drake-yuan/regression-guard-site',
+  signing: {
+    windows: 'unsigned',
+    macos: 'unsigned',
+    macosNotarized: false,
+    linux: 'unsigned',
+  },
+  platforms: {
+    windows: {
+      file: 'RegressionGuard-Setup-0.3.2-x64.exe',
+      bytes: 136226000,
+      size: '129.9 MB',
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/RegressionGuard-Setup-0.3.2-x64.exe',
+    },
+    macos: {
+      file: 'RegressionGuard-0.3.2-macOS-arm64.dmg',
+      bytes: null,
+      size: null,
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/RegressionGuard-0.3.2-macOS-arm64.dmg',
+    },
+    linuxAppImage: {
+      file: 'RegressionGuard-0.3.2-linux-x64.AppImage',
+      bytes: null,
+      size: null,
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/RegressionGuard-0.3.2-linux-x64.AppImage',
+    },
+    linuxDeb: {
+      file: 'regression-guard_0.3.2_amd64.deb',
+      bytes: null,
+      size: null,
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard_0.3.2_amd64.deb',
+    },
+    cliWindows: {
+      file: 'regression-guard-windows-x64-v0.3.2.zip',
+      bytes: null,
+      size: null,
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard-windows-x64-v0.3.2.zip',
+    },
+    cliMacos: {
+      file: 'regression-guard-macos-arm64-v0.3.2.tar.gz',
+      bytes: null,
+      size: null,
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard-macos-arm64-v0.3.2.tar.gz',
+    },
+    cliLinux: {
+      file: 'regression-guard-linux-x64-v0.3.2.tar.gz',
+      bytes: null,
+      size: null,
+      sha256: null,
+      url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard-linux-x64-v0.3.2.tar.gz',
+    },
+  },
+};
+
+/**
+ * Last published, download-verified stable build (rg-v0.3.1). These three URLs
+ * were checked with `npm run live`; they stay on the page until v0.3.2 is
+ * published, so the download centre never points at a missing file.
  */
 export const RELEASES = {
   windows: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-Setup.exe',
@@ -50,12 +119,7 @@ export const RELEASES = {
   macosCli: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/regression-guard-macos-arm64-v0.3.1.tar.gz',
 };
 
-/**
- * Facts verified against the v0.3.1 CI artifacts (Actions run 51579230555, attempt 2,
- * pinned commit 754614a) and the GitHub Draft Release assets of drake-yuan/regression-guard-site.
- * RELEASES above points at the published GitHub Release rg-v0.3.1 assets; set a value back to
- * null and the matching button falls back to the honest "opening soon" state.
- */
+/** v0.3.1 facts verified against the GitHub Release assets (published 2026-12-24). */
 export const WINDOWS_RELEASE = {
   version: '0.3.1',
   os: 'Windows 10 / 11',
@@ -67,7 +131,6 @@ export const WINDOWS_RELEASE = {
   sha256: '1e22182ab432b85d4123f3cc93f56c07e59c674a25be467da9e54098167b9470',
 };
 
-/** macOS v0.3.1: Apple Silicon only (DMG for desktop users, tar.gz for CLI / MCP users). */
 export const MACOS_RELEASE = {
   version: '0.3.1',
   arch: 'Apple Silicon / ARM64',
@@ -159,7 +222,7 @@ export const ANALYTICS = {
   githubReleases: {
     enabled: true,
     repo: 'drake-yuan/regression-guard-site',
-    tag: 'rg-v0.3.1',
+    tag: 'rg-v0.3.2',
   },
 };
 
@@ -206,8 +269,8 @@ export const PAGES = [
     alt: 'zh/download.html',
     altLang: 'zh-CN',
     navKey: 'download',
-    title: 'Download the desktop client — Regression Guard',
-    desc: 'Download Regression Guard for Windows (v0.3.1 · Windows x64 · native Setup.exe · per-user install · no admin rights), or the experimental Apple Silicon macOS preview build. Read the installation notes and version information.',
+    title: 'Download Regression Guard for Windows, macOS and Linux',
+    desc: 'Download Regression Guard (稳改): Windows 10/11 x64 installer, Apple Silicon macOS DMG, Ubuntu 24.04 x64 AppImage and DEB, plus standalone CLI/MCP packages. Installation steps, checksums, signing status and version notes.',
     jsonld: 'webpage',
   },
   {
@@ -219,8 +282,8 @@ export const PAGES = [
     alt: 'download.html',
     altLang: 'en',
     navKey: 'download',
-    title: '下载客户端 — 稳改（Regression Guard）',
-    desc: '下载稳改客户端：Windows 版 v0.3.1（Windows x64 · 原生 Setup.exe · 当前用户安装 · 无需管理员权限），以及 Apple Silicon 的 macOS 实验版本；查看安装说明与版本信息。',
+    title: '下载稳改 — Windows · macOS · Linux 客户端',
+    desc: '下载稳改（Regression Guard）：Windows 10/11 x64 安装包、Apple Silicon macOS DMG、Ubuntu 24.04 x64 的 AppImage 与 DEB，以及独立 CLI / MCP 包。含安装步骤、校验值、签名状态与版本说明。',
     jsonld: 'webpage',
   },
   {

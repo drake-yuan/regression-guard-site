@@ -1,43 +1,201 @@
 <div class="mk-wrap mk-dlpage">
 <header class="mk-dl-head">
-<span class="mk-eyebrow">Download · Windows &amp; macOS previews</span>
-<h1>Download the desktop client</h1>
-<p class="mk-dl-lede">Windows and macOS previews are now available. Choose your operating system and start protecting business changes with Regression Guard.</p>
+<span class="mk-eyebrow">Download · Windows · macOS · Linux</span>
+<h1>Download Regression Guard. Make every code change verifiable.</h1>
+<p class="mk-dl-lede">Pick your operating system, install Regression Guard, and make business verification after AI-written changes part of your daily flow.</p>
+<ul class="mk-dl-meta">
+<li><span>Version</span><b>v{{relVersion}}</b></li>
+<li><span>Status</span><b>{{relState}}</b></li>
+<li><span>Build date</span><b>{{relDate}}</b></li>
+<li><span>Platforms</span><b>Windows 10/11 x64 · macOS Apple Silicon · Ubuntu 24.04 x64</b></li>
+</ul>
+<p class="mk-dl-links"><a class="mk-link" href="{{relTagUrl}}">Release notes</a><span>·</span><a class="mk-link" href="#verify">Checksums</a><span>·</span><a class="mk-link" href="#notes">What changed</a><span>·</span><a class="mk-link" href="{{relReleasesUrl}}">All releases</a></p>
+<p class="mk-dl-detect" id="dlDetect" role="status" aria-live="polite" data-unknown="{{dl_detect_unknown}}" data-mobile="{{dl_detect_mobile}}" data-matched="{{dl_detect_matched}}">Detecting your system…</p>
 </header>
+
+{{dlPendingNote}}
 
 <section class="mk-os" aria-labelledby="os-title">
 <h2 id="os-title">Choose your operating system</h2>
-<div class="mk-osgrid">
+<div class="mk-platgrid">
 
-<article class="mk-oscard primary" id="windows">
+<article class="mk-platcard" id="windows" data-os="windows">
+<header class="mk-plathead">
 <span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 4.9 11 3.7v7.6H2.5V4.9Zm9.5-1.35L21.5 2.3v9h-9.5V3.55ZM2.5 12.3H11v7.6l-8.5-1.2v-6.4Zm9.5 0h9.5v9l-9.5-1.35v-7.65Z"/></svg></span>
-<h3>Windows<span class="mk-osbadge">v{{winVersion}} preview</span></h3>
-<p class="mk-osname">Windows client</p>
-<p class="mk-osreq">Windows 10 / 11 on x64</p>
-<div class="mk-osact">{{winCta}}</div>
-<p class="mk-hint">{{winHint}}</p>
+<div>
+<h3>Windows</h3>
+<p class="mk-platstate">v{{relVersion}} · {{dl_state_pending}}</p>
+</div>
+</header>
+<dl class="mk-platspec">
+<dt>System</dt><dd>Windows 10 / 11</dd>
+<dt>Architecture</dt><dd>x64</dd>
+<dt>Install</dt><dd>Setup.exe interactive wizard; per-user install, no administrator rights</dd>
+<dt>Location</dt><dd>Default %LOCALAPPDATA%\Programs\Regression Guard, any folder can be chosen</dd>
+<dt>User data</dt><dd>Fixed at %LOCALAPPDATA%\RegressionGuard\data; kept on upgrade and uninstall</dd>
+<dt>File</dt><dd class="mk-mono">{{winMeta}}</dd>
+</dl>
+<div class="mk-platact">{{winCta}}</div>
+<p class="mk-hint">Run the installer after downloading: Welcome → Install location → Options → Confirm → Install → Finish.</p>
 </article>
 
-<article class="mk-oscard" id="macos">
+<article class="mk-platcard" id="macos" data-os="macos">
+<header class="mk-plathead">
 <span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.79c-.02-2.15 1.76-3.18 1.84-3.23-1-1.47-2.57-1.67-3.12-1.69-1.33-.13-2.59.78-3.26.78-.67 0-1.71-.76-2.81-.74-1.45.02-2.78.84-3.53 2.13-1.5 2.6-.38 6.45 1.08 8.56.72 1.04 1.57 2.21 2.7 2.17 1.08-.04 1.49-.7 2.8-.7 1.3 0 1.67.7 2.81.68 1.16-.02 1.9-1.06 2.61-2.1.82-1.2 1.16-2.36 1.18-2.42-.03-.01-2.26-.87-2.29-3.45ZM14.02 6.44c.6-.72 1-1.72.89-2.72-.86.04-1.9.57-2.52 1.29-.55.63-1.03 1.65-.9 2.62.96.08 1.94-.49 2.53-1.19Z"/></svg></span>
-<h3>macOS<span class="mk-osbadge">v{{macVersion}} experimental</span></h3>
-<p class="mk-osname">macOS client</p>
-<p class="mk-osreq">Apple Silicon (M series) Macs</p>
-<div class="mk-osact">{{macCta}}</div>
-<p class="mk-hint">{{macHint}}</p>
+<div>
+<h3>macOS</h3>
+<p class="mk-platstate">v{{relVersion}} · experimental (Apple Silicon)</p>
+</div>
+</header>
+<dl class="mk-platspec">
+<dt>System</dt><dd>macOS 14 or later</dd>
+<dt>Architecture</dt><dd>Apple Silicon (M series); no Intel or Universal build</dd>
+<dt>Install</dt><dd>DMG drag-and-drop: open the image → drag into Applications → launch from Applications</dd>
+<dt>User data</dt><dd>Fixed at ~/.regression-guard; kept on upgrade and uninstall</dd>
+<dt>Signing</dt><dd>Unsigned and not notarized; the first launch may be blocked by Gatekeeper (allow it in System Settings → Privacy &amp; Security)</dd>
+<dt>File</dt><dd class="mk-mono">{{macMeta}}</dd>
+</dl>
+<div class="mk-platact">{{macCta}}</div>
+<p class="mk-hint">No Node, pnpm or other developer tooling is required; the runtime is inside the DMG.</p>
+</article>
+
+<article class="mk-platcard" id="linux" data-os="linux">
+<header class="mk-plathead">
+<span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c2.2 0 3.6 1.8 3.6 4.2 0 1.4-.4 2.4-.4 3.3 0 1.4 2.6 3 2.6 6.1 0 2.3-2.2 4.4-5.8 4.4s-5.8-2.1-5.8-4.4c0-3.1 2.6-4.7 2.6-6.1 0-.9-.4-1.9-.4-3.3C8.4 4.8 9.8 3 12 3Z"/><path d="M10 9.5h.01M14 9.5h.01"/></svg></span>
+<div>
+<h3>Linux</h3>
+<p class="mk-platstate">v{{relVersion}} · new platform</p>
+</div>
+</header>
+<dl class="mk-platspec">
+<dt>System</dt><dd>Ubuntu 24.04 LTS (other distributions are not claimed this round)</dd>
+<dt>Architecture</dt><dd>x86_64 / amd64</dd>
+<dt>Install</dt><dd>AppImage: download, mark executable, run. DEB: install with the system package manager</dd>
+<dt>User data</dt><dd>Fixed at ~/.regression-guard; removing the package never deletes it</dd>
+<dt>AppImage</dt><dd class="mk-mono">{{linuxAppMeta}}</dd>
+<dt>DEB</dt><dd class="mk-mono">{{linuxDebMeta}}</dd>
+</dl>
+<div class="mk-platact">{{linuxAppCta}}{{linuxDebCta}}</div>
+<p class="mk-hint">Pick either format; you do not need both.</p>
 </article>
 
 </div>
 </section>
 
-<p class="mk-osnote">The installers are unsigned: Windows may show a SmartScreen prompt on first install, and macOS may restrict the first launch through Gatekeeper.</p>
+<section class="mk-dlsec" id="install" aria-labelledby="install-title">
+<h2 id="install-title">Install steps</h2>
+<div class="mk-guides">
 
-<section class="mk-dlsec mk-osalt" id="macos-cli">
-<h2>CLI / MCP edition</h2>
-<p>For macOS users who deploy the CLI / MCP runtime on its own.</p>
-<div class="mk-osact">{{macCliCta}}</div>
-<p class="mk-hint">{{macCliHint}}</p>
+<div class="mk-guide" data-guide="windows">
+<h3>Windows</h3>
+<ol class="mk-dlsteps">
+<li><b>Download the EXE</b><p>Use the Windows card above to save <code>RegressionGuard-Setup-{{relVersion}}-x64.exe</code>.</p></li>
+<li><b>Run the installer</b><p>Double-click it. If SmartScreen appears, choose “More info → Run anyway”.</p></li>
+<li><b>Choose the install folder</b><p>The default is <code>%LOCALAPPDATA%\Programs\Regression Guard</code>; type a path, browse to another drive, or click “Use default”. Chinese characters and spaces are supported.</p></li>
+<li><b>Pick the shortcuts</b><p>Desktop shortcut, Start Menu shortcuts and “launch after install” are checked by default.</p></li>
+<li><b>Finish</b><p>Start Regression Guard from the Start Menu or desktop. The <code>rg</code> and <code>mcp</code> commands are added to your user PATH — open a new terminal to use them.</p></li>
+</ol>
+</div>
+
+<div class="mk-guide" data-guide="macos">
+<h3>macOS</h3>
+<ol class="mk-dlsteps">
+<li><b>Download the DMG</b><p>Save <code>RegressionGuard-{{relVersion}}-macOS-arm64.dmg</code> and open it.</p></li>
+<li><b>Drag into Applications</b><p>Drag the Regression Guard icon onto the Applications folder on the right.</p></li>
+<li><b>First launch</b><p>This build is unsigned and not notarized; allow it once in System Settings → Privacy &amp; Security.</p></li>
+<li><b>Start</b><p>Launch it from Applications. The command-line tools can be installed from the app menu.</p></li>
+</ol>
+</div>
+
+<div class="mk-guide" data-guide="linux">
+<h3>Linux (Ubuntu 24.04 x64)</h3>
+<h4>AppImage</h4>
+<ol class="mk-dlsteps">
+<li><b>Download and mark executable</b><p>Save <code>RegressionGuard-{{relVersion}}-linux-x64.AppImage</code> and run <code>chmod +x RegressionGuard-{{relVersion}}-linux-x64.AppImage</code>.</p></li>
+<li><b>Run it</b><p>Double-click it or run <code>./RegressionGuard-{{relVersion}}-linux-x64.AppImage</code>; no administrator rights needed.</p></li>
+</ol>
+<h4>DEB</h4>
+<ol class="mk-dlsteps">
+<li><b>Install the package</b><p>Run <code>sudo apt install ./regression-guard_{{relVersion}}_amd64.deb</code>.</p></li>
+<li><b>Launch</b><p>Find Regression Guard in the applications menu; remove it with <code>sudo apt remove regression-guard</code>.</p></li>
+</ol>
+<p class="mk-hint">The DEB installs to <code>/opt/Regression Guard</code>; the AppImage is a single file with no installation. Both keep user data in <code>~/.regression-guard</code>.</p>
+</div>
+
+</div>
 </section>
 
-<p class="mk-dlhelp">Install steps are in <a class="mk-link" href="{{docsQuick}}">Quickstart</a>; more detail is in the <a class="mk-link" href="{{docsUrl}}">docs</a> and <a class="mk-link" href="{{privacyUrl}}">Security &amp; privacy</a>.</p>
+<section class="mk-dlsec" id="verify" aria-labelledby="verify-title">
+<h2 id="verify-title">Security &amp; verification</h2>
+<p>Every installer ships with a SHA-256 checksum. After downloading, compare it with <code>certutil -hashfile &lt;file&gt; SHA256</code> (Windows) or <code>shasum -a 256 &lt;file&gt;</code> (macOS / Linux).</p>
+<div class="mk-tablewrap">
+<table class="mk-shatable">
+<caption>v{{relVersion}} files and checksums</caption>
+<thead><tr><th scope="col">File</th><th scope="col">Platform</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr></thead>
+<tbody>
+{{shaRows}}
+</tbody>
+</table>
+</div>
+<ul class="mk-dlnotes">
+<li><b>Windows</b>: no Authenticode signature; SmartScreen may warn on first run.</li>
+<li><b>macOS</b>: unsigned and not notarized (signed:false / notarized:false); Gatekeeper restricts the first launch.</li>
+<li><b>Linux</b>: unsigned; integrity is covered by the SHA-256 checksum only.</li>
+<li><b>Source</b>: all packages are built by GitHub Actions on native runners (Windows / macOS / Linux) and published to the <a class="mk-link" href="{{relReleasesUrl}}">GitHub Release</a>.</li>
+<li><b>Checksum files</b>: <code>SHA256SUMS.txt</code> and <code>release-manifest.json</code> ship with every release.</li>
+<li><b>Privacy</b>: the installers contain no telemetry; data stays local by default — see <a class="mk-link" href="{{privacyUrl}}">Security &amp; privacy</a>.</li>
+</ul>
+</section>
+
+<section class="mk-dlsec" id="notes" aria-labelledby="notes-title">
+<h2 id="notes-title">Release notes · v{{relVersion}}</h2>
+<div class="mk-relnotes">
+<div class="mk-relcol">
+<h3>Highlights</h3>
+<ul class="mk-dlnotes">
+<li>Windows wizard rebuilt: welcome page (brand / version / intro), install location page (default folder, browse, use default, path validation, free-space check), options page, confirmation page, progress with a real percentage, finish page.</li>
+<li>Program folder and user data folder are now fully separate: changing the install location never moves projects, baselines or evidence; uninstalling keeps user data by default.</li>
+<li>macOS DMG gains a drag-install window layout and Applications link; the unsigned state is stated as-is.</li>
+<li>New Linux delivery: Ubuntu 24.04 x64 AppImage and DEB with the same runtime and MCP tools.</li>
+<li>One asset naming scheme and one release-manifest.json + SHA256SUMS.txt across all three platforms.</li>
+<li>GitHub Actions now builds natively per platform (windows-2025 / macos-15 arm64 / ubuntu-24.04) with build-only and draft-release modes.</li>
+</ul>
+</div>
+<div class="mk-relcol">
+<h3>Compatibility</h3>
+<ul class="mk-dlnotes">
+<li>The Windows default install folder is now <code>%LOCALAPPDATA%\Programs\Regression Guard</code>; upgrading from v0.3.1 keeps the existing install and data folders.</li>
+<li>Installer file name unified as <code>RegressionGuard-Setup-{{relVersion}}-x64.exe</code>.</li>
+<li>CLI and MCP still share one runtime and one data root.</li>
+</ul>
+<h3>Known limitations</h3>
+<ul class="mk-dlnotes">
+<li>Windows and Linux packages are unsigned; macOS is unsigned and not notarized.</li>
+<li>macOS supports Apple Silicon only; no Intel or Universal build.</li>
+<li>Linux support is claimed for Ubuntu 24.04 LTS x86_64 only; other distributions and ARM64 are unverified.</li>
+<li>Manual desktop acceptance is recorded separately in the repository's V0.3.2-PLATFORM-VALIDATION.md; green automation is not the same as manual acceptance.</li>
+</ul>
+</div>
+</div>
+<p class="mk-dlhelp">Full changes are in the <a class="mk-link" href="{{relTagUrl}}">GitHub Release notes</a>.</p>
+</section>
+
+<section class="mk-dlsec" id="cli" aria-labelledby="cli-title">
+<h2 id="cli-title">CLI / MCP packages (advanced)</h2>
+<p>The desktop client already contains the runtime normal users need. The standalone CLI / MCP packages are for users who integrate a coding agent separately or only want the command-line tools.</p>
+<div class="mk-clirow">
+<div class="mk-clicell"><b>Windows x64</b>{{cliWinCta}}<span class="mk-mono">{{cliWinMeta}}</span></div>
+<div class="mk-clicell"><b>macOS arm64</b>{{cliMacCta}}<span class="mk-mono">{{cliMacMeta}}</span></div>
+<div class="mk-clicell"><b>Linux x64</b>{{cliLinuxCta}}<span class="mk-mono">{{cliLinuxMeta}}</span></div>
+</div>
+</section>
+
+<section class="mk-dlsec" id="previous" aria-labelledby="prev-title">
+<h2 id="prev-title">{{dl_prev_title}}</h2>
+<p>Until v{{relVersion}} is published, these files are directly downloadable (link-checked):</p>
+<div class="mk-osaltrow">{{prevWinCta}}{{prevMacCta}}{{prevCliCta}}</div>
+<p class="mk-hint">{{prevWinHint}}</p>
+</section>
+
+<p class="mk-dlhelp">Install steps and first use are in <a class="mk-link" href="{{docsQuick}}">Quickstart</a>; more detail is in the <a class="mk-link" href="{{docsUrl}}">docs</a> and <a class="mk-link" href="{{privacyUrl}}">Security &amp; privacy</a>.</p>
 </div>
