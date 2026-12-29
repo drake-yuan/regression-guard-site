@@ -38,15 +38,14 @@ export const SITE = {
 /**
  * Release configuration — ONE place for every download fact.
  *
- * `published: false` means the v0.3.2 Release assets do not exist on GitHub yet:
- * the page then renders the candidate state (no dead links) and keeps the last
- * published stable build (v0.3.1) as the only active download. Flip it to true
- * after the Release `rg-v0.3.2` exists and every asset URL has been verified.
+ * `published: true` means the v0.3.2 Release assets exist on GitHub and every
+ * URL, byte count and SHA-256 below has been verified against the Release.
+ * Sizes and checksums come from release-manifest.json / SHA256SUMS.txt.
  */
 export const RELEASE = {
   version: '0.3.2',
   tag: 'rg-v0.3.2',
-  published: false,
+  published: true,
   releaseDate: '2026-12-29',
   repo: 'https://github.com/drake-yuan/regression-guard-site',
   signing: {
@@ -58,51 +57,51 @@ export const RELEASE = {
   platforms: {
     windows: {
       file: 'RegressionGuard-Setup-0.3.2-x64.exe',
-      bytes: 136226000,
+      bytes: 136219354,
       size: '129.9 MB',
-      sha256: null,
+      sha256: 'fd90edf67e5f4c0f83a1cf5746267968f416253965b579984142fbdd840a688b',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/RegressionGuard-Setup-0.3.2-x64.exe',
     },
     macos: {
       file: 'RegressionGuard-0.3.2-macOS-arm64.dmg',
-      bytes: null,
-      size: null,
-      sha256: null,
+      bytes: 181673809,
+      size: '173.3 MB',
+      sha256: 'f70158431fb604b5105b7429a85b27393673f06526963f6c868672cbeb2cefb6',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/RegressionGuard-0.3.2-macOS-arm64.dmg',
     },
     linuxAppImage: {
       file: 'RegressionGuard-0.3.2-linux-x64.AppImage',
-      bytes: null,
-      size: null,
-      sha256: null,
+      bytes: 176964896,
+      size: '168.8 MB',
+      sha256: 'bb9003ace31f0f0739e448f1dfc11f6cdaf81c589d3f5a82835504aa3f59052d',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/RegressionGuard-0.3.2-linux-x64.AppImage',
     },
     linuxDeb: {
       file: 'regression-guard_0.3.2_amd64.deb',
-      bytes: null,
-      size: null,
-      sha256: null,
+      bytes: 137200412,
+      size: '130.8 MB',
+      sha256: '42318b3fc77e4f5a5915743e622eb595d566fb868904353ff7147367f6098cc9',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard_0.3.2_amd64.deb',
     },
     cliWindows: {
       file: 'regression-guard-windows-x64-v0.3.2.zip',
-      bytes: null,
-      size: null,
-      sha256: null,
+      bytes: 43899129,
+      size: '41.9 MB',
+      sha256: '46013ca00785032723ffd937fb30b7b84ed82d5049d3aedbd07b58c7146e3708',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard-windows-x64-v0.3.2.zip',
     },
     cliMacos: {
       file: 'regression-guard-macos-arm64-v0.3.2.tar.gz',
-      bytes: null,
-      size: null,
-      sha256: null,
+      bytes: 47870057,
+      size: '45.7 MB',
+      sha256: '9a0cdada4db6509e2cf75b6c195712509f0878d03fcc27a2240049f9cd7a8500',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard-macos-arm64-v0.3.2.tar.gz',
     },
     cliLinux: {
       file: 'regression-guard-linux-x64-v0.3.2.tar.gz',
-      bytes: null,
-      size: null,
-      sha256: null,
+      bytes: 53219552,
+      size: '50.8 MB',
+      sha256: '2e4f4b88762c1ce59b1b3169eca57ebae5481cc854e38456d50c07f59c0d853a',
       url: 'https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.2/regression-guard-linux-x64-v0.3.2.tar.gz',
     },
   },
