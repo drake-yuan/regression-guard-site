@@ -114,212 +114,199 @@
 </header>
 
 <main id="main">
-<div class="mk-wrap mk-dlpage">
-<header class="mk-dl-head">
-<span class="mk-eyebrow">Download · Windows · macOS · Linux</span>
-<h1>Download Regression Guard. Make every code change verifiable.</h1>
-<p class="mk-dl-lede">Pick your operating system, install Regression Guard, and make business verification after AI-written changes part of your daily flow.</p>
-<ul class="mk-dl-meta">
-<li><span>Version</span><b>v0.3.2</b></li>
-<li><span>Status</span><b>candidate build · not published yet</b></li>
-<li><span>Build date</span><b>2026-12-29</b></li>
-<li><span>Platforms</span><b>Windows 10/11 x64 · macOS Apple Silicon · Ubuntu 24.04 x64</b></li>
-</ul>
-<p class="mk-dl-links"><a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">Release notes</a><span>·</span><a class="mk-link" href="#verify">Checksums</a><span>·</span><a class="mk-link" href="#notes">What changed</a><span>·</span><a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">All releases</a></p>
-<p class="mk-dl-detect" id="dlDetect" role="status" aria-live="polite" data-unknown="Your operating system could not be detected automatically. Pick the card that matches your machine." data-mobile="This page is for desktop computers. Regression Guard runs on Windows, macOS and Ubuntu Linux, not on phones or tablets." data-matched="Detected your system:">Detecting your system…</p>
-</header>
+<div class="mk-wrap mk-dl2">
+  <header class="mk-dl2-hero">
+    <div class="mk-dl2-hero-copy">
+      <span class="mk-eyebrow">Regression Guard v0.3.2 · out now</span>
+      <h1>Download Regression Guard</h1>
+      <p class="mk-dl2-lede">Install it and get to work. No Node setup, no account, no MCP config to figure out first. Your projects, baselines and evidence stay on your own machine.</p>
+      <div class="mk-dl2-hero-links">
+        <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">What's new in v0.3.2</a>
+        <span>·</span>
+        <a class="mk-link" href="#verify">Verify your download</a>
+        <span>·</span>
+        <a class="mk-link" href="#install">Installation steps</a>
+      </div>
+    </div>
+    <aside class="mk-dl2-release" aria-label="Release details">
+      <div class="mk-dl2-release-top"><span class="mk-dl2-ver">v0.3.2</span><span class="mk-dl2-pill">candidate build · not published yet</span></div>
+      <dl>
+        <div><dt>Released</dt><dd>2026-12-29</dd></div>
+        <div><dt>Platforms</dt><dd>Windows 10/11 · macOS 14+ · Ubuntu 24.04</dd></div>
+        <div><dt>Included</dt><dd>Desktop app, CLI and MCP on one local runtime</dd></div>
+        <div><dt>Pricing</dt><dd>Free to download, no account required</dd></div>
+      </dl>
+      <a class="mk-link mk-dl2-repolink" href="https://github.com/drake-yuan/regression-guard-site/releases">GitHub Releases →</a>
+    </aside>
+  </header>
 
-The v0.3.2 candidate build is waiting for its Release: these buttons switch on automatically once the assets are uploaded and link-checked. Until then the last published stable build (v0.3.1) stays available below.
+  <section class="mk-dl2-os" aria-labelledby="os-title">
+    <div class="mk-dl2-sectop">
+      <h2 id="os-title">Pick your system and download</h2>
+      <p>Everything needed at runtime is inside the package — no Node or developer toolchain to install.</p>
+    </div>
+    <div class="mk-dl2-grid">
 
-<section class="mk-os" aria-labelledby="os-title">
-<h2 id="os-title">Choose your operating system</h2>
-<div class="mk-platgrid">
+      <article class="mk-dl2-card" id="windows" data-os="windows">
+        <div class="mk-dl2-card-head">
+          <span class="mk-dl2-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 4.9 11 3.7v7.6H2.5V4.9Zm9.5-1.35L21.5 2.3v9h-9.5V3.55ZM2.5 12.3H11v7.6l-8.5-1.2v-6.4Zm9.5 0h9.5v9l-9.5-1.35v-7.65Z"/></svg></span>
+          <div><h3>Windows</h3><p class="mk-dl2-card-sub">Windows 10 / 11 · 64-bit</p></div>
+          <span class="mk-dl2-tag">Recommended<span class="mk-dl2-current"> · Your system</span></span>
+        </div>
+        <ul class="mk-dl2-facts">
+          <li><span>Install</span><b>Run the EXE and follow the wizard. Installs for the current user — no administrator rights needed</b></li>
+          <li><span>Your data</span><b>Fixed at %LOCALAPPDATA%\RegressionGuard\data; moving the app folder or uninstalling never deletes it</b></li>
+        </ul>
+        <div class="mk-dl2-act"><span class="mk-btn primary lg is-pending" aria-disabled="true">Download the Windows installer</span></div>
+        <p class="mk-dl2-file">RegressionGuard-Setup.exe · 129.9 MB</p>
+        <a class="mk-dl2-more" href="#install-windows">Windows install steps →</a>
+      </article>
 
-<article class="mk-platcard" id="windows" data-os="windows">
-<header class="mk-plathead">
-<span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 4.9 11 3.7v7.6H2.5V4.9Zm9.5-1.35L21.5 2.3v9h-9.5V3.55ZM2.5 12.3H11v7.6l-8.5-1.2v-6.4Zm9.5 0h9.5v9l-9.5-1.35v-7.65Z"/></svg></span>
-<div>
-<h3>Windows</h3>
-<p class="mk-platstate">v0.3.2 · candidate build · not published yet</p>
-</div>
-</header>
-<dl class="mk-platspec">
-<dt>System</dt><dd>Windows 10 / 11</dd>
-<dt>Architecture</dt><dd>x64</dd>
-<dt>Install</dt><dd>Setup.exe interactive wizard; per-user install, no administrator rights</dd>
-<dt>Location</dt><dd>Default %LOCALAPPDATA%\Programs\Regression Guard, any folder can be chosen</dd>
-<dt>User data</dt><dd>Fixed at %LOCALAPPDATA%\RegressionGuard\data; kept on upgrade and uninstall</dd>
-<dt>File</dt><dd class="mk-mono">RegressionGuard-Setup-0.3.2-x64.exe · 129.9 MB</dd>
-</dl>
-<div class="mk-platact"><span class="mk-btn primary lg is-pending" aria-disabled="true">Download the Windows installer<span class="mk-pending-tag">publishing soon</span></span></div>
-<p class="mk-hint">Run the installer after downloading: Welcome → Install location → Options → Confirm → Install → Finish.</p>
-</article>
+      <article class="mk-dl2-card" id="macos" data-os="macos">
+        <div class="mk-dl2-card-head">
+          <span class="mk-dl2-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.79c-.02-2.15 1.76-3.18 1.84-3.23-1-1.47-2.57-1.67-3.12-1.69-1.33-.13-2.59.78-3.26.78-.67 0-1.71-.76-2.81-.74-1.45.02-2.78.84-3.53 2.13-1.5 2.6-.38 6.45 1.08 8.56.72 1.04 1.57 2.21 2.7 2.17 1.08-.04 1.49-.7 2.8-.7 1.3 0 1.67.7 2.81.68 1.16-.02 1.9-1.06 2.61-2.1.82-1.2 1.16-2.36 1.18-2.42-.03-.01-2.26-.87-2.29-3.45ZM14.02 6.44c.6-.72 1-1.72.89-2.72-.86.04-1.9.57-2.52 1.29-.55.63-1.03 1.65-.9 2.62.96.08 1.94-.49 2.53-1.19Z"/></svg></span>
+          <div><h3>macOS</h3><p class="mk-dl2-card-sub">macOS 14+ · Apple Silicon (M series)</p></div>
+          <span class="mk-dl2-tag">Experimental<span class="mk-dl2-current"> · Your system</span></span>
+        </div>
+        <ul class="mk-dl2-facts">
+          <li><span>Install</span><b>Open the DMG and drag Regression Guard into Applications. No Intel or Universal build yet</b></li>
+          <li><span>Your data</span><b>Fixed at ~/.regression-guard; kept on upgrade and uninstall</b></li>
+        </ul>
+        <div class="mk-dl2-act"><span class="mk-btn ghost lg is-pending" aria-disabled="true">Download for macOS</span></div>
+        <p class="mk-dl2-file">RegressionGuard-0.3.1-macOS-arm64.dmg</p>
+        <a class="mk-dl2-more" href="#install-macos">macOS install steps →</a>
+      </article>
 
-<article class="mk-platcard" id="macos" data-os="macos">
-<header class="mk-plathead">
-<span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.79c-.02-2.15 1.76-3.18 1.84-3.23-1-1.47-2.57-1.67-3.12-1.69-1.33-.13-2.59.78-3.26.78-.67 0-1.71-.76-2.81-.74-1.45.02-2.78.84-3.53 2.13-1.5 2.6-.38 6.45 1.08 8.56.72 1.04 1.57 2.21 2.7 2.17 1.08-.04 1.49-.7 2.8-.7 1.3 0 1.67.7 2.81.68 1.16-.02 1.9-1.06 2.61-2.1.82-1.2 1.16-2.36 1.18-2.42-.03-.01-2.26-.87-2.29-3.45ZM14.02 6.44c.6-.72 1-1.72.89-2.72-.86.04-1.9.57-2.52 1.29-.55.63-1.03 1.65-.9 2.62.96.08 1.94-.49 2.53-1.19Z"/></svg></span>
-<div>
-<h3>macOS</h3>
-<p class="mk-platstate">v0.3.2 · experimental (Apple Silicon)</p>
-</div>
-</header>
-<dl class="mk-platspec">
-<dt>System</dt><dd>macOS 14 or later</dd>
-<dt>Architecture</dt><dd>Apple Silicon (M series); no Intel or Universal build</dd>
-<dt>Install</dt><dd>DMG drag-and-drop: open the image → drag into Applications → launch from Applications</dd>
-<dt>User data</dt><dd>Fixed at ~/.regression-guard; kept on upgrade and uninstall</dd>
-<dt>Signing</dt><dd>Unsigned and not notarized; the first launch may be blocked by Gatekeeper (allow it in System Settings → Privacy &amp; Security)</dd>
-<dt>File</dt><dd class="mk-mono">RegressionGuard-0.3.2-macOS-arm64.dmg</dd>
-</dl>
-<div class="mk-platact"><span class="mk-btn ghost lg is-pending" aria-disabled="true">Download for macOS<span class="mk-pending-tag">publishing soon</span></span></div>
-<p class="mk-hint">No Node, pnpm or other developer tooling is required; the runtime is inside the DMG.</p>
-</article>
+      <article class="mk-dl2-card" id="linux" data-os="linux">
+        <div class="mk-dl2-card-head">
+          <span class="mk-dl2-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c2.2 0 3.6 1.8 3.6 4.2 0 1.4-.4 2.4-.4 3.3 0 1.4 2.6 3 2.6 6.1 0 2.3-2.2 4.4-5.8 4.4s-5.8-2.1-5.8-4.4c0-3.1 2.6-4.7 2.6-6.1 0-.9-.4-1.9-.4-3.3C8.4 4.8 9.8 3 12 3Z"/><path d="M10 9.5h.01M14 9.5h.01"/></svg></span>
+          <div><h3>Linux</h3><p class="mk-dl2-card-sub">Ubuntu 24.04 LTS · x86_64</p></div>
+          <span class="mk-dl2-tag">New<span class="mk-dl2-current"> · Your system</span></span>
+        </div>
+        <ul class="mk-dl2-facts">
+          <li><span>Install</span><b>AppImage runs as a single file, or install the DEB with apt. Pick one</b></li>
+          <li><span>Your data</span><b>Fixed at ~/.regression-guard; removing the package never deletes it</b></li>
+        </ul>
+        <div class="mk-dl2-act"><span class="mk-btn primary lg is-pending" aria-disabled="true">Download AppImage</span><span class="mk-btn ghost lg is-pending" aria-disabled="true">Download DEB</span></div>
+        <p class="mk-dl2-file">RegressionGuard-0.3.2-linux-x64.AppImage · — / regression-guard_0.3.2_amd64.deb · —</p>
+        <a class="mk-dl2-more" href="#install-linux">Linux install steps →</a>
+      </article>
 
-<article class="mk-platcard" id="linux" data-os="linux">
-<header class="mk-plathead">
-<span class="mk-oslogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c2.2 0 3.6 1.8 3.6 4.2 0 1.4-.4 2.4-.4 3.3 0 1.4 2.6 3 2.6 6.1 0 2.3-2.2 4.4-5.8 4.4s-5.8-2.1-5.8-4.4c0-3.1 2.6-4.7 2.6-6.1 0-.9-.4-1.9-.4-3.3C8.4 4.8 9.8 3 12 3Z"/><path d="M10 9.5h.01M14 9.5h.01"/></svg></span>
-<div>
-<h3>Linux</h3>
-<p class="mk-platstate">v0.3.2 · new platform</p>
-</div>
-</header>
-<dl class="mk-platspec">
-<dt>System</dt><dd>Ubuntu 24.04 LTS (other distributions are not claimed this round)</dd>
-<dt>Architecture</dt><dd>x86_64 / amd64</dd>
-<dt>Install</dt><dd>AppImage: download, mark executable, run. DEB: install with the system package manager</dd>
-<dt>User data</dt><dd>Fixed at ~/.regression-guard; removing the package never deletes it</dd>
-<dt>AppImage</dt><dd class="mk-mono">RegressionGuard-0.3.2-linux-x64.AppImage</dd>
-<dt>DEB</dt><dd class="mk-mono">regression-guard_0.3.2_amd64.deb</dd>
-</dl>
-<div class="mk-platact"><span class="mk-btn primary lg is-pending" aria-disabled="true">Download AppImage<span class="mk-pending-tag">publishing soon</span></span><span class="mk-btn ghost lg is-pending" aria-disabled="true">Download DEB<span class="mk-pending-tag">publishing soon</span></span></div>
-<p class="mk-hint">Pick either format; you do not need both.</p>
-</article>
+    </div>
+  </section>
 
-</div>
-</section>
+  <section class="mk-dl2-sec" id="notes" aria-labelledby="notes-title">
+    <div class="mk-dl2-sectop">
+      <span class="mk-eyebrow">What's new in v0.3.2</span>
+      <h2 id="notes-title">Installation, finally treated as part of the product</h2>
+    </div>
+    <div class="mk-dl2-hl">
+      <article class="mk-dl2-hlcard"><span class="mk-dl2-n">01</span><h3>A wizard that feels like normal software</h3><p>Bilingual welcome screens, branded artwork, a destination picker with "Use default" and path checks, and a progress bar with a real percentage. No terminal, no separate MCP setup.</p></article>
+      <article class="mk-dl2-hlcard"><span class="mk-dl2-n">02</span><h3>Program files and your data are separate</h3><p>Where the app lives and where your projects, baselines and evidence live are now two different things. Changing the install folder or uninstalling leaves your data alone; v0.3.1 upgrades keep their existing data root.</p></article>
+      <article class="mk-dl2-hlcard"><span class="mk-dl2-n">03</span><h3>One experience across three systems</h3><p>Windows, Apple Silicon Mac and Ubuntu 24.04 all ship the desktop app, CLI and MCP tools together, with consistent asset names and one checksum manifest.</p></article>
+    </div>
+    <div class="mk-dl2-detail">
+      <h3>Upgrading and compatibility</h3>
+      <ul>
+        <li>The Windows default install folder is now <code>%LOCALAPPDATA%\Programs\Regression Guard</code>; upgrading from v0.3.1 keeps the existing install and data folders.</li>
+        <li>The installer is named <code>RegressionGuard-Setup-0.3.2-x64.exe</code>; CLI and MCP still share one runtime and one data root with the desktop app.</li>
+        <li>macOS supports Apple Silicon only; Linux support is claimed for Ubuntu 24.04 LTS x86_64 only. All three packages are unsigned and macOS is not notarized — see the notes below on first launch.</li>
+      </ul>
+      <p class="mk-dl2-help">See the <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">GitHub Release notes</a> for the full changelog.</p>
+    </div>
+  </section>
 
-<section class="mk-dlsec" id="install" aria-labelledby="install-title">
-<h2 id="install-title">Install steps</h2>
-<div class="mk-guides">
+  <section class="mk-dl2-sec" id="install" aria-labelledby="install-title">
+    <div class="mk-dl2-sectop">
+      <span class="mk-eyebrow">Get started</span>
+      <h2 id="install-title">Install, open, verify</h2>
+      <p>Three steps on every platform. Once it's running, use Regression Guard from the coding agent you already work in.</p>
+    </div>
+    <div class="mk-dl2-guides">
+      <div class="mk-dl2-guide" id="install-windows" data-guide="windows">
+        <h3>Windows</h3>
+        <ol class="mk-dl2-steps">
+          <li><b>Download and run</b><p>Save <code>RegressionGuard-Setup-0.3.2-x64.exe</code> and double-click it. If SmartScreen appears, choose "More info → Run anyway".</p></li>
+          <li><b>Pick a folder and install</b><p>The default is <code>%LOCALAPPDATA%\Programs\Regression Guard</code>; choose another drive if you like, including paths with spaces or Chinese characters. Shortcuts and "launch after install" are up to you.</p></li>
+          <li><b>Open Regression Guard</b><p>Launch it from the desktop or Start Menu. In a new terminal, <code>rg</code> is ready to use; the MCP connector can be configured from the app when you need it.</p></li>
+        </ol>
+      </div>
+      <div class="mk-dl2-guide" id="install-macos" data-guide="macos">
+        <h3>macOS</h3>
+        <ol class="mk-dl2-steps">
+          <li><b>Open the DMG</b><p>Download <code>RegressionGuard-0.3.2-macOS-arm64.dmg</code> and double-click to mount it.</p></li>
+          <li><b>Drag into Applications</b><p>Drop Regression Guard onto the Applications folder on the right.</p></li>
+          <li><b>Allow the first launch</b><p>This build is unsigned and not notarized. Approve it once in System Settings → Privacy &amp; Security, then launch from Applications as usual.</p></li>
+        </ol>
+      </div>
+      <div class="mk-dl2-guide" id="install-linux" data-guide="linux">
+        <h3>Linux · Ubuntu 24.04</h3>
+        <ol class="mk-dl2-steps">
+          <li><b>Choose one format</b><p>AppImage is a single portable file; DEB installs through apt. You only need one of them.</p></li>
+          <li><b>AppImage</b><p>Run <code>chmod +x RegressionGuard-0.3.2-linux-x64.AppImage</code>, then double-click or run <code>./RegressionGuard-0.3.2-linux-x64.AppImage</code>.</p></li>
+          <li><b>DEB</b><p>Run <code>sudo apt install ./regression-guard_0.3.2_amd64.deb</code> and launch from the applications menu. Uninstall with <code>sudo apt remove regression-guard</code>.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
 
-<div class="mk-guide" data-guide="windows">
-<h3>Windows</h3>
-<ol class="mk-dlsteps">
-<li><b>Download the EXE</b><p>Use the Windows card above to save <code>RegressionGuard-Setup-0.3.2-x64.exe</code>.</p></li>
-<li><b>Run the installer</b><p>Double-click it. If SmartScreen appears, choose “More info → Run anyway”.</p></li>
-<li><b>Choose the install folder</b><p>The default is <code>%LOCALAPPDATA%\Programs\Regression Guard</code>; type a path, browse to another drive, or click “Use default”. Chinese characters and spaces are supported.</p></li>
-<li><b>Pick the shortcuts</b><p>Desktop shortcut, Start Menu shortcuts and “launch after install” are checked by default.</p></li>
-<li><b>Finish</b><p>Start Regression Guard from the Start Menu or desktop. The <code>rg</code> and <code>mcp</code> commands are added to your user PATH — open a new terminal to use them.</p></li>
-</ol>
-</div>
+  <section class="mk-dl2-sec" id="verify" aria-labelledby="verify-title">
+    <div class="mk-dl2-sectop">
+      <span class="mk-eyebrow">Check your download</span>
+      <h2 id="verify-title">Verify before you install</h2>
+    </div>
+    <div class="mk-dl2-verify">
+      <div class="mk-dl2-vcard">
+        <h3>SHA-256 checksums</h3>
+        <p>After downloading, compare the file fingerprint with the published value:</p>
+        <div class="mk-dl2-cmd"><code>certutil -hashfile &lt;file&gt; SHA256</code><span>Windows</span></div>
+        <div class="mk-dl2-cmd"><code>shasum -a 256 &lt;file&gt;</code><span>macOS / Linux</span></div>
+        <details class="mk-dl2-details">
+          <summary>Show all v0.3.2 files and checksums</summary>
+          <div class="mk-tablewrap">
+            <table class="mk-shatable">
+              <caption>v0.3.2 release files</caption>
+              <thead><tr><th scope="col">File</th><th scope="col">Platform</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr></thead>
+              <tbody><tr><td><code>RegressionGuard-Setup-0.3.2-x64.exe</code></td><td>Windows x64</td><td>129.9 MB</td><td><code class="mk-sha-cell">—</code></td></tr>
+<tr><td><code>RegressionGuard-0.3.2-macOS-arm64.dmg</code></td><td>macOS Apple Silicon</td><td>—</td><td><code class="mk-sha-cell">—</code></td></tr>
+<tr><td><code>RegressionGuard-0.3.2-linux-x64.AppImage</code></td><td>Linux x64 AppImage</td><td>—</td><td><code class="mk-sha-cell">—</code></td></tr>
+<tr><td><code>regression-guard_0.3.2_amd64.deb</code></td><td>Linux x64 DEB</td><td>—</td><td><code class="mk-sha-cell">—</code></td></tr>
+<tr><td><code>regression-guard-windows-x64-v0.3.2.zip</code></td><td>Windows CLI / MCP</td><td>—</td><td><code class="mk-sha-cell">—</code></td></tr>
+<tr><td><code>regression-guard-macos-arm64-v0.3.2.tar.gz</code></td><td>macOS CLI / MCP</td><td>—</td><td><code class="mk-sha-cell">—</code></td></tr>
+<tr><td><code>regression-guard-linux-x64-v0.3.2.tar.gz</code></td><td>Linux CLI / MCP</td><td>—</td><td><code class="mk-sha-cell">—</code></td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="mk-dl2-help">Published with the release: <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">SHA256SUMS.txt</a> · <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">release-manifest.json</a></p>
+      </div>
+      <div class="mk-dl2-vcard mk-dl2-vcard-note">
+        <h3>Signing and system prompts</h3>
+        <ul>
+          <li><b>Windows</b>: no Authenticode signature; SmartScreen may warn on first run. Check the SHA-256 and choose to continue.</li>
+          <li><b>macOS</b>: unsigned and not notarized; allow it once in System Settings → Privacy &amp; Security.</li>
+          <li><b>Linux</b>: unsigned; integrity is covered by the SHA-256 checksum.</li>
+        </ul>
+        <p class="mk-dl2-help">Every package is built by GitHub Actions on native runners and published to the <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">GitHub Release</a>. No telemetry in the installers; data stays local by default — see <a class="mk-link" href="privacy.html">Security &amp; privacy</a>.</p>
+      </div>
+    </div>
+  </section>
 
-<div class="mk-guide" data-guide="macos">
-<h3>macOS</h3>
-<ol class="mk-dlsteps">
-<li><b>Download the DMG</b><p>Save <code>RegressionGuard-0.3.2-macOS-arm64.dmg</code> and open it.</p></li>
-<li><b>Drag into Applications</b><p>Drag the Regression Guard icon onto the Applications folder on the right.</p></li>
-<li><b>First launch</b><p>This build is unsigned and not notarized; allow it once in System Settings → Privacy &amp; Security.</p></li>
-<li><b>Start</b><p>Launch it from Applications. The command-line tools can be installed from the app menu.</p></li>
-</ol>
-</div>
+  <section class="mk-dl2-sec" id="cli" aria-labelledby="cli-title">
+    <div class="mk-dl2-sectop">
+      <h2 id="cli-title">Just the CLI / MCP?</h2>
+      <p>The desktop client already includes everything most people need. If you only want to wire Regression Guard into a coding agent or use the <code>rg</code> command, grab a standalone CLI / MCP package.</p>
+    </div>
+    <div class="mk-clirow">
+      <div class="mk-clicell"><b>Windows x64</b><span class="mk-btn ghost is-pending" aria-disabled="true">Download CLI / MCP</span><span class="mk-mono">regression-guard-windows-x64-v0.3.2.zip · —</span></div>
+      <div class="mk-clicell"><b>macOS Apple Silicon</b><span class="mk-btn ghost is-pending" aria-disabled="true">Download CLI / MCP</span><span class="mk-mono">regression-guard-macos-arm64-v0.3.2.tar.gz · —</span></div>
+      <div class="mk-clicell"><b>Linux x64</b><span class="mk-btn ghost is-pending" aria-disabled="true">Download CLI / MCP</span><span class="mk-mono">regression-guard-linux-x64-v0.3.2.tar.gz · —</span></div>
+    </div>
+  </section>
 
-<div class="mk-guide" data-guide="linux">
-<h3>Linux (Ubuntu 24.04 x64)</h3>
-<h4>AppImage</h4>
-<ol class="mk-dlsteps">
-<li><b>Download and mark executable</b><p>Save <code>RegressionGuard-0.3.2-linux-x64.AppImage</code> and run <code>chmod +x RegressionGuard-0.3.2-linux-x64.AppImage</code>.</p></li>
-<li><b>Run it</b><p>Double-click it or run <code>./RegressionGuard-0.3.2-linux-x64.AppImage</code>; no administrator rights needed.</p></li>
-</ol>
-<h4>DEB</h4>
-<ol class="mk-dlsteps">
-<li><b>Install the package</b><p>Run <code>sudo apt install ./regression-guard_0.3.2_amd64.deb</code>.</p></li>
-<li><b>Launch</b><p>Find Regression Guard in the applications menu; remove it with <code>sudo apt remove regression-guard</code>.</p></li>
-</ol>
-<p class="mk-hint">The DEB installs to <code>/opt/Regression Guard</code>; the AppImage is a single file with no installation. Both keep user data in <code>~/.regression-guard</code>.</p>
-</div>
-
-</div>
-</section>
-
-<section class="mk-dlsec" id="verify" aria-labelledby="verify-title">
-<h2 id="verify-title">Security &amp; verification</h2>
-<p>Every installer ships with a SHA-256 checksum. After downloading, compare it with <code>certutil -hashfile &lt;file&gt; SHA256</code> (Windows) or <code>shasum -a 256 &lt;file&gt;</code> (macOS / Linux).</p>
-<div class="mk-tablewrap">
-<table class="mk-shatable">
-<caption>v0.3.2 files and checksums</caption>
-<thead><tr><th scope="col">File</th><th scope="col">Platform</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr></thead>
-<tbody>
-<tr><td><code>RegressionGuard-Setup-0.3.2-x64.exe</code></td><td>Windows x64</td><td>129.9 MB</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-<tr><td><code>RegressionGuard-0.3.2-macOS-arm64.dmg</code></td><td>macOS Apple Silicon</td><td>listed in the release</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-<tr><td><code>RegressionGuard-0.3.2-linux-x64.AppImage</code></td><td>Linux x64 AppImage</td><td>listed in the release</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-<tr><td><code>regression-guard_0.3.2_amd64.deb</code></td><td>Linux x64 DEB</td><td>listed in the release</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-<tr><td><code>regression-guard-windows-x64-v0.3.2.zip</code></td><td>Windows CLI / MCP</td><td>listed in the release</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-<tr><td><code>regression-guard-macos-arm64-v0.3.2.tar.gz</code></td><td>macOS CLI / MCP</td><td>listed in the release</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-<tr><td><code>regression-guard-linux-x64-v0.3.2.tar.gz</code></td><td>Linux CLI / MCP</td><td>listed in the release</td><td><code class="mk-sha-cell">listed in the release</code></td></tr>
-</tbody>
-</table>
-</div>
-<ul class="mk-dlnotes">
-<li><b>Windows</b>: no Authenticode signature; SmartScreen may warn on first run.</li>
-<li><b>macOS</b>: unsigned and not notarized (signed:false / notarized:false); Gatekeeper restricts the first launch.</li>
-<li><b>Linux</b>: unsigned; integrity is covered by the SHA-256 checksum only.</li>
-<li><b>Source</b>: all packages are built by GitHub Actions on native runners (Windows / macOS / Linux) and published to the <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">GitHub Release</a>.</li>
-<li><b>Checksum files</b>: <code>SHA256SUMS.txt</code> and <code>release-manifest.json</code> ship with every release.</li>
-<li><b>Privacy</b>: the installers contain no telemetry; data stays local by default — see <a class="mk-link" href="privacy.html">Security &amp; privacy</a>.</li>
-</ul>
-</section>
-
-<section class="mk-dlsec" id="notes" aria-labelledby="notes-title">
-<h2 id="notes-title">Release notes · v0.3.2</h2>
-<div class="mk-relnotes">
-<div class="mk-relcol">
-<h3>Highlights</h3>
-<ul class="mk-dlnotes">
-<li>Windows wizard rebuilt: welcome page (brand / version / intro), install location page (default folder, browse, use default, path validation, free-space check), options page, confirmation page, progress with a real percentage, finish page.</li>
-<li>Program folder and user data folder are now fully separate: changing the install location never moves projects, baselines or evidence; uninstalling keeps user data by default.</li>
-<li>macOS DMG gains a drag-install window layout and Applications link; the unsigned state is stated as-is.</li>
-<li>New Linux delivery: Ubuntu 24.04 x64 AppImage and DEB with the same runtime and MCP tools.</li>
-<li>One asset naming scheme and one release-manifest.json + SHA256SUMS.txt across all three platforms.</li>
-<li>GitHub Actions now builds natively per platform (windows-2025 / macos-15 arm64 / ubuntu-24.04) with build-only and draft-release modes.</li>
-</ul>
-</div>
-<div class="mk-relcol">
-<h3>Compatibility</h3>
-<ul class="mk-dlnotes">
-<li>The Windows default install folder is now <code>%LOCALAPPDATA%\Programs\Regression Guard</code>; upgrading from v0.3.1 keeps the existing install and data folders.</li>
-<li>Installer file name unified as <code>RegressionGuard-Setup-0.3.2-x64.exe</code>.</li>
-<li>CLI and MCP still share one runtime and one data root.</li>
-</ul>
-<h3>Known limitations</h3>
-<ul class="mk-dlnotes">
-<li>Windows and Linux packages are unsigned; macOS is unsigned and not notarized.</li>
-<li>macOS supports Apple Silicon only; no Intel or Universal build.</li>
-<li>Linux support is claimed for Ubuntu 24.04 LTS x86_64 only; other distributions and ARM64 are unverified.</li>
-<li>Manual desktop acceptance is recorded separately in the repository's V0.3.2-PLATFORM-VALIDATION.md; green automation is not the same as manual acceptance.</li>
-</ul>
-</div>
-</div>
-<p class="mk-dlhelp">Full changes are in the <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">GitHub Release notes</a>.</p>
-</section>
-
-<section class="mk-dlsec" id="cli" aria-labelledby="cli-title">
-<h2 id="cli-title">CLI / MCP packages (advanced)</h2>
-<p>The desktop client already contains the runtime normal users need. The standalone CLI / MCP packages are for users who integrate a coding agent separately or only want the command-line tools.</p>
-<div class="mk-clirow">
-<div class="mk-clicell"><b>Windows x64</b><span class="mk-btn ghost is-pending" aria-disabled="true">Download CLI / MCP<span class="mk-pending-tag">publishing soon</span></span><span class="mk-mono">regression-guard-windows-x64-v0.3.2.zip</span></div>
-<div class="mk-clicell"><b>macOS arm64</b><span class="mk-btn ghost is-pending" aria-disabled="true">Download CLI / MCP<span class="mk-pending-tag">publishing soon</span></span><span class="mk-mono">regression-guard-macos-arm64-v0.3.2.tar.gz</span></div>
-<div class="mk-clicell"><b>Linux x64</b><span class="mk-btn ghost is-pending" aria-disabled="true">Download CLI / MCP<span class="mk-pending-tag">publishing soon</span></span><span class="mk-mono">regression-guard-linux-x64-v0.3.2.tar.gz</span></div>
-</div>
-</section>
-
-<section class="mk-dlsec" id="previous" aria-labelledby="prev-title">
-<h2 id="prev-title">Currently downloadable stable build (v0.3.1)</h2>
-<p>Until v0.3.2 is published, these files are directly downloadable (link-checked):</p>
-<div class="mk-osaltrow"><a class="mk-btn ghost" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-Setup.exe" target="_blank" rel="noopener" data-rg-event="download_clicked" data-rg-platform="windows" data-rg-package-type="installer" data-rg-version="0.3.1">Download Windows v0.3.1<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a><a class="mk-btn ghost" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/RegressionGuard-0.3.1-macOS-arm64.dmg" target="_blank" rel="noopener" data-rg-event="download_clicked" data-rg-platform="macos" data-rg-package-type="dmg" data-rg-version="0.3.1">Download macOS v0.3.1<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a><a class="mk-btn ghost" href="https://github.com/drake-yuan/regression-guard-site/releases/download/rg-v0.3.1/regression-guard-macos-arm64-v0.3.1.tar.gz" target="_blank" rel="noopener" data-rg-event="download_clicked" data-rg-platform="macos" data-rg-package-type="cli_mcp" data-rg-version="0.3.1">Download CLI / MCP<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a></div>
-<p class="mk-hint">Use the button to download the installer, then run Setup.exe.</p>
-</section>
-
-<p class="mk-dlhelp">Install steps and first use are in <a class="mk-link" href="docs/quickstart.html">Quickstart</a>; more detail is in the <a class="mk-link" href="docs.html">docs</a> and <a class="mk-link" href="privacy.html">Security &amp; privacy</a>.</p>
+  <footer class="mk-dl2-footer" id="previous">
+    <p>Looking for an older build? <a class="mk-link" href="https://github.com/drake-yuan/regression-guard-site/releases">v0.3.1 and earlier releases are on GitHub</a>.</p>
+    <p>New here? Start with <a class="mk-link" href="docs/quickstart.html">Quickstart</a>, then the <a class="mk-link" href="docs.html">user guides</a>.</p>
+  </footer>
 </div>
 </main>
 

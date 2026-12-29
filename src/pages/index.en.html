@@ -29,74 +29,74 @@
 <!-- THE PROBLEM -->
 <section class="mk-sec" id="problem"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">The problem</span>
-<h2 class="mk-h2">The agent says it is done.<br><span class="mk-grad">What did it break?</span></h2>
-<p class="mk-lede">A change can pass its own tests and still violate business behavior that was never written down. Two different questions get collapsed into one, and only the first one is usually checked.</p>
+<span class="mk-eyebrow">Why Regression Guard</span>
+<h2 class="mk-h2">The agent says it is done.<br><span class="mk-grad">Is what users rely on still working?</span></h2>
+<p class="mk-lede">A change can pass its own tests and still break a business rule nobody wrote down. Whether the new feature works and whether existing behavior survived are two different questions — usually only the first one gets checked.</p>
 </div>
 <div class="mk-grid mk-g3">
-<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-target"/></svg></span><h3>Did the target behavior actually work?</h3><p>The feature the agent was asked to add has to be observed doing what it was supposed to do — not just reviewed as a diff.</p></div>
-<div class="mk-card"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-help"/></svg></span><h3>Did existing behavior survive?</h3><p>The behavior that must keep working often lives in people's heads, old tickets and scattered scripts — not in a checked-in rule someone trusts.</p></div>
-<div class="mk-card"><span class="mk-ico red"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><h3>A green run is not proof</h3><p>A script finishing successfully says little about whether an approved expectation held. Missing evidence must not become a pass.</p></div>
+<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-target"/></svg></span><h3>Does the new feature actually work?</h3><p>Watch it do what it was supposed to do. Reading the diff is not the same as seeing the behavior.</p></div>
+<div class="mk-card"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-help"/></svg></span><h3>Did anything users rely on break?</h3><p>The behavior that must keep working usually lives in old tickets, stray scripts and people's heads — not in a checked-in check anyone trusts.</p></div>
+<div class="mk-card"><span class="mk-ico red"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><h3>Green is not evidence</h3><p>A script exiting cleanly only proves the script finished. Missing evidence must never turn into a pass.</p></div>
 </div>
 </div></section>
 
 <!-- THREE CORE CAPABILITIES -->
 <section class="mk-sec tint" id="capability"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Three capabilities, one loop</span>
-<h2 class="mk-h2">Discover the behavior.<br><span class="mk-grad">Keep it, reuse it, re-check it.</span></h2>
-<p class="mk-lede">Each capability below states how far it is actually built. Code that exists is not the same as a capability accepted by real users, so the status is on every card.</p>
+<span class="mk-eyebrow">Three things, one workflow</span>
+<h2 class="mk-h2">Find what matters.<br><span class="mk-grad">Then check it on every change.</span></h2>
+<p class="mk-lede">Each card says how far it actually is. Code that exists is not the same as something real users have validated.</p>
 </div>
 <div class="mk-grid mk-g3">
 <div class="mk-card">
 <span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-eye"/></svg></span>
 <span class="mk-status validation">Implemented · real-user validation in progress</span>
-<h3>Autonomous business discovery</h3>
-<p>A host agent explores an app you are authorized to use, guided by a business goal. What it produces is a reviewable candidate — business object, behavior, state before and after the action, and the evidence behind it — with fact, inference and unknown kept apart.</p>
+<h3>Find the business behavior</h3>
+<p>You pick an app you are authorized to use and a business goal. The host agent explores within that boundary and brings back a candidate you can review: the business object, the action, the state before and after, and the evidence — with facts, guesses and open questions clearly separated.</p>
 </div>
 <div class="mk-card">
 <span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span>
 <span class="mk-status shipped">Implemented locally</span>
-<h3>Business &amp; test assets</h3>
-<p>An approved expectation becomes a versioned CheckAsset in the project, with its scope and the human decision behind it. Later changes reuse those assets instead of re-deriving the same checks, and every run leaves evidence attached to the version it ran against.</p>
+<h3>Turn approved rules into project assets</h3>
+<p>Once you approve a rule, it becomes a versioned check asset in your project, with its scope and the decision behind it. Later changes reuse it instead of starting from scratch, and every run leaves evidence tied to the exact code version.</p>
 </div>
 <div class="mk-card">
 <span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span>
 <span class="mk-status validation">Partly implemented · full diff→selection in validation</span>
-<h3>Change impact analysis</h3>
-<p>A change is tied to the business assets it could plausibly affect, so verification targets what this change can break instead of everything. Reading a diff and proposing affected behavior works; automatic selection across arbitrary repositories is still being validated.</p>
+<h3>Pick the checks that matter</h3>
+<p>Connect each change to the business rules it could plausibly affect, and focus on what this change can break instead of re-running everything. Reading a diff and proposing affected behavior works; automatic selection across arbitrary repositories is still in validation.</p>
 </div>
 </div>
-<p class="mk-footnote">Statuses describe the code in this repository, not a roadmap promise. Nothing on this site is a delivered Windows installer acceptance or a verified third-party host integration.</p>
+<p class="mk-footnote">These statuses describe what is in the repository today, not a roadmap promise, and they do not mean real-user acceptance is done.</p>
 </div></section>
 
 <!-- FIRST-TIME BUSINESS DISCOVERY -->
 <section class="mk-sec" id="how"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Stage A · First-time business discovery</span>
-<h2 class="mk-h2">Four steps from a real app<br>to <span class="mk-grad">protection you can trust.</span></h2>
-<p class="mk-lede">The storyboard below is a product concept storyboard, not a delivered screen. It shows the target experience: bounded exploration, a reviewable candidate, a human decision, then reuse.</p>
+<span class="mk-eyebrow">Stage A · Finding the rules the first time</span>
+<h2 class="mk-h2">Four steps from a real app<br><span class="mk-grad">to a rule you approve.</span></h2>
+<p class="mk-lede">The storyboard below is a product concept, not a shipped screen: understand the business, decide what to keep, then reuse it.</p>
 </div>
 
 <div class="mk-flow four">
-<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>Explore the business</h3><p>In a host-agent session, choose an app you are authorized to access and describe a business goal. The agent explores within that boundary, recording what it observes and the supporting evidence.</p><small>STEP 01 · BOUNDED EXPLORATION</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>Generate rule candidates</h3><p>A Review Package shows the business object, key behavior, state before the action, the action itself, state after it, and the supporting evidence — separating fact, inference and unknown.</p><small>STEP 02 · CANDIDATE + EVIDENCE</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>Review and confirm the rule</h3><p>You can APPROVE, EDIT, REJECT or ask for NEED MORE EVIDENCE — the four decisions are the whole vocabulary. The agent never approves its own candidate, and you are not asked to hand-write every test step.</p><small>STEP 03 · HUMAN DECISION</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>Turn it into a reusable asset</h3><p>The rule you approve becomes a formal CheckAsset. On every later change, those approved checks can be reused — re-collecting the run's inputs, state and execution evidence to verify that existing behavior still meets expectations.</p><small>STEP 04 · FORM A REUSABLE ASSET</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>Say what you want to look at</h3><p>In a host-agent session, pick an app you are authorized to access and describe a business goal. The agent stays inside that boundary and records what it sees with the supporting evidence.</p><small>STEP 01 · SET THE BOUNDARY</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>Get a candidate you can review</h3><p>The candidate lists the business object, the action, the state before and after, and the evidence — clearly separating what was observed, what was inferred and what is still unclear.</p><small>STEP 02 · CANDIDATE + EVIDENCE</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>You decide what stays</h3><p>APPROVE, EDIT, REJECT or ask for NEED MORE EVIDENCE — those are the only four decisions. The agent never approves its own candidate, and you do not hand-write every test step.</p><small>STEP 03 · HUMAN DECISION</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>Save it in the project</h3><p>The approved rule becomes a formal check asset. On every later change, Regression Guard re-collects inputs, state and execution evidence to check whether that behavior still holds.</p><small>STEP 04 · SAVE AND REUSE</small></article>
 </div>
 
 <div class="mk-shotwrap">
 <div class="mk-shot">
 <div class="mk-shotbar"><i></i><i></i><i></i><span class="mk-url">workbuddy / session / review package</span></div>
 <div class="mk-repack">
-<div class="mk-repack-h"><span class="mk-eyebrow">Review Package · concept</span><b>“Understand the inventory adjustment flow and tell me what is worth protecting.”</b></div>
+<div class="mk-repack-h"><span class="mk-eyebrow">Candidate review · concept</span><b>“Understand the inventory adjustment flow and tell me what is worth protecting.”</b></div>
 <div class="mk-repack-grid">
 <div><span>BUSINESS OBJECT</span><p>Inventory record</p></div>
 <div><span>BEHAVIOR</span><p>Adjust stock after a confirmed change</p></div>
 <div><span>EVIDENCE</span><p>Session observation log, attached</p></div>
 <div><span>OPEN QUESTION</span><p>Is 6 the only valid adjustment?</p></div>
 </div>
-<p class="mk-repack-note">A single observation is not a business rule. The candidate states what was seen, what is inferred and what remains unknown — then waits for a human decision.</p>
+<p class="mk-repack-note">One observation is not a business rule. The candidate separates what was seen, what was guessed and what is still unknown, then waits for your decision.</p>
 </div>
 </div>
 <p class="mk-figcap">Product concept illustration of a Review Package inside a host-agent session. Not a live customer workspace and not a separate web approval console. Sample data, ILLUSTRATIVE.</p>
@@ -106,29 +106,29 @@
 <!-- ONGOING CHANGE VERIFICATION -->
 <section class="mk-sec tint" id="verify"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Stage B · Ongoing change verification</span>
-<h2 class="mk-h2">Five steps to verify<br><span class="mk-grad">every code change.</span></h2>
-<p class="mk-lede">Once behavior is confirmed, it has to hold on every later change — including the changes nobody thought would touch it.</p>
+<span class="mk-eyebrow">Stage B · After every code change</span>
+<h2 class="mk-h2">Five steps to check<br><span class="mk-grad">what this change touched.</span></h2>
+<p class="mk-lede">Once a rule is confirmed, it has to hold on every later change — including the ones nobody expected to touch it.</p>
 </div>
 
 <div class="mk-flow">
-<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>Capture the change</h3><p>Gather what the developer asked for, the agent's summary of the change, the diff and the project context that this change actually ran in.</p><small>CHANGE CONTEXT</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>Understand target and protected behavior</h3><p>Separate the target behavior this change is supposed to deliver from the existing behavior that must keep working, and keep AI inference apart from confirmed business fact.</p><small>BUSINESS EXPECTATIONS</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>Analyze impact and select checks</h3><p>Match applicable approved checks to what this change could affect. Where coverage is thin, say plainly what stays unverified and propose new candidates instead of implying protection.</p><small>CHECKASSET</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>Execute and collect evidence</h3><p>Run the selected checks against the target code version and agreed environment, recording actual inputs, state changes and result evidence.</p><small>EXECUTION + EVIDENCE</small></article>
-<article class="mk-flow-step"><div class="mk-flow-n">05</div><h3>Produce a trusted verdict</h3><p>From approved expectations and valid run evidence, report PASS, FAIL or UNKNOWN — naming the run, the asset revision and the evidence behind it.</p><small>PASS / FAIL / UNKNOWN</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">01</div><h3>Collect what changed</h3><p>Put the request, the agent's summary, the diff and the project context together, so verification is anchored to the change that actually happened.</p><small>CHANGE CONTEXT</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">02</div><h3>Separate new and protected behavior</h3><p>List what this change is meant to deliver alongside the existing behavior that must keep working, and keep inference apart from confirmed business fact.</p><small>BUSINESS EXPECTATIONS</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">03</div><h3>Pick the checks to run</h3><p>Match approved checks to what this change could affect. Where coverage is thin, say so plainly and propose new candidates instead of implying protection.</p><small>CHECKASSET</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">04</div><h3>Run them and keep the evidence</h3><p>Execute the selected checks against the target code version and agreed environment, recording actual inputs, state changes and results.</p><small>EXECUTION + EVIDENCE</small></article>
+<article class="mk-flow-step"><div class="mk-flow-n">05</div><h3>Give a verdict you can check</h3><p>From approved expectations and valid evidence, report PASS, FAIL or UNKNOWN — with the run, asset revision and evidence attached.</p><small>PASS / FAIL / UNKNOWN</small></article>
 </div>
 </div></section>
 
 <!-- TWO STAGES: BRIDGE -->
 <section class="mk-sec" id="lifecycle"><div class="mk-wrap">
 <div class="mk-sec-head center">
-<span class="mk-eyebrow">Two stages, one product lifecycle</span>
-<h2 class="mk-h2">Confirm once, reuse continuously.<br><span class="mk-grad">Every change backed by evidence.</span></h2>
+<span class="mk-eyebrow">Two stages, one lasting rule set</span>
+<h2 class="mk-h2">Approve the rules once.<br><span class="mk-grad">Back every later change with evidence.</span></h2>
 </div>
 <div class="mk-stagebridge">
-<p>The first time, Regression Guard helps you discover the business behavior worth protecting — and you confirm the rules.</p>
-<p>After that, every code change reuses those approved checks, verifying whether the new feature works as intended and whether existing behavior was affected.</p>
+<p>The first time, Regression Guard helps you find the behavior worth protecting — and you decide which rules count.</p>
+<p>After that, every change reuses those rules to check whether the new feature works and whether existing behavior survived.</p>
 </div>
 <div class="mk-lifecycle" aria-label="Product lifecycle from first discovery to continuous verification">
 <span>First-time<br>discovery<small>four steps</small></span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg>
@@ -143,9 +143,9 @@
 <!-- LOCAL WORKSPACE -->
 <section class="mk-sec tint" id="workspace"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">The Human Interface · shipped in the repository</span>
-<h2 class="mk-h2">One workspace for<br><span class="mk-grad">the whole loop.</span></h2>
-<p class="mk-lede">Regression Guard runs a local workspace on your machine: a React app served on loopback, reading the same data as the CLI and the MCP server. The boards below are the v7.0 interface design it implements — the shipped workspace renders this structure with your real data, and it never decides a verdict. PASS, FAIL and UNKNOWN come from the kernel.</p>
+<span class="mk-eyebrow">Local Workspace · shipped in the repository</span>
+<h2 class="mk-h2">One local workspace for<br><span class="mk-grad">every run and every piece of evidence.</span></h2>
+<p class="mk-lede">Regression Guard runs a local workspace on your machine: a React app on loopback reading the same data as the CLI and MCP server. The boards below are the v7.0 design storyboard; the shipped workspace renders the same structure with your real data. It never decides a verdict — PASS, FAIL and UNKNOWN come from the kernel.</p>
 </div>
 
 <div class="mk-gallery">
@@ -160,19 +160,19 @@
 </div>
 
 <div class="mk-grid mk-g3" style="margin-top:34px">
-<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>One command, one address</h3><p><code>rg console --open</code> starts or reuses a single loopback instance and opens it. <code>--status</code>, <code>--stop</code> and <code>--path /projects/…/runs/…</code> manage and link it. An agent result can carry that deep link, so a FAIL opens the exact run.</p></div>
-<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-lock"/></svg></span><h3>Read-only where it matters</h3><p>The workspace cannot approve a candidate. Approval stays in the host-agent session that started the exploration, and the workspace serves no route that could fake one.</p></div>
-<div class="mk-card"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><h3>Honest empties</h3><p>A project with no assets looks empty, not healthy. Missing evidence stays UNKNOWN; a run that finished keeps its own status and does not borrow one from the verdict column.</p></div>
+<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>One command to open it</h3><p><code>rg console --open</code> starts or reuses a single local instance. <code>--status</code>, <code>--stop</code> and <code>--path /projects/…/runs/…</code> check state and link straight to a run. An agent result can carry that link, so a FAIL opens the exact record.</p></div>
+<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-lock"/></svg></span><h3>Read-only where it counts</h3><p>The workspace cannot approve a candidate. Approval stays in the host-agent session that started the exploration, and there is no route here to fake one.</p></div>
+<div class="mk-card"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><h3>Empty looks empty</h3><p>A project with no check assets looks empty, not healthy. Missing evidence stays UNKNOWN; a completed run keeps its own status instead of borrowing a color from the verdict column.</p></div>
 </div>
-<p class="mk-figcap">Interface design storyboards (v7.0 design baseline); each language shows the workspace in its own language. Every record shown is sample data, not a customer run and not a runtime screenshot. The shipped workspace renders this structure with real local data. Windows installer acceptance and real host-session integration are still in validation.</p>
+<p class="mk-figcap">Interface design storyboards (v7.0 design baseline); each language shows the workspace in its own language. All records are sample data, not customer runs or runtime screenshots. The shipped workspace renders the same structure with real local data. Real host-session integration is still in validation.</p>
 </div></section>
 
 <!-- INTERACTIVE WALKTHROUGH -->
 <section class="mk-sec" id="demo"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Inside one change</span>
-<h2 class="mk-h2">Three steps behind<br><span class="mk-grad">one verifiable change.</span></h2>
-<p class="mk-lede">A closer look at how a change is read, how impact and approved checks are matched, and how the run ends in a verdict you can inspect.</p>
+<span class="mk-eyebrow">Inside one verification</span>
+<h2 class="mk-h2">Three steps behind<br><span class="mk-grad">one checked change.</span></h2>
+<p class="mk-lede">Closer look: how a change is read, which approved checks apply, and how the run lands on a verdict you can inspect.</p>
 </div>
 <div class="mk-demo">
 <div class="mk-tabs" role="tablist" aria-label="Change verification walkthrough">
@@ -183,7 +183,7 @@
 <div class="mk-demo-body" id="demoPanel" role="tabpanel" aria-labelledby="tab-understand" tabindex="0">
 <div class="mk-demo-copy">
 <span class="mk-eyebrow" id="demoEyebrow">Change context</span>
-<h3 id="demoTitle">Read the change before running anything.</h3>
+<h3 id="demoTitle">Understand the change before running anything.</h3>
 <p id="demoDescription">The request, the agent's summary and the diff are captured together, so verification is anchored to the change that actually happened.</p>
 <div class="mk-points" id="demoPoints"></div>
 </div>
@@ -200,26 +200,26 @@
 <!-- CONTINUOUS REGRESSION PROTECTION -->
 <section class="mk-sec tint" id="loop"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Continuous regression protection</span>
-<h2 class="mk-h2">Confirm once.<br><span class="mk-grad">Reuse on every change.</span></h2>
-<p class="mk-lede">After a human approves a rule, later verification does not start from zero. Applicable approved checks are selected, run against the current version, and judged from newly collected evidence.</p>
+<span class="mk-eyebrow">Approve once, reuse everywhere</span>
+<h2 class="mk-h2">Define a rule once.<br><span class="mk-grad">Use it on every change.</span></h2>
+<p class="mk-lede">Once you approve a rule, later checks do not start from zero. Applicable checks are selected, run against the current version, and judged from freshly collected evidence.</p>
 </div>
 <div class="mk-loop"><span>Approved CheckAsset</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>Applicable checks</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>Deterministic run</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>New evidence</span><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>PASS / FAIL / UNKNOWN</span></div>
 
 <div class="mk-assets" id="assets">
 <div>
-<span class="mk-eyebrow">Business rules as assets</span>
-<h2 class="mk-h2">An approved rule<br><span class="mk-grad">is a reusable asset.</span></h2>
-<p>A regression check should be a project asset with a version, a scope and a decision behind it — not disposable code written for a single run.</p>
-<p>Four states are tracked separately for every asset: approval, enablement, executability and last verdict. They are never folded into one "ready" or one health score.</p>
-<a class="mk-btn ghost" href="#pilots">Discuss an early pilot<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
+<span class="mk-eyebrow">Rules belong to the project</span>
+<h2 class="mk-h2">A rule you approve<br><span class="mk-grad">is a project asset.</span></h2>
+<p>Regression checks should live with the project: versioned, scoped, with the original decision recorded — not throwaway scripts written for one run.</p>
+<p>Each asset tracks four states separately: approval, enabled, runnable and latest verdict. They are never collapsed into one "ready" badge or health score.</p>
+<a class="mk-btn ghost" href="#pilots">Explore the design partner programme<svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg></a>
 </div>
 <div class="mk-assetcard">
 <div class="mk-assetcard-h"><span>APPROVED BUSINESS RULES</span><span class="mk-cyan">HUMAN-CONFIRMED</span></div>
 <div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-target"/></svg></span><div><b>Coupon claim behavior</b><small>confirmed rule · target</small></div><span class="mk-state">APPROVED</span></div>
 <div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-shield"/></svg></span><div><b>Inventory stays unchanged</b><small>confirmed rule · protection</small></div><span class="mk-state">APPROVED</span></div>
 <div class="mk-assetrow"><span class="mk-aicon"><svg class="icon" aria-hidden="true"><use href="#mi-checks"/></svg></span><div><b>Adjustment scope</b><small>approved rule · version 2</small></div><span class="mk-state">APPROVED*</span></div>
-<div class="mk-growth"><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>Each confirmed rule becomes part of the project's future verification knowledge.</span></div>
+<div class="mk-growth"><svg class="icon" aria-hidden="true"><use href="#mi-arrow"/></svg><span>The more rules you confirm, the steadier every later change becomes.</span></div>
 <p class="mk-footnote">* Illustrative asset states, not live product data.</p>
 </div>
 </div>
@@ -228,41 +228,41 @@
 <!-- TRUST & EVIDENCE: VERDICTS -->
 <section class="mk-sec" id="verdict"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Evidence before confidence</span>
-<h2 class="mk-h2">Three verdicts.<br><span class="mk-grad">No false confidence.</span></h2>
-<p class="mk-lede">A run finishing successfully is not proof that a change is correct. A verdict has to rest on a human-approved expectation and sufficient evidence.</p>
+<span class="mk-eyebrow">A verdict needs evidence behind it</span>
+<h2 class="mk-h2">Three verdicts.<br><span class="mk-grad">Never a pass without evidence.</span></h2>
+<p class="mk-lede">A finished run is not proof the change was right. A verdict has to stand on approved expectations and sufficient evidence.</p>
 </div>
 <div class="mk-verdicts">
 <article class="mk-verdict pass">
 <div class="mk-verdict-top"><span class="mk-verdict-sym"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><h3>PASS</h3></div>
-<p>The required approved checks in scope were validly executed, and the evidence supports that the observed behavior matches the expectation.</p>
-<div class="mk-verdict-rule"><b>MEANS</b>Scope and evidence are shown; it is not a claim that software has no bugs.</div>
+<p>Every required approved check in scope ran, and the evidence supports the observed behavior matching expectations.</p>
+<div class="mk-verdict-rule"><b>WHAT IT MEANS</b>Scope and evidence are laid out for you; it is not a promise that the software has no bugs.</div>
 </article>
 <article class="mk-verdict fail">
 <div class="mk-verdict-top"><span class="mk-verdict-sym"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><h3>FAIL</h3></div>
-<p>Evidence shows that at least one human-approved business expectation was violated by the observed behavior.</p>
-<div class="mk-verdict-rule"><b>MEANS</b>Name the violated rule, the run and the evidence so it can be rechecked.</div>
+<p>Evidence shows at least one approved business expectation was broken by this change.</p>
+<div class="mk-verdict-rule"><b>WHAT IT MEANS</b>Points straight to the rule, the run and the evidence.</div>
 </article>
 <article class="mk-verdict unknown">
 <div class="mk-verdict-top"><span class="mk-verdict-sym"><svg class="icon" aria-hidden="true"><use href="#mi-help"/></svg></span><h3>UNKNOWN</h3></div>
-<p>Evidence is missing, execution incomplete, or the environment makes the result unreliable — so no trustworthy conclusion is possible.</p>
-<div class="mk-verdict-rule"><b>MEANS</b>Never convert insufficient evidence into a PASS.</div>
+<p>Evidence is incomplete, the run did not finish, or the environment made results unreliable.</p>
+<div class="mk-verdict-rule"><b>WHAT IT MEANS</b>Insufficient evidence can never be flipped into PASS.</div>
 </article>
 </div>
-<div class="mk-noevi"><b>No evidence. No PASS.</b><span>BLOCKED is a run status, not a fourth verdict: the gate refused to execute (no approval, unusable asset, missing environment). A refusal is never reported as FAIL.</span></div>
+<div class="mk-noevi"><b>No evidence. No PASS.</b><span>BLOCKED is a run status, not a fourth verdict: the gate refused to execute (no approval, unusable asset or missing environment). A refused run is never reported as FAIL.</span></div>
 </div></section>
 
 <!-- PRODUCT STAGE -->
 <section class="mk-sec tint" id="stage"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Product stage · not a pricing page</span>
-<h2 class="mk-h2">What runs today,<br><span class="mk-grad">what is still being validated.</span></h2>
-<p class="mk-lede">Nothing here is purchasable and no plan is published. The list below is about capability state, so you can tell engineering progress from acceptance.</p>
+<span class="mk-eyebrow">Current status · no pricing</span>
+<h2 class="mk-h2">What works today,<br><span class="mk-grad">what is still in validation.</span></h2>
+<p class="mk-lede">Nothing here is purchasable and no plan is published. The list separates what is built from what real users have validated.</p>
 </div>
 <div class="mk-grid mk-g3">
 <div class="mk-card">
 <span class="mk-status shipped">Available now</span>
-<h3>Running in the repository</h3>
+<h3>Available now</h3>
 <ul class="mk-list">
 <li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Deterministic checks executed locally; PASS / FAIL / UNKNOWN where UNKNOWN is never a pass</li>
 <li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Evidence and a single-file HTML report bound to a code version</li>
@@ -272,23 +272,23 @@
 </ul>
 </div>
 <div class="mk-card">
-<span class="mk-status validation">In validation</span>
+<span class="mk-status validation">Validating with real users</span>
 <h3>Built, acceptance pending</h3>
 <ul class="mk-list pending">
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Windows installer, upgrade, rollback and uninstall — clean-machine acceptance not finished</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Windows install wizard, upgrade, rollback and uninstall — automation and real desktop GUI checks passed; clean VM and real-user acceptance still in progress</li>
 <li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>WorkBuddy: MCP handshake and candidate approval inside the host session</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Discovery quality on third-party products with real users</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Diff → impact → automatic check selection beyond the current slice</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Fully localized diagnostics detail</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>How well discovery works on a real user project</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Full diff → impact → automatic check selection on larger repositories</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Complete EN/ZH localization of diagnostic details</li>
 </ul>
 </div>
 <div class="mk-card">
-<span class="mk-status plan">Planned</span>
+<span class="mk-status plan">On the roadmap</span>
 <h3>No date promised</h3>
 <ul class="mk-list pending">
-<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>Additional agent hosts, each only after end-to-end verification</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>Shared expectation libraries and audit export</li>
-<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>Hosted runners, environment matrices and SSO</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>More agent hosts, each verified end to end before being listed</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>Team-shared rule libraries and audit export</li>
+<li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>Hosted runners, a multi-environment matrix and SSO</li>
 <li><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg>Model-assisted drafting, bring-your-own-key, never in the verdict path</li>
 </ul>
 </div>
@@ -298,41 +298,41 @@
 <!-- TRUST PRINCIPLES + AGENT INTEGRATION -->
 <section class="mk-sec" id="security"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Trust &amp; security</span>
-<h2 class="mk-h2">Verification should be<br><span class="mk-grad">controlled, traceable and honest.</span></h2>
-<p class="mk-lede">These are design principles backed by the implementation, not blanket guarantees. Anything about data handling, deployment or host permissions is stated at the strength the code and tests actually support.</p>
+<span class="mk-eyebrow">Data &amp; security</span>
+<h2 class="mk-h2">Local where it should be,<br><span class="mk-grad">clear where it counts.</span></h2>
+<p class="mk-lede">Every point below is backed by implementation and tests, not vague assurances. Claims about data, deployment and agent permissions only go as far as the code supports.</p>
 </div>
 <div class="mk-security">
-<article class="mk-secitem"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><div><h3>Approved expectations</h3><p>The agent can propose a rule, but a business rule does not become an approved fact on its own. A human decides, in the session that started the exploration.</p></div></article>
-<article class="mk-secitem"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg></span><div><h3>Version-bound evidence</h3><p>Results name the code, the asset revision, the expectation and the environment they belong to, so a conclusion can be traced back.</p></div></article>
-<article class="mk-secitem"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-ban"/></svg></span><div><h3>Local-first by construction</h3><p>The workspace and the MCP server listen on loopback only, with host and origin checks. There is no account, no telemetry and no upload path in a verification run.</p></div></article>
-<article class="mk-secitem"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><div><h3>Honest uncertainty</h3><p>Incomplete evidence, unstable environments and ambiguous outcomes stay visible as UNKNOWN rather than being hidden.</p></div></article>
+<article class="mk-secitem"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg></span><div><h3>Rules need a human yes</h3><p>An agent can propose a candidate, but it never turns its own proposal into an approved business rule. That decision happens in the session that started the exploration.</p></div></article>
+<article class="mk-secitem"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-clock"/></svg></span><div><h3>Evidence is tied to a version</h3><p>Each result records the exact code version, asset revision, expectation and environment, so you can trace a verdict back.</p></div></article>
+<article class="mk-secitem"><span class="mk-ico amber"><svg class="icon" aria-hidden="true"><use href="#mi-ban"/></svg></span><div><h3>Local-first by design</h3><p>The workspace and MCP server listen on loopback only and check host and origin. No account, no telemetry, and no upload path in a normal verification run.</p></div></article>
+<article class="mk-secitem"><span class="mk-ico green"><svg class="icon" aria-hidden="true"><use href="#mi-alert"/></svg></span><div><h3>Unknown stays unknown</h3><p>When evidence is incomplete, execution unstable or results ambiguous, UNKNOWN stays visible instead of being hidden or forced into a pass.</p></div></article>
 </div>
 <div class="mk-security-note">
-<p><b>Agent integration, stated precisely.</b> Regression Guard is designed to sit inside coding-agent workflows: the CLI and the MCP server call the same application services the workspace reads. WorkBuddy is the only host with an implemented integration path; acceptance inside a real host session is still in validation. No other host — and no “works with every agent” claim — is made here.</p>
+<p><b>Agent integration, only as far as delivered.</b> Regression Guard is designed to sit inside coding-agent workflows: the CLI and the MCP server call the same application services the workspace reads. WorkBuddy is the only host wired up so far, and real host-session acceptance is still in progress. No other host or universal agent support is claimed.</p>
 </div>
 </div></section>
 
 <!-- WHO IT'S FOR -->
 <section class="mk-sec tint" id="audience"><div class="mk-wrap">
 <div class="mk-sec-head">
-<span class="mk-eyebrow">Who it's for</span>
-<h2 class="mk-h2">Two candidate groups.<br><span class="mk-grad">Beachhead not yet locked.</span></h2>
-<p class="mk-lede">Both groups use coding agents on real products and own the release decision. Web + API is the current validation slice, not a long-term market boundary.</p>
+<span class="mk-eyebrow">Who it is for</span>
+<h2 class="mk-h2">Built first for two kinds of teams.<br><span class="mk-grad">Beachhead not yet locked.</span></h2>
+<p class="mk-lede">Both use coding agents on real products and personally own the release decision. Web + API is the current validation slice, not a permanent market boundary.</p>
 </div>
 <div class="mk-grid mk-g2">
-<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>OPC / Solo Founder</h3><p>One to three people, a live product with real users, and the founder personally shipping agent changes. You need to know that the behavior your users rely on still works before you deploy.</p></div>
-<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span><h3>AI-Native Micro Team</h3><p>Three to fifteen people where agents touch production code and there is little independent QA capacity. A founder, CTO, tech lead or developer still owns quality.</p></div>
+<div class="mk-card"><span class="mk-ico"><svg class="icon" aria-hidden="true"><use href="#mi-terminal"/></svg></span><h3>Solo developers / one-person companies</h3><p>One or two people, a product with real users, and you ship the agent's changes yourself. Before deploying, you want to know the features users rely on still work.</p></div>
+<div class="mk-card"><span class="mk-ico cyan"><svg class="icon" aria-hidden="true"><use href="#mi-layers"/></svg></span><h3>AI-native small teams</h3><p>A handful of people, agents editing production code directly, and no dedicated QA. A founder, tech lead or developer is still accountable for quality.</p></div>
 </div>
-<p class="mk-footnote">Both are candidates under validation, not announced segments. No customer logos, quotes or case studies are presented.</p>
+<p class="mk-footnote">Both are candidate audiences in validation, not an announced target market. No customer logos, quotes or case studies are shown on this site.</p>
 </div></section>
 
 <!-- EARLY ACCESS -->
 <section class="mk-sec" id="pilots"><div class="mk-wrap">
 <div class="mk-sec-head center">
-<span class="mk-eyebrow">Early access · design partners</span>
-<h2 class="mk-h2">Help shape the first<br><span class="mk-grad">real-user validation.</span></h2>
-<p class="mk-lede">No plan is published and nothing here is purchasable. The pilot is a small, low-friction collaboration to test whether this reduces the burden of regression checking.</p>
+<span class="mk-eyebrow">Design partners · small-group collaboration</span>
+<h2 class="mk-h2">Bring a real project.<br><span class="mk-grad">Let us check the loop together.</span></h2>
+<p class="mk-lede">No plan is published and nothing here is purchasable. This is a small, low-friction collaboration to find out whether it really takes regression checking off your plate.</p>
 </div>
 <div class="mk-invite">
 <div class="mk-invite-h"><svg class="icon" aria-hidden="true"><use href="#mi-github"/></svg><b>We are looking for</b></div>
@@ -343,10 +343,10 @@
 <li><svg class="icon" aria-hidden="true"><use href="#mi-check"/></svg>Willingness to co-validate whether the burden of regression checks actually drops</li>
 </ul>
 <div class="mk-invite-actions">
-<a class="mk-btn primary block" href="access.html">Open the early access request<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>
+<a class="mk-btn primary block" href="access.html">Apply as a design partner<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>
 <a class="mk-btn ghost" href="privacy.html">What we do not collect</a>
 </div>
-<p class="mk-hint">The request opens as a public GitHub issue so the thread stays searchable. Please do not paste source code, credentials, tokens or customer data. No card, no plan, no purchase.</p>
+<p class="mk-hint">Applications open as public GitHub Issues so they are easy to follow up. Please do not paste source code, credentials, tokens or customer data. No credit card, no subscription, nothing to buy.</p>
 </div>
 </div></section>
 
@@ -355,16 +355,16 @@
 <div class="mk-faq">
 <div class="mk-faq-intro">
 <span class="mk-eyebrow">Questions &amp; answers</span>
-<h2>Built for the way software is changing.</h2>
-<p>Here is what runs today, what still needs real users, and what is only planned — including the parts that are easy to overstate.</p>
+<h2>Straight answers to common questions.</h2>
+<p>What works today, what still needs real-user validation, and what is only planned — especially the places where it would be easy to overclaim.</p>
 </div>
 <div class="mk-faq-list">
-<details open><summary>How is this different from code review, an AI test generator or Playwright?</summary><p>Code review inspects the diff. A test generator helps produce test code. Playwright executes browser automation. Regression Guard asks a different question: was the intended business outcome actually delivered, and did behavior that already worked survive? Playwright-class execution is one layer underneath — reused, not replaced.</p></details>
-<details><summary>Is this an AI test generator?</summary><p>No. Generating a test is one step. The product centers on discovering business behavior, keeping evidence, getting a human to confirm the rule, and reusing that decision. More generated tests alone do not protect key behavior.</p></details>
-<details><summary>Is there a web console where I approve rules?</summary><p>There is a real Local Workspace — a React app on loopback with workbench, projects, changes, assets, runs, evidence, diagnostics and feedback — and it is deliberately read-only where approval is concerned. Candidate approval stays in the host-agent session that started the exploration; the workspace serves no route that could approve or reject one.</p></details>
-<details><summary>Is full Git-diff impact analysis with automatic test selection shipped?</summary><p>Not as a complete capability. Reading a change and proposing affected behavior exists; selecting the affected approved checks across arbitrary repositories is still being validated. The site does not present it as ready.</p></details>
-<details><summary>Has the Windows installer been accepted?</summary><p>Not yet. Install, upgrade, rollback and uninstall are implemented and locally exercised, but clean-machine acceptance is not finished, so no host-level or installer claim is made as verified.</p></details>
-<details><summary>Does it work with every agent and every website?</summary><p>No. WorkBuddy is the only host with an implemented integration path and real-user acceptance is pending. Other agents are listed only after end-to-end verification. A single controlled local application does not prove arbitrary website support.</p></details>
+<details open><summary>Is this the same as Code Review, AI test generation or Playwright?</summary><p>No. Code Review looks at the diff, test generators write test code, Playwright drives the browser. Regression Guard asks something else: did the intended business outcome happen, and did existing behavior survive? When a browser is needed, it reuses Playwright rather than replacing it.</p></details>
+<details><summary>Does a model decide the verdict?</summary><p>No. A model may help draft a candidate, but verdicts come from human-approved expectations and deterministic run evidence — they never pass through a model.</p></details>
+<details><summary>Is there a web console for approving rules?</summary><p>There is a local workspace: a React app on loopback where you can inspect the workbench, projects, changes, assets, runs, evidence and diagnostics. It is read-only for approval — candidates are confirmed in the host-agent session that started the exploration, and the workspace offers no approval or rejection route.</p></details>
+<details><summary>Is full diff impact analysis and automatic check selection shipped?</summary><p>Not completely. Reading a change and pointing out affected behavior works; automatic selection of approved checks across arbitrary repositories is still in validation, and this site does not claim it is ready.</p></details>
+<details><summary>Can I trust the v0.3.2 Windows installer?</summary><p>v0.3.2 was released on 29 December 2026: the install wizard, upgrade, rollback and uninstall passed automated checks and a real desktop GUI pass, and the download page publishes SHA-256 checksums. Clean virtual-machine acceptance is still pending; the installer is unsigned, so SmartScreen may warn on first run.</p></details>
+<details><summary>Does it work with any agent or any website?</summary><p>No. WorkBuddy is the only host wired up so far, and real-user acceptance is still in progress. Other agents will be listed only after end-to-end verification. One controlled local application also does not prove arbitrary websites work.</p></details>
 <details><summary>How does model cost and BYOK work?</summary><p>The engine makes zero model calls during a verification run: verdicts never pass through a model, and changing models cannot change a historical result. There is no API key to configure today. Model-assisted drafting is planned, not shipped; if it arrives it will be bring-your-own-key and billed by your provider.</p></details>
 <details><summary>What if a check cannot produce a reliable result?</summary><p>The verdict is UNKNOWN, not PASS. Incomplete execution, missing evidence and environment problems stay visible so a person can investigate. When a gate refuses to run at all, the run status is BLOCKED — which is distinct from a failing behavior.</p></details>
 <details><summary>Can it guarantee no regression will ever happen?</summary><p>No. It lowers the cost of checking confirmed behavior with traceable evidence. Coverage limits stay explicit, and no accuracy, ROI or time-saving figures are claimed before pilot data exists.</p></details>

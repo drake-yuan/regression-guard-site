@@ -13,7 +13,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { RELEASE, RELEASES } from './config.mjs';
+import { RELEASE } from './config.mjs';
 
 async function loadPlaywright() {
   try {
@@ -304,7 +304,7 @@ async function downloadChecks(page, label, out, zh) {
     const cli = document.querySelector('#cli');
     const cardText = (el) => (el ? el.innerText : '');
     const nav = document.querySelector('header.mk-nav');
-    const eye = document.querySelector('.mk-dl-head .mk-eyebrow');
+    const eye = document.querySelector('.mk-dl2 .mk-eyebrow');
     const h1 = document.querySelector('main h1');
     const wrap = document.querySelector('main .mk-wrap');
     const cs = wrap ? getComputedStyle(wrap) : null;
@@ -319,9 +319,9 @@ async function downloadChecks(page, label, out, zh) {
       h1Left: h1 ? Math.round(h1.getBoundingClientRect().left) : -1,
       pkgLinks: [...document.querySelectorAll('a[href]')]
         .map((a) => a.getAttribute('href') || '')
-        .filter((h) => /\.(exe|zip|msi|dmg|pkg)(\?|#|$)/i.test(h)),
+        .filter((h) => /\.(exe|zip|msi|dmg|pkg|AppImage|deb|tar\.gz)(\?|#|$)/i.test(h)),
       pendingCount: document.querySelectorAll('.mk-btn.is-pending').length,
-      detect: Boolean(document.getElementById('dlDetect')),
+      detect: document.querySelectorAll('.mk-dl2-current').length === 3,
       sections: ['install', 'verify', 'notes', 'cli', 'previous'].filter((id) => document.getElementById(id)).length,
       pageText: (document.querySelector('main') || document.body).innerText,
       navCurrent: (() => {
@@ -330,9 +330,9 @@ async function downloadChecks(page, label, out, zh) {
       })(),
     };
   });
-  if (info.topGap < 30 || info.topGap > 46) note(`download header sits ${info.topGap}px below the nav; the product section anchor gap is ~37px`);
+  if (info.topGap < 30 || info.topGap > 46) note(`download header sits ${info.topGap}px below the nav`);
   if (info.wrapLeft !== info.h1Left) note(`download content left ${info.h1Left} != homepage column left ${info.wrapLeft}`);
-  if (!info.win.includes(`v${RELEASE.version}`)) note(`Windows card is missing v${RELEASE.version}`);
+  if (!info.pageText.includes(`v${RELEASE.version}`)) note(`page is missing v${RELEASE.version}`);
   if (!info.win.includes('Windows 10 / 11')) note('Windows card is missing the Windows 10 / 11 requirement');
   if (!/Experimental|实验/i.test(info.mac)) note('macOS card is not marked Experimental');
   if (!info.mac.includes('Apple Silicon')) note('macOS card is missing the Apple Silicon requirement');
@@ -340,15 +340,22 @@ async function downloadChecks(page, label, out, zh) {
   if (!info.lin.includes('AppImage') || !info.lin.includes('DEB')) note('Linux card is missing AppImage / DEB');
   if (!/CLI/.test(info.cli)) note('CLI / MCP section is missing');
   if (info.sections !== 5) note(`download page is missing sections (${info.sections}/5 present)`);
-  if (!info.detect) note('OS detection hint is missing');
+  if (!info.detect) note('quiet current-OS labels are missing');
+  if (/已为你匹配|Looks like you are on/i.test(info.pageText)) note('detected-OS banner must not be shown');
   if (!/SHA-?256/i.test(info.pageText)) note('checksum section is missing from the page');
   if (!/未签名|unsigned/i.test(info.pageText)) note('unsigned state is not stated on the page');
+  const futureHit = info.pageText.match(/coming soon|publishing soon|即将推出|即将开放/i);
+  if (futureHit) note(`released download page must not promise a future launch (matched "${futureHit[0]}" in "${info.pageText.slice(Math.max(0, futureHit.index - 40), futureHit.index + 40).replace(/\n/g, ' ')}")`);
   if (!RELEASE.published) {
     const v032Links = info.pkgLinks.filter((h) => h.includes(RELEASE.tag));
     if (v032Links.length) note(`page links v${RELEASE.version} assets while RELEASE.published is false: ${v032Links.join(', ')}`);
-    if (info.pendingCount < 7) note(`expected at least 7 pending v${RELEASE.version} buttons, found ${info.pendingCount}`);
+    if (info.pendingCount !== 7) note(`expected 7 pending v${RELEASE.version} buttons, found ${info.pendingCount}`);
+  } else {
+    if (info.pendingCount !== 0) note(`released page still has ${info.pendingCount} pending buttons`);
+    for (const [key, rel] of Object.entries(RELEASE.platforms)) {
+      if (!info.pkgLinks.includes(rel.url)) note(`released page is missing the ${key} download URL`);
+    }
   }
-  if (!info.pkgLinks.some((h) => h.includes(RELEASES.windows))) note('previous stable Windows link is missing');
   if (!/download\.html$/.test(info.navCurrent)) note('download page does not mark the download nav item as current');
 }
 

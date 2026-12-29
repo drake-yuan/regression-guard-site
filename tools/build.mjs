@@ -224,7 +224,7 @@ for (const page of PAGES) {
   const btn = (href, label, cls, attrs) =>
     href
       ? `<a class="mk-btn ${cls}" href="${href}" target="_blank" rel="noopener"${attrs}>${label}<svg class="icon mk-ext" aria-hidden="true"><use href="#mi-external"/></svg></a>`
-      : `<span class="mk-btn ${cls} is-pending" aria-disabled="true">${label}<span class="mk-pending-tag">${d.dl_pending_tag}</span></span>`;
+      : `<span class="mk-btn ${cls} is-pending" aria-disabled="true">${label}</span>`;
   const v032 = relCfg.version;
   const win = btn(relHref('windows'), d.dl_win_btn, 'primary lg', meta('windows', 'installer', v032));
   const mac = btn(relHref('macos'), d.dl_mac_btn, 'ghost lg', meta('macos', 'dmg', v032));
@@ -233,15 +233,11 @@ for (const page of PAGES) {
   const cliWin = btn(relHref('cliWindows'), d.dl_cli_btn, 'ghost', meta('windows', 'cli_mcp', v032));
   const cliMac = btn(relHref('cliMacos'), d.dl_cli_btn, 'ghost', meta('macos', 'cli_mcp', v032));
   const cliLin = btn(relHref('cliLinux'), d.dl_cli_btn, 'ghost', meta('linux', 'cli_mcp', v032));
-  const prevWin = dlButton(RELEASES.windows, d.dl_prev_win_btn, d.dl_win_hint_live, d.dl_win_hint_pending,
-    'ghost', dlMeta('windows', 'installer', WINDOWS_RELEASE.version));
-  const prevMac = dlButton(RELEASES.macos, d.dl_prev_mac_btn, d.dl_mac_hint_live, d.dl_mac_hint_pending,
-    'ghost', dlMeta('macos', 'dmg', MACOS_RELEASE.version));
-  const prevCli = dlButton(RELEASES.macosCli, d.dl_cli_btn, d.dl_cli_hint_live, d.dl_cli_hint_pending,
-    'ghost', dlMeta('macos', 'cli_mcp', MACOS_RELEASE.version));
+  const asset = (key) => relCfg.platforms[key];
   const shaRows = Object.entries(relCfg.platforms)
-    .map(([key, p]) => `<tr><td><code>${p.file}</code></td><td>${d.dl_platform_names[key] || key}</td><td>${p.size || d.dl_pending_value}</td><td><code class="mk-sha-cell">${p.sha256 || d.dl_pending_value}</code></td></tr>`)
+    .map(([key, item]) => `<tr><td><code>${item.file}</code></td><td>${d.dl_platform_names[key] || key}</td><td>${item.size || '—'}</td><td><code class="mk-sha-cell">${item.sha256 || '—'}</code></td></tr>`)
     .join(String.fromCharCode(10));
+  const relBase = `${relCfg.repo}/releases/download/${relCfg.tag}`;
   const dlVars = {
     relVersion: relCfg.version,
     relDate: relCfg.releaseDate,
@@ -249,6 +245,10 @@ for (const page of PAGES) {
     // While the Release does not exist yet, point at the releases index (no 404 link).
     relTagUrl: relCfg.published ? `${relCfg.repo}/releases/tag/${relCfg.tag}` : `${relCfg.repo}/releases`,
     relReleasesUrl: `${relCfg.repo}/releases`,
+    // Checksum files ship with the Release; before publication point at the
+    // releases index so the page never emits a link to a missing v0.3.2 asset.
+    shaSumsUrl: relCfg.published ? `${relBase}/SHA256SUMS.txt` : `${relCfg.repo}/releases`,
+    manifestUrl: relCfg.published ? `${relBase}/release-manifest.json` : `${relCfg.repo}/releases`,
     winCta: win,
     macCta: mac,
     linuxAppCta: linApp,
@@ -256,20 +256,21 @@ for (const page of PAGES) {
     cliWinCta: cliWin,
     cliMacCta: cliMac,
     cliLinuxCta: cliLin,
-    prevWinCta: prevWin.cta,
-    prevMacCta: prevMac.cta,
-    prevCliCta: prevCli.cta,
-    prevWinHint: prevWin.hint,
-    prevMacHint: prevMac.hint,
-    winMeta: relMeta('windows'),
-    macMeta: relMeta('macos'),
-    linuxAppMeta: relMeta('linuxAppImage'),
-    linuxDebMeta: relMeta('linuxDeb'),
-    cliWinMeta: relMeta('cliWindows'),
-    cliMacMeta: relMeta('cliMacos'),
-    cliLinuxMeta: relMeta('cliLinux'),
+    winFile: asset('windows').file,
+    winSize: asset('windows').size || '—',
+    macFile: asset('macos').file,
+    macSizeLine: asset('macos').size ? ` · ${asset('macos').size}` : '',
+    linuxAppFile: asset('linuxAppImage').file,
+    linuxAppSize: asset('linuxAppImage').size || '—',
+    linuxDebFile: asset('linuxDeb').file,
+    linuxDebSize: asset('linuxDeb').size || '—',
+    cliWinFile: asset('cliWindows').file,
+    cliWinSize: asset('cliWindows').size || '—',
+    cliMacFile: asset('cliMacos').file,
+    cliMacSize: asset('cliMacos').size || '—',
+    cliLinuxFile: asset('cliLinux').file,
+    cliLinuxSize: asset('cliLinux').size || '—',
     shaRows,
-    dlPendingNote: relCfg.published ? '' : d.dl_pending_note,
   };
 
   // Docs shell: one sidebar per language, rendered for the current page so the

@@ -12,7 +12,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, SITE, RELEASE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
+import { PAGES, SITE, RELEASE, ANALYTICS } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -243,20 +243,18 @@ for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
 
 // Version-gated identity: brand, the two-stage lifecycle and the maturity boundary.
 const REQUIRED_COPY = [
-  [enHome, 'en', ['product concept', 'Four steps', 'Stage A', 'First-time business discovery',
-    'Stage B', 'Ongoing change verification', 'Five steps', 'Two stages',
+  [enHome, 'en', ['product concept', 'Stage A', 'Stage B', 'Four steps', 'Five steps',
     'APPROVE', 'EDIT', 'REJECT', 'NEED MORE EVIDENCE', 'CheckAsset', 'Beachhead not yet locked',
-    'Capture the change', 'Understand target and protected behavior',
-    'Analyze impact and select checks', 'Execute and collect evidence',
-    'Produce a trusted verdict', 'PASS / FAIL / UNKNOWN',
-    'Available now', 'In validation', 'Planned', 'BLOCKED', 'Local Workspace',
-    'designed to sit inside coding-agent workflows']],
-  [zhHome, 'zh', ['产品概念', '首次业务发现', '稳改（Regression Guard）', '阶段 A', '阶段 B',
-    '五步验证', '每次变更验证', '四步', '持续回归保护', '三项核心能力',
-    '设计合作伙伴', '批准', '修改', '否决', '需要更多证据', '首发市场尚未定案',
-    '捕获变更上下文', '理解目标与保护预期', '分析影响并选定检查', '执行并采集证据',
-    '给出可信判定', 'PASS / FAIL / UNKNOWN', '形成可复用资产',
-    '当前已有', '正在验证', '规划中', '本地工作区']],
+    'Collect what changed', 'Separate new and protected behavior',
+    'Pick the checks to run', 'Run them and keep the evidence', 'Give a verdict you can check',
+    'PASS / FAIL / UNKNOWN', 'Available now', 'Validating with real users', 'On the roadmap',
+    'BLOCKED', 'Local Workspace', 'designed to sit inside coding-agent workflows']],
+  [zhHome, 'zh', ['产品概念', '稳改（Regression Guard）', '阶段 A', '阶段 B',
+    '五步验完一次改动', '四步', '确认一次，反复复用', '三件事，串成一套流程',
+    '设计合作伙伴', '批准', '修改', '否决', '要求补证据', '首发市场还没定案',
+    '收集这次改了什么', '分清目标和要保护的部分', '挑出该跑的检查', '跑一遍，留证据',
+    '给一个有依据的结论', 'PASS / FAIL / UNKNOWN', '存进项目，下次直接用',
+    '现在就能用', '真实用户验证中', '还在规划', '本地工作区']],
 ];
 for (const [html, lang, needles] of REQUIRED_COPY) {
   for (const needle of needles) {
@@ -289,9 +287,9 @@ for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
 // Product stage on the home page: shipped / in validation / planned are three
 // separate columns, and the shipped column may not contain acceptance claims.
 for (const [html, lang] of [[enHome, 'en'], [zhHome, 'zh']]) {
-  const shipped = html.indexOf(lang === 'en' ? 'Available now' : '当前已有');
-  const validating = html.indexOf(lang === 'en' ? 'In validation' : '正在验证');
-  const planned = html.indexOf(lang === 'en' ? '>Planned<' : '>规划中<');
+  const shipped = html.indexOf(lang === 'en' ? 'Available now' : '现在就能用');
+  const validating = html.indexOf(lang === 'en' ? 'Validating with real users' : '真实用户验证中');
+  const planned = html.indexOf(lang === 'en' ? 'On the roadmap' : '还在规划');
   expect(shipped > -1 && validating > shipped && planned > validating,
     `${lang} home: product stage columns must appear once, in order shipped → in validation → planned`);
 }
@@ -427,8 +425,8 @@ for (const pg of PAGES) {
 // 4) Download centre v0.3.2: platform cards (Windows / macOS / Linux), install
 // steps, checksums, signing status and release notes. Every asset URL comes from
 // RELEASE in config.mjs. While RELEASE.published is false the v0.3.2 buttons
-// must be honest pending controls (no dead links) and the last published stable
-// build (v0.3.1) stays linked.
+// must be honest pending controls (no dead links); once published every button
+// must point at its verified Release asset.
 for (const [file, lang] of [['zh/download.html', 'zh'], ['download.html', 'en']]) {
   const html = read(file);
   const zh = lang === 'zh';
@@ -436,10 +434,12 @@ for (const [file, lang] of [['zh/download.html', 'zh'], ['download.html', 'en']]
   expect(html.includes('Windows 10 / 11') && html.includes('x64'), `${file}: Windows 10 / 11 x64 requirement is missing`);
   expect(html.includes('Apple Silicon'), `${file}: Apple Silicon requirement is missing`);
   expect(html.includes('Ubuntu 24.04'), `${file}: Ubuntu 24.04 support boundary is missing`);
-  expect(zh ? html.includes('实验版') : html.includes('experimental'), `${file}: macOS must be marked experimental`);
-  expect(html.includes(zh ? '选择你的操作系统' : 'Choose your operating system'), `${file}: OS chooser heading is missing`);
-  expect(html.includes(zh ? '下载稳改，让代码修改更有把握。' : 'Download Regression Guard. Make every code change verifiable.'),
+  expect(zh ? html.includes('实验版') : /experimental/i.test(html), `${file}: macOS must be marked experimental`);
+  expect(html.includes(zh ? '选你的系统，直接下载' : 'Pick your system and download'), `${file}: OS chooser heading is missing`);
+  expect(html.includes(zh ? '<h1>下载稳改</h1>' : '<h1>Download Regression Guard</h1>'),
     `${file}: download hero headline is missing`);
+  expect(!/coming soon|publishing soon|即将推出|即将开放/i.test(html),
+    `${file}: the released download page must not promise a future launch`);
 
   // Three platform cards + the four content sections.
   for (const os of ['windows', 'macos', 'linux']) {
@@ -462,19 +462,20 @@ for (const [file, lang] of [['zh/download.html', 'zh'], ['download.html', 'en']]
   if (!RELEASE.published) {
     expect(!html.includes(`/download/${RELEASE.tag}/`), `${file}: links a v${RELEASE.version} asset while RELEASE.published is false`);
     expect(!html.includes(`/releases/tag/${RELEASE.tag}`), `${file}: links the v${RELEASE.version} tag while it does not exist`);
-    expect((html.match(/is-pending/g) || []).length >= 7, `${file}: pending v${RELEASE.version} buttons are missing`);
+    expect((html.match(/is-pending/g) || []).length === 7, `${file}: expected 7 pending v${RELEASE.version} buttons`);
   } else {
+    expect((html.match(/is-pending/g) || []).length === 0, `${file}: released page still has pending buttons`);
     for (const [key, rel] of Object.entries(RELEASE.platforms)) {
       expect(html.includes(`href="${rel.url}"`), `${file}: configured ${key} release URL is not linked`);
+      expect(rel.sha256 && /^[a-f0-9]{64}$/.test(rel.sha256), `${file}: ${key} is missing a real SHA-256 checksum`);
     }
   }
-  // The last published stable build stays downloadable while v0.3.2 is pending.
-  expect(html.includes(`href="${RELEASES.windows}"`), `${file}: v0.3.1 Windows URL is not linked`);
-  expect(html.includes(`href="${RELEASES.macos}"`), `${file}: v0.3.1 macOS URL is not linked`);
-  expect(html.includes(`href="${RELEASES.macosCli}"`), `${file}: v0.3.1 CLI/MCP URL is not linked`);
+  expect(html.includes(`href="${RELEASE.repo}/releases"`), `${file}: Releases index link is missing`);
 
-  // OS detection is a hint only: it never triggers a download.
-  expect(html.includes('id="dlDetect"'), `${file}: OS detection hint is missing`);
+  // OS detection is quiet: it tunes the matching card and CTA, never a banner.
+  expect(!html.includes('id="dlDetect"'), `${file}: the detected-OS banner should be removed`);
+  expect((html.match(/class="mk-dl2-current"/g) || []).length === 3,
+    `${file}: each platform card needs a quiet current-OS label`);
   expect(!/auto-?download/i.test(html), `${file}: page claims an automatic download`);
 }
 
@@ -656,11 +657,7 @@ const RELEASE_EVENT_KEYS = {
 for (const file of ['download.html', 'zh/download.html']) {
   const html = read(file);
   const attrs = [...html.matchAll(/data-rg-event="([^"]+)"\s+data-rg-platform="([^"]+)"\s+data-rg-package-type="([^"]+)"\s+data-rg-version="([^"]+)"/g)];
-  const expected = [
-    `download_clicked:macos:cli_mcp:${MACOS_RELEASE.version}`,
-    `download_clicked:macos:dmg:${MACOS_RELEASE.version}`,
-    `download_clicked:windows:installer:${WINDOWS_RELEASE.version}`,
-  ];
+  const expected = [];
   if (RELEASE.published) {
     for (const [key, [platform, type]] of Object.entries(RELEASE_EVENT_KEYS)) {
       expected.push(`download_clicked:${platform}:${type}:${RELEASE.version}`);

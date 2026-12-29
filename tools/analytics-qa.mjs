@@ -29,7 +29,7 @@ import { gunzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PAGES } from './config.mjs';
+import { PAGES, RELEASE } from './config.mjs';
 
 async function loadPlaywright() {
   try {
@@ -551,35 +551,58 @@ try {
 
     await page.goto(BASE + '/download.html', { waitUntil: 'load' });
     await waitStates(page, { posthog: 'INITIALIZED' });
-    // The v0.3.2 buttons are pending until its Release exists; the last
-    // published stable build (v0.3.1) carries the live download links.
-    const liveDownloadButtons = page.locator('#previous .mk-osaltrow a.mk-btn');
+    // The v0.3.2 buttons are pending until its Release exists, so they carry no
+    // download_clicked attributes. Once published all seven buttons are live.
+    const wantDownloads = RELEASE.published
+      ? [
+        ['windows', 'installer', RELEASE.version],
+        ['macos', 'dmg', RELEASE.version],
+        ['linux', 'appimage', RELEASE.version],
+        ['linux', 'deb', RELEASE.version],
+        ['windows', 'cli_mcp', RELEASE.version],
+        ['macos', 'cli_mcp', RELEASE.version],
+        ['linux', 'cli_mcp', RELEASE.version],
+      ]
+      : [
+        ['windows', 'installer', '0.3.1'],
+        ['macos', 'dmg', '0.3.1'],
+        ['macos', 'cli_mcp', '0.3.1'],
+      ];
+    const liveDownloadButtons = page.locator('.mk-dl2 a[data-rg-event="download_clicked"]');
     const liveCount = await liveDownloadButtons.count();
-    check(liveCount === 3, `allow: expected 3 live download buttons on the previous-stable row, got ${liveCount}`);
-    for (let i = 0; i < liveCount; i += 1) await liveDownloadButtons.nth(i).click();
-    check(!!(await waitCaptured(rec, 5)), 'allow: the three download clicks must reach PostHog');
+    const expectedLive = RELEASE.published ? wantDownloads.length : 0;
+    check(liveCount === expectedLive,
+      `allow: expected ${expectedLive} live download buttons, got ${liveCount}`);
+    if (RELEASE.published) {
+      for (let i = 0; i < liveCount; i += 1) await liveDownloadButtons.nth(i).click();
+      check(!!(await waitCaptured(rec, 2 + wantDownloads.length)), 'allow: the download clicks must reach PostHog');
+    } else {
+      // Exercise the same event contract synthetically while the Release assets
+      // are still pending, so the analytics path stays covered without pretending
+      // a disabled button was clicked.
+      for (const [platform, packageType, version] of wantDownloads) {
+        await page.evaluate(([p, t, v]) => window.RGAnalytics.track('download_clicked',
+          { platform: p, package_type: t, version: v }), [platform, packageType, version]);
+      }
+      check(!!(await waitCaptured(rec, 2 + wantDownloads.length)), 'allow: the download events must reach PostHog');
+    }
 
     await clickStay(page, '.mk-links a[href="docs.html"]');
-    check(!!(await waitCaptured(rec, 6)), 'allow: docs_opened must reach PostHog');
+    check(!!(await waitCaptured(rec, 3 + wantDownloads.length)), 'allow: docs_opened must reach PostHog');
     await page.goto(BASE + '/docs.html', { waitUntil: 'load' });
     await waitStates(page, { posthog: 'INITIALIZED' });
     await page.locator('.mk-foot a[href*="issues/new"]').click();
-    check(!!(await waitCaptured(rec, 7)), 'allow: github_opened must reach PostHog');
+    check(!!(await waitCaptured(rec, 4 + wantDownloads.length)), 'allow: github_opened must reach PostHog');
 
     const events = capturedEvents(rec);
     const names = events.map((e) => e.event);
     check(names.filter((n) => n === 'product_intro_clicked').length === 1, 'allow: product_intro_clicked must fire once');
     check(names.filter((n) => n === 'download_entry_clicked').length === 1, 'allow: download_entry_clicked must fire once');
-    check(names.filter((n) => n === 'download_clicked').length === 3, 'allow: download_clicked must fire once per button');
+    check(names.filter((n) => n === 'download_clicked').length === wantDownloads.length,
+      'allow: download_clicked must fire once per live download');
     check(names.filter((n) => n === 'docs_opened').length === 1, 'allow: docs_opened must fire once');
     check(names.filter((n) => n === 'github_opened').length === 1, 'allow: github_opened must fire once');
-    check(events.length === 7, `allow: expected exactly 7 events, got ${events.length}`);
-
-    const wantDownloads = [
-      ['windows', 'installer', '0.3.1'],
-      ['macos', 'dmg', '0.3.1'],
-      ['macos', 'cli_mcp', '0.3.1'],
-    ];
+    check(events.length === 4 + wantDownloads.length, `allow: expected exactly ${4 + wantDownloads.length} events, got ${events.length}`);
     const gotDownloads = events.filter((e) => e.event === 'download_clicked')
       .map((e) => [e.properties.platform, e.properties.package_type, e.properties.version]).sort();
     check(JSON.stringify(gotDownloads) === JSON.stringify(wantDownloads.sort()),
@@ -790,8 +813,14 @@ try {
       check(!!states, `fail: PostHog must be FAILED while other providers initialise (got ${JSON.stringify(await statesOf(page))})`);
       await page.locator('.mk-hero .mk-cta a.ghost').click();
       await page.waitForURL(/\/download\.html$/);
-      const winHref = await page.locator('#previous .mk-osaltrow a.mk-btn').first().getAttribute('href');
-      check(/RegressionGuard-Setup.*\.exe$/.test(winHref || ''), 'fail: download link must stay intact');
+      const winControl = page.locator('#windows .mk-dl2-act .mk-btn').first();
+      const winHref = RELEASE.published
+        ? await winControl.getAttribute('href')
+        : await winControl.getAttribute('class');
+      check(RELEASE.published
+        ? /RegressionGuard-Setup.*\.exe$/.test(winHref || '')
+        : /is-pending/.test(winHref || ''),
+      'fail: Windows download control must stay intact');
       check(rec.posthogPosts.length === 0, 'fail: no PostHog requests when the SDK failed to load');
       check(errors.length === 0, 'fail: no uncaught page errors');
       await context.close();

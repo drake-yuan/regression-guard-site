@@ -315,67 +315,41 @@ var RG_DEMO = {
 })();
 
 /* ==========================================================================
-   8) Download centre: operating-system hint (never auto-downloads)
+   8) Download centre: quiet operating-system recommendation
 
-   The hint only highlights the matching platform card and names the detected
-   system. When the browser cannot tell (or reports a phone/tablet), the page
-   says so and the visitor picks a card manually; nothing is downloaded without
-   an explicit click, and no architecture is guessed from the user agent.
+   Detection only tunes the cards: the matching card gets a subtle highlight
+   and its primary download button, while every platform stays visible so a
+   wrong guess never traps anyone. No status banner, no auto-download, and no
+   architecture is guessed from the user agent.
    ========================================================================== */
 (function () {
-  var note = document.getElementById('dlDetect');
-  if (!note) return;
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.mk-platcard[data-os]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.mk-dl2-card[data-os], .mk-platcard[data-os]'));
   if (!cards.length) return;
 
   function detect() {
     var uaData = navigator.userAgentData;
     var platform = (uaData && uaData.platform) || navigator.platform || '';
     var ua = navigator.userAgent || '';
-    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
-      || ((uaData && uaData.mobile) === true);
-    if (isMobile) return { os: null, mobile: true };
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (uaData && uaData.mobile) === true) return null;
     var p = String(platform).toLowerCase();
-    if (p.indexOf('win') === 0) return { os: 'windows', mobile: false };
-    if (p.indexOf('mac') === 0) return { os: 'macos', mobile: false };
-    if (p.indexOf('linux') === 0 || p.indexOf('x11') === 0) return { os: 'linux', mobile: false };
-    if (/Windows/i.test(ua)) return { os: 'windows', mobile: false };
-    if (/Mac OS X|Macintosh/i.test(ua)) return { os: 'macos', mobile: false };
-    if (/Linux/i.test(ua)) return { os: 'linux', mobile: false };
-    return { os: null, mobile: false };
+    if (p.indexOf('win') === 0) return 'windows';
+    if (p.indexOf('mac') === 0) return 'macos';
+    if (p.indexOf('linux') === 0 || p.indexOf('x11') === 0) return 'linux';
+    if (/Windows/i.test(ua)) return 'windows';
+    if (/Mac OS X|Macintosh/i.test(ua)) return 'macos';
+    if (/Linux/i.test(ua)) return 'linux';
+    return null;
   }
 
-  function select(os, label) {
-    cards.forEach(function (card) {
-      card.classList.toggle('is-current', card.getAttribute('data-os') === os);
-    });
-    if (os && label) {
-      note.textContent = note.getAttribute('data-matched') + ' ' + label;
-      note.classList.add('is-matched');
-      note.classList.remove('is-mobile');
-    }
-  }
-
-  var result = detect();
-  if (result.mobile) {
-    note.textContent = note.getAttribute('data-mobile');
-    note.classList.add('is-mobile');
-  } else if (result.os) {
-    var card = cards.filter(function (c) { return c.getAttribute('data-os') === result.os; })[0];
-    var label = card ? (card.querySelector('h3') ? card.querySelector('h3').textContent : result.os) : result.os;
-    select(result.os, label);
-  } else {
-    note.textContent = note.getAttribute('data-unknown');
-  }
-
-  /* Manual choice: clicking a platform heading also moves the highlight, so a
-     wrong or missing detection never blocks anyone. */
+  var os = detect();
+  if (!os) return;
   cards.forEach(function (card) {
-    var head = card.querySelector('h3');
-    if (!head) return;
-    head.style.cursor = 'pointer';
-    head.addEventListener('click', function () {
-      select(card.getAttribute('data-os'), head.textContent);
-    });
+    var matched = card.getAttribute('data-os') === os;
+    card.classList.toggle('is-current', matched);
+    var first = card.querySelector('.mk-dl2-act .mk-btn');
+    if (first) {
+      first.classList.toggle('primary', matched);
+      first.classList.toggle('ghost', !matched);
+    }
   });
 })();
