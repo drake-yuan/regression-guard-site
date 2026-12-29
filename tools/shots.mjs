@@ -13,7 +13,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { RELEASES } from './config.mjs';
+import { RELEASE, RELEASES } from './config.mjs';
 
 async function loadPlaywright() {
   try {
@@ -300,7 +300,8 @@ async function downloadChecks(page, label, out, zh) {
   const info = await page.evaluate(() => {
     const win = document.querySelector('#windows');
     const mac = document.querySelector('#macos');
-    const cli = document.querySelector('#macos-cli');
+    const lin = document.querySelector('#linux');
+    const cli = document.querySelector('#cli');
     const cardText = (el) => (el ? el.innerText : '');
     const nav = document.querySelector('header.mk-nav');
     const eye = document.querySelector('.mk-dl-head .mk-eyebrow');
@@ -310,6 +311,8 @@ async function downloadChecks(page, label, out, zh) {
     return {
       win: cardText(win),
       mac: cardText(mac),
+      lin: cardText(lin),
+      cli: cardText(cli),
       h1: h1 ? h1.textContent.trim() : '',
       topGap: nav && eye ? Math.round(eye.getBoundingClientRect().top - nav.getBoundingClientRect().bottom) : -1,
       wrapLeft: wrap ? Math.round(wrap.getBoundingClientRect().left + parseFloat(cs.paddingLeft)) : -1,
@@ -317,11 +320,9 @@ async function downloadChecks(page, label, out, zh) {
       pkgLinks: [...document.querySelectorAll('a[href]')]
         .map((a) => a.getAttribute('href') || '')
         .filter((h) => /\.(exe|zip|msi|dmg|pkg)(\?|#|$)/i.test(h)),
-      macHref: mac ? [...mac.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') || '') : [],
-      macButton: mac ? (mac.querySelector('.mk-osact .mk-btn') || {}).textContent || '' : '',
-      winButton: win ? (win.querySelector('.mk-osact .mk-btn') || {}).textContent || '' : '',
-      cli: cardText(cli),
-      cliButton: cli ? (cli.querySelector('.mk-btn') || {}).textContent || '' : '',
+      pendingCount: document.querySelectorAll('.mk-btn.is-pending').length,
+      detect: Boolean(document.getElementById('dlDetect')),
+      sections: ['install', 'verify', 'notes', 'cli', 'previous'].filter((id) => document.getElementById(id)).length,
       pageText: (document.querySelector('main') || document.body).innerText,
       navCurrent: (() => {
         const a = document.querySelector('.mk-links a[aria-current="page"]');
@@ -331,19 +332,24 @@ async function downloadChecks(page, label, out, zh) {
   });
   if (info.topGap < 30 || info.topGap > 46) note(`download header sits ${info.topGap}px below the nav; the product section anchor gap is ~37px`);
   if (info.wrapLeft !== info.h1Left) note(`download content left ${info.h1Left} != homepage column left ${info.wrapLeft}`);
-  if (!info.win.includes('v0.3.1')) note('Windows card is missing v0.3.1');
+  if (!info.win.includes(`v${RELEASE.version}`)) note(`Windows card is missing v${RELEASE.version}`);
   if (!info.win.includes('Windows 10 / 11')) note('Windows card is missing the Windows 10 / 11 requirement');
   if (!/Experimental|实验/i.test(info.mac)) note('macOS card is not marked Experimental');
+  if (!info.mac.includes('Apple Silicon')) note('macOS card is missing the Apple Silicon requirement');
+  if (!info.lin.includes('Ubuntu 24.04')) note('Linux card is missing the Ubuntu 24.04 boundary');
+  if (!info.lin.includes('AppImage') || !info.lin.includes('DEB')) note('Linux card is missing AppImage / DEB');
   if (!/CLI/.test(info.cli)) note('CLI / MCP section is missing');
-  if (!/下载 CLI \/ MCP 版|Download CLI \/ MCP/.test(info.cliButton)) note('macOS CLI / MCP section has no download button');
-  if (/SHA-?256|\d+(\.\d+)?\s?MB/.test(info.pageText)) note('engineering detail (hash or size) leaked into the customer download page');
-  if (!(zh ? /下载 Windows 安装版/.test(info.winButton) : /Download the Windows installer/.test(info.winButton))) note('Windows card has no download button');
-  if (RELEASES.windows === null && info.pkgLinks.length) note(`page links to package files without a configured release: ${info.pkgLinks.join(', ')}`);
-  if (RELEASES.macos === null && info.macHref.length) note('macOS card carries a download link while no release URL is configured');
-  if (!(zh ? /下载 macOS 版/ : /Download for macOS/).test(info.macButton)) note('macOS card has no download button');
-  if (RELEASES.macos === null && !(zh ? /即将开放/.test(info.mac) : /Opening soon/i.test(info.mac))) note('pending state is missing from the macOS card');
+  if (info.sections !== 5) note(`download page is missing sections (${info.sections}/5 present)`);
+  if (!info.detect) note('OS detection hint is missing');
+  if (!/SHA-?256/i.test(info.pageText)) note('checksum section is missing from the page');
+  if (!/未签名|unsigned/i.test(info.pageText)) note('unsigned state is not stated on the page');
+  if (!RELEASE.published) {
+    const v032Links = info.pkgLinks.filter((h) => h.includes(RELEASE.tag));
+    if (v032Links.length) note(`page links v${RELEASE.version} assets while RELEASE.published is false: ${v032Links.join(', ')}`);
+    if (info.pendingCount < 7) note(`expected at least 7 pending v${RELEASE.version} buttons, found ${info.pendingCount}`);
+  }
+  if (!info.pkgLinks.some((h) => h.includes(RELEASES.windows))) note('previous stable Windows link is missing');
   if (!/download\.html$/.test(info.navCurrent)) note('download page does not mark the download nav item as current');
-  if (RELEASES.windows === null && !(zh ? /即将开放/.test(info.win) : /Opening soon/i.test(info.win))) note('pending download state is missing from the Windows card');
 }
 
 /*

@@ -12,7 +12,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, SITE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
+import { PAGES, SITE, RELEASE, RELEASES, WINDOWS_RELEASE, MACOS_RELEASE, ANALYTICS } from './config.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -424,50 +424,58 @@ for (const pg of PAGES) {
   expect(new Set(footerHrefs).size === footerHrefs.length, `${pg.out}: footer repeats the same relative link`);
 }
 
-// 4) Download centre: simple choose-your-OS page for the v0.3.1 preview. Customer-facing
-// page stays free of engineering detail (no hashes, sizes or package file names) and no invented URL.
+// 4) Download centre v0.3.2: platform cards (Windows / macOS / Linux), install
+// steps, checksums, signing status and release notes. Every asset URL comes from
+// RELEASE in config.mjs. While RELEASE.published is false the v0.3.2 buttons
+// must be honest pending controls (no dead links) and the last published stable
+// build (v0.3.1) stays linked.
 for (const [file, lang] of [['zh/download.html', 'zh'], ['download.html', 'en']]) {
   const html = read(file);
   const zh = lang === 'zh';
-  expect(html.includes('v0.3.1'), `${file}: version v0.3.1 is missing`);
+  expect(html.includes(`v${RELEASE.version}`), `${file}: version v${RELEASE.version} is missing`);
   expect(html.includes('Windows 10 / 11') && html.includes('x64'), `${file}: Windows 10 / 11 x64 requirement is missing`);
   expect(html.includes('Apple Silicon'), `${file}: Apple Silicon requirement is missing`);
+  expect(html.includes('Ubuntu 24.04'), `${file}: Ubuntu 24.04 support boundary is missing`);
   expect(zh ? html.includes('实验版') : html.includes('experimental'), `${file}: macOS must be marked experimental`);
-  expect(zh ? html.includes('体验版') : html.includes('preview'), `${file}: preview wording is missing`);
   expect(html.includes(zh ? '选择你的操作系统' : 'Choose your operating system'), `${file}: OS chooser heading is missing`);
-  expect(html.includes(zh ? '下载客户端' : 'Download the desktop client'), `${file}: page title is not “下载客户端” / “Download the desktop client”`);
-  expect(html.includes(zh ? '下载 Windows 安装版' : 'Download the Windows installer'), `${file}: Windows card has no download button`);
-  expect(html.includes(zh ? '下载 macOS 版' : 'Download for macOS'), `${file}: macOS card has no download button`);
-  expect(html.includes(zh ? '下载 CLI / MCP 版' : 'Download CLI / MCP'), `${file}: CLI / MCP download button is missing`);
-  // Customer-facing page: engineering detail from the release pipeline must not leak back in.
-  // Checked on visible text only — the configured download URLs legitimately end in the file name.
-  const visible = html.replace(/<[^>]*>/g, ' ');
-  expect(!/SHA-?256/i.test(visible), `${file}: shows SHA-256 details on the customer download page`);
-  expect(!/\d+(\.\d+)?\s?MB/.test(visible), `${file}: shows package sizes on the customer download page`);
-  expect(!/(RegressionGuard-Setup\.exe|macOS-arm64\.dmg|macos-arm64-v0\.3\.1\.tar\.gz)/.test(visible), `${file}: shows package file names on the customer download page`);
-  if (RELEASES.windows === null && RELEASES.macos === null && RELEASES.macosCli === null) {
-    expect(!/href="[^"]*\.(exe|zip|msi|dmg|pkg|tar\.gz)(\?|#|")/i.test(html), `${file}: links directly to a package file`);
+  expect(html.includes(zh ? '下载稳改，让代码修改更有把握。' : 'Download Regression Guard. Make every code change verifiable.'),
+    `${file}: download hero headline is missing`);
+
+  // Three platform cards + the four content sections.
+  for (const os of ['windows', 'macos', 'linux']) {
+    expect(html.includes(`data-os="${os}"`), `${file}: platform card for ${os} is missing`);
   }
-  if (RELEASES.windows === null) {
-    expect(html.includes(zh ? '即将开放' : 'opening soon'), `${file}: pending download state is missing`);
-    expect(!/class="mk-btn primary[^"]*"[^>]*href=/.test(html), `${file}: a primary button links somewhere while no release URL is configured`);
+  for (const id of ['install', 'verify', 'notes', 'cli', 'previous']) {
+    expect(html.includes(`id="${id}"`), `${file}: download section #${id} is missing`);
+  }
+  expect(html.includes('AppImage') && html.includes('DEB'), `${file}: Linux AppImage / DEB entry is missing`);
+  expect(/SHA-?256/i.test(html), `${file}: SHA-256 checksum details are missing`);
+  expect(html.includes('SHA256SUMS.txt') && html.includes('release-manifest.json'), `${file}: checksum/manifest references are missing`);
+
+  // Honest signing state: unsigned everywhere, macOS not notarized; never a fake badge.
+  expect(zh ? html.includes('未签名') : html.includes('unsigned'), `${file}: unsigned state is not stated`);
+  expect(zh ? html.includes('未公证') : html.includes('not notarized'), `${file}: macOS notarization state is not stated`);
+  expect(!/notarized:true|signed:true/i.test(html), `${file}: page claims a signature/notarization it does not have`);
+  expect(!/已签名|signed and notarized/i.test(html), `${file}: page claims the packages are signed`);
+
+  // v0.3.2 buttons: real links only once the Release exists.
+  if (!RELEASE.published) {
+    expect(!html.includes(`/download/${RELEASE.tag}/`), `${file}: links a v${RELEASE.version} asset while RELEASE.published is false`);
+    expect(!html.includes(`/releases/tag/${RELEASE.tag}`), `${file}: links the v${RELEASE.version} tag while it does not exist`);
+    expect((html.match(/is-pending/g) || []).length >= 7, `${file}: pending v${RELEASE.version} buttons are missing`);
   } else {
-    expect(html.includes(`href="${RELEASES.windows}"`), `${file}: configured Windows release URL is not linked`);
+    for (const [key, rel] of Object.entries(RELEASE.platforms)) {
+      expect(html.includes(`href="${rel.url}"`), `${file}: configured ${key} release URL is not linked`);
+    }
   }
-  if (RELEASES.macos === null) {
-    expect(!/class="mk-btn[^"]*"[^>]*href="[^"]*macos/i.test(html), `${file}: a macOS button links somewhere while no release URL is configured`);
-  } else {
-    expect(html.includes(`href="${RELEASES.macos}"`), `${file}: configured macOS release URL is not linked`);
-  }
-  if (RELEASES.macosCli === null) {
-    expect(!/class="mk-btn[^"]*"[^>]*href="[^"]*tar\.gz/i.test(html), `${file}: a CLI button links somewhere while no release URL is configured`);
-  } else {
-    expect(html.includes(`href="${RELEASES.macosCli}"`), `${file}: configured macOS CLI release URL is not linked`);
-  }
-  // While no release URL is configured, nothing may point at a Release asset URL.
-  if (RELEASES.windows === null && RELEASES.macos === null && RELEASES.macosCli === null) {
-    expect(!/github\.com\/[^"]*releases\/download/i.test(html), `${file}: page links to a Release asset URL`);
-  }
+  // The last published stable build stays downloadable while v0.3.2 is pending.
+  expect(html.includes(`href="${RELEASES.windows}"`), `${file}: v0.3.1 Windows URL is not linked`);
+  expect(html.includes(`href="${RELEASES.macos}"`), `${file}: v0.3.1 macOS URL is not linked`);
+  expect(html.includes(`href="${RELEASES.macosCli}"`), `${file}: v0.3.1 CLI/MCP URL is not linked`);
+
+  // OS detection is a hint only: it never triggers a download.
+  expect(html.includes('id="dlDetect"'), `${file}: OS detection hint is missing`);
+  expect(!/auto-?download/i.test(html), `${file}: page claims an automatic download`);
 }
 
 // 5) Security & privacy: the seven sections, honest boundaries, no absolute promises.
@@ -636,16 +644,31 @@ for (const pg of PAGES) {
   expect(html.includes('assets/js/analytics.js'), `${pg.out}: analytics module is not linked`);
   expect(html.includes('RG_ANALYTICS_CONFIG'), `${pg.out}: runtime analytics config is missing`);
 }
+const RELEASE_EVENT_KEYS = {
+  windows: ['windows', 'installer'],
+  macos: ['macos', 'dmg'],
+  linuxAppImage: ['linux', 'appimage'],
+  linuxDeb: ['linux', 'deb'],
+  cliWindows: ['windows', 'cli_mcp'],
+  cliMacos: ['macos', 'cli_mcp'],
+  cliLinux: ['linux', 'cli_mcp'],
+};
 for (const file of ['download.html', 'zh/download.html']) {
   const html = read(file);
   const attrs = [...html.matchAll(/data-rg-event="([^"]+)"\s+data-rg-platform="([^"]+)"\s+data-rg-package-type="([^"]+)"\s+data-rg-version="([^"]+)"/g)];
-  expect(attrs.length === 3, `${file}: expected 3 download event attribute sets, got ${attrs.length}`);
-  const combos = attrs.map((m) => `${m[1]}:${m[2]}:${m[3]}:${m[4]}`).sort();
-  expect(combos.join('|') === [
+  const expected = [
     `download_clicked:macos:cli_mcp:${MACOS_RELEASE.version}`,
     `download_clicked:macos:dmg:${MACOS_RELEASE.version}`,
     `download_clicked:windows:installer:${WINDOWS_RELEASE.version}`,
-  ].sort().join('|'), `${file}: download event attributes do not match the platform/package contract`);
+  ];
+  if (RELEASE.published) {
+    for (const [key, [platform, type]] of Object.entries(RELEASE_EVENT_KEYS)) {
+      expected.push(`download_clicked:${platform}:${type}:${RELEASE.version}`);
+    }
+  }
+  expect(attrs.length === expected.length, `${file}: expected ${expected.length} download event attribute sets, got ${attrs.length}`);
+  const combos = attrs.map((m) => `${m[1]}:${m[2]}:${m[3]}:${m[4]}`).sort();
+  expect(combos.join('|') === expected.sort().join('|'), `${file}: download event attributes do not match the platform/package contract`);
 }
 for (const [file, en] of [['privacy.html', true], ['zh/privacy.html', false]]) {
   const html = read(file);

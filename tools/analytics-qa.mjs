@@ -551,9 +551,12 @@ try {
 
     await page.goto(BASE + '/download.html', { waitUntil: 'load' });
     await waitStates(page, { posthog: 'INITIALIZED' });
-    await page.locator('#windows .mk-osact a.mk-btn').click();
-    await page.locator('#macos .mk-osact a.mk-btn').click();
-    await page.locator('#macos-cli .mk-osact a.mk-btn').click();
+    // The v0.3.2 buttons are pending until its Release exists; the last
+    // published stable build (v0.3.1) carries the live download links.
+    const liveDownloadButtons = page.locator('#previous .mk-osaltrow a.mk-btn');
+    const liveCount = await liveDownloadButtons.count();
+    check(liveCount === 3, `allow: expected 3 live download buttons on the previous-stable row, got ${liveCount}`);
+    for (let i = 0; i < liveCount; i += 1) await liveDownloadButtons.nth(i).click();
     check(!!(await waitCaptured(rec, 5)), 'allow: the three download clicks must reach PostHog');
 
     await clickStay(page, '.mk-links a[href="docs.html"]');
@@ -787,8 +790,8 @@ try {
       check(!!states, `fail: PostHog must be FAILED while other providers initialise (got ${JSON.stringify(await statesOf(page))})`);
       await page.locator('.mk-hero .mk-cta a.ghost').click();
       await page.waitForURL(/\/download\.html$/);
-      const winHref = await page.locator('#windows .mk-osact a.mk-btn').getAttribute('href');
-      check(/RegressionGuard-Setup\.exe$/.test(winHref || ''), 'fail: download link must stay intact');
+      const winHref = await page.locator('#previous .mk-osaltrow a.mk-btn').first().getAttribute('href');
+      check(/RegressionGuard-Setup.*\.exe$/.test(winHref || ''), 'fail: download link must stay intact');
       check(rec.posthogPosts.length === 0, 'fail: no PostHog requests when the SDK failed to load');
       check(errors.length === 0, 'fail: no uncaught page errors');
       await context.close();
