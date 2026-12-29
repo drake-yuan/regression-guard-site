@@ -83,8 +83,8 @@ const REQUIRED = [
   ['/', 'Does the business still work as expected?'],
   ['/zh/', '业务真的按预期工作了吗？'],
   // Workbench storyboard, and the label that keeps it honest.
-  ['/', 'One workspace for'],
-  ['/zh/', '一个工作区'],
+  ['/', 'One local workspace for'],
+  ['/zh/', '一个本地工作区'],
   ['/', 'DESIGN STORYBOARD'],
   ['/zh/', '设计稿示意'],
   // Download centre and docs centre.
